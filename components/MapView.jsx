@@ -9,6 +9,8 @@ import PlaceDetails from './PlaceDetails';
 
 const MPX = 80, MPY = 110, MW = 1920 + 2 * MPX, MH = 1080 + 2 * MPY;
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+// Drawn size of each event sprite, so padded 96px Pokémon art and tight 30px item/egg icons look alike.
+const ESZ = { egg: 84, item: 70, fire: 74, silver: 100, rocket: 100 };
 const LABEL = { a: (p, hf) => [p.x, p.y - hf - 18, 'middle'], b: (p, hf) => [p.x, p.y + hf + 42, 'middle'], r: (p, hf) => [p.x + hf + 16, p.y + 11, 'start'], l: (p, hf) => [p.x - hf - 16, p.y + 11, 'end'], bl: (p, hf) => [p.x - hf - 8, p.y + hf + 32, 'end'], br: (p, hf) => [p.x + hf + 8, p.y + hf + 46, 'start'], bs: (p, hf) => [p.x - hf, p.y + hf + 42, 'start'] };
 
 export function TurnWidget() {
@@ -23,15 +25,27 @@ export function TurnWidget() {
   );
 }
 
+// Team Rocket on the map moves like a player; its mover id is 'ent:' + the entity id.
+const ROCKET_C = '#c0303a';
+const rockets = S => ents(S).filter(x => x.k === 'rocket' && PI[x.at]);
+/** Whatever the arrow keys move right now: a player, or Team Rocket. */
+export function moverOf(S, mover) {
+  if (mover?.startsWith('ent:')) { const r = rockets(S).find(x => 'ent:' + x.id === mover); if (r) return { rocket: r, id: mover }; }
+  const t = S.trainers.find(x => x.id === mover) || S.trainers[0];
+  if (t) return { t, id: t.id };
+  const r = rockets(S)[0]; return r ? { rocket: r, id: 'ent:' + r.id } : null;
+}
+
 function Mover() {
   const { S, mover, setMover, steps, setSteps, col } = useGame();
-  if (!S.trainers.length) return null;
-  const t = S.trainers.find(x => x.id === mover) || S.trainers[0], ti = S.trainers.indexOf(t);
+  const cur = moverOf(S, mover); if (!cur) return null;
+  const rk = rockets(S), ti = cur.t ? S.trainers.indexOf(cur.t) : -1, nm = cur.t ? pn(cur.t) : 'Team Rocket';
   return (
-    <div className="mover" id="mover" title={`Arrow keys move ${pn(t)} along the roads`}>
-      <i id="mvdot" style={{ '--c': col(t, ti) }}>{pn(t).slice(0, 1).toUpperCase()}</i>
-      <select id="mvsel" aria-label="Player moved by the arrow keys" value={t.id} onChange={ev => { setMover(ev.target.value); setSteps(0); ev.target.blur(); }}>
+    <div className="mover" id="mover" title={`Arrow keys move ${nm} along the roads`}>
+      <i id="mvdot" style={{ '--c': cur.t ? col(cur.t, ti) : ROCKET_C }}>{cur.t ? nm.slice(0, 1).toUpperCase() : 'R'}</i>
+      <select id="mvsel" aria-label="Who the arrow keys move" value={cur.id} onChange={ev => { setMover(ev.target.value); setSteps(0); ev.target.blur(); }}>
         {S.trainers.map(x => <option key={x.id} value={x.id}>{pn(x)}</option>)}
+        {rk.map((x, i) => <option key={x.id} value={'ent:' + x.id}>{'Team Rocket' + (rk.length > 1 ? ' ' + (i + 1) : '')}</option>)}
       </select>
       <span className="mvs" id="mvs" aria-live="polite">{steps + (steps === 1 ? ' step' : ' steps')}</span>
       <button className="ghost sm" id="mvr" onClick={() => setSteps(0)}>Reset</button>
@@ -41,7 +55,7 @@ function Mover() {
 
 export default function MapView() {
   const g = useGame();
-  const { S, sel, setSel, drawer, setDrawer, mover, setMover, setSteps, col, loc, view, walkTo, toast, dlg, edit, itemFor, monFor } = g;
+  const { S, sel, setSel, drawer, setDrawer, mover, setMover, setSteps, col, loc, view, walkTo, moveEnt, toast, dlg, edit, itemFor, monFor } = g;
   const svgRef = useRef(null), boxRef = useRef(null);
   const [names, setNames] = useState(() => { try { return localStorage.getItem('johto.names') === '1'; } catch { return false; } });
   const moved = useRef(false);
@@ -102,11 +116,12 @@ export default function MapView() {
       if (!DIRS[ev.key] || anyDialog) return;
       const tg = ev.target; if (tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
       ev.preventDefault();
-      const t = S.trainers.find(x => x.id === mover) || S.trainers[0]; if (!t) return;
-      const [kx, ky] = DIRS[ev.key], from = loc(t); let best = null, bs = 0.35;
+      const cur = moverOf(S, mover); if (!cur) return;
+      const [kx, ky] = DIRS[ev.key], from = cur.t ? loc(cur.t) : cur.rocket.at; let best = null, bs = 0.35;
       (ADJ[from] || []).forEach(a => { const sc = a.dx * kx + a.dy * ky; if (sc > bs) { bs = sc; best = a; } });
       if (!best) { toast(`No road ${({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' })[ev.key]} from ${PI[from].n}`); return; }
-      setSteps(s => s + 1); walkTo(t, best.to, 1);
+      setSteps(s => s + 1);
+      if (cur.t) walkTo(cur.t, best.to, 1); else moveEnt(cur.rocket.id, best.to);
       const p = PI[best.to], [W, H] = box(), s = base() / V.z, w = W * s, h = H * s, m = 140;
       if (Math.abs(p.x - V.cx) > w / 2 - m || Math.abs(p.y - V.cy) > h / 2 - m) { V.cx = p.x; V.cy = p.y; applyV(); }
     };
@@ -118,7 +133,7 @@ export default function MapView() {
   const toggleNames = () => setNames(n => { try { localStorage.setItem('johto.names', n ? '0' : '1'); } catch {} return !n; });
   const open = id => { setSel(id); setDrawer(true); };
 
-  const grp = groups(S), occ = new Set(Object.keys(grp)), mt = S.trainers.find(t => t.id === mover) || S.trainers[0];
+  const grp = groups(S), occ = new Set(Object.keys(grp)), mc = moverOf(S, mover), mt = mc?.t || null;
   const eg = {}; ents(S).forEach(x => { if (PI[x.at]) (eg[x.at] = eg[x.at] || []).push(x); });
 
   return (
@@ -146,7 +161,7 @@ export default function MapView() {
                     <rect x={p.x - s / 2 + 7} y={p.y - s / 2 + 9} width={s} height={s} rx="10" fill="#000" opacity=".2" />
                     <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="10" fill={`url(#${p.k === 'gym' ? 'gr' : p.k === 'elite' ? 'gg' : 'gb'})`} stroke="#1b1d33" strokeWidth="9" />
                   </> : <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="6" transform={`rotate(45 ${p.x} ${p.y})`} fill="#fff" stroke="#2f7be0" strokeWidth="10" />}
-                  <text className="lb" x={lx} y={ly} fontSize="30" fontWeight="700" textAnchor={an}>{p.n}</text>
+                  <text className="lb" x={lx + (p.ldx || 0)} y={ly} fontSize="30" fontWeight="700" textAnchor={an}>{p.n}</text>
                 </g>
               );
             })}
@@ -168,15 +183,15 @@ export default function MapView() {
                 </g>
               );
             })}
-            <defs><clipPath id="ecl"><circle r="23" /></clipPath></defs>
+            <defs><filter id="eol" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d" /><feFlood floodColor="#fff" /><feComposite in2="d" operator="in" result="o" /><feGaussianBlur in="d" stdDeviation="2.5" result="b" /><feOffset in="b" dy="4" result="bo" /><feFlood floodColor="#000" floodOpacity=".3" /><feComposite in2="bo" operator="in" result="sh" /><feMerge><feMergeNode in="sh" /><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
             {Object.entries(eg).map(([l, arr]) => { const p = PI[l]; return arr.map((x, k) => {
-              const cx = p.x + (k - (arr.length - 1) / 2) * 50, cy = p.y + (arr.length > 1 ? (k % 2 ? 10 : -10) : 0), c = ENT[x.k]?.c || '#1b1d33', mv = x.k === 'rocket';
+              const cx = p.x + (k - (arr.length - 1) / 2) * 76, cy = p.y + (arr.length > 1 ? (k % 2 ? 10 : -10) : 0), mv = x.k === 'rocket', es = ESZ[x.k] || 116;
               return (
-                <g key={x.id} className="ent" transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); open(l); }}>
-                  <title>{entName(x) + (mv ? ' (can move)' : '')}</title>
-                  <circle r="31" cy="5" fill="#000" opacity=".25" /><circle r="29" fill="#fff" stroke={c} strokeWidth="7" />
-                  <image href={entIc(x)} x="-23" y="-23" width="46" height="46" clipPath="url(#ecl)" style={{ imageRendering: 'pixelated' }} />
-                  {mv && <><circle cx="21" cy="-21" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="21" y="-16.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text></>}
+                <g key={x.id} className={'ent' + (mv ? ' rkt' : '')} transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (mv) { if (mover !== 'ent:' + x.id) { setMover('ent:' + x.id); setSteps(0); } } else open(l); }}>
+                  <title>{entName(x) + (mv ? ' (tap to move it with the arrow keys)' : '')}</title>
+                  {mv && mc?.id === 'ent:' + x.id && <circle r="50" fill="none" stroke="#ffd23f" strokeWidth="8" />}
+                  <g className="esp" filter="url(#eol)"><image href={entIc(x)} x={-es / 2} y={-es / 2} width={es} height={es} style={{ imageRendering: x.k === 'fire' || x.k === 'item' ? undefined : 'pixelated' }} /></g>
+                  {mv && <><circle cx="26" cy="-26" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="26" y="-21.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text></>}
                 </g>
               );
             }); })}

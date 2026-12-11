@@ -1,7 +1,7 @@
 'use client';
 // Party page: one card per player with Pokémon, eggs, bag and badges.
 import { BADGES, TYPES } from '@/lib/data';
-import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL } from '@/lib/game';
+import { SAMPLE, PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 const Pack = () => (
@@ -31,7 +31,7 @@ function PlayerCard({ t, ti }) {
             <button className="fnt" aria-pressed={!!m.fnt} aria-label={`${nm}: ${m.fnt ? 'fainted, tap to revive' : 'mark as fainted'}`} title={m.fnt ? 'Fainted. Tap to revive' : 'Mark as fainted'}
               onClick={() => { upd(x => { x.team[i].fnt = x.team[i].fnt ? 0 : 1; }); toast(`${nm} ${m.fnt ? 'is back on its feet' : 'fainted'}`); }}>{m.fnt ? 'KO' : 'OK'}</button>
             <button className={'mc' + (m.fnt ? ' ko' : '')} title={`Change or remove ${nm}`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
-              <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" />}
+              <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" className={d.red ? 'redmon' : undefined} />}
               <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>)}</div>
             </button>
             <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
@@ -60,14 +60,37 @@ function PlayerCard({ t, ti }) {
   );
 }
 
+/** Shown when nobody has joined yet: a starter trio, a short pitch and two ways in. */
+function EmptyParty({ onAdd, onSample }) {
+  const steps = [['Add players', 'One card for each person at the table.'], ['Pick Pokémon', 'Up to three each, with a lead and BP.'], ['Head out', 'Move everyone around the Johto map.']];
+  return (
+    <div className="pempty">
+      <div className="pe-art" aria-hidden="true">
+        {[152, 155, 158].map((id, i) => <span key={id} className="pe-mon" style={{ '--d': i * 0.35 + 's' }}><img src={spr(id)} alt="" /></span>)}
+      </div>
+      <h3>Your party is empty</h3>
+      <p className="muted">Add a player for each person at the table. Everyone gets a trainer card with up to three Pokémon, a bag for items and their Gym badges.</p>
+      <div className="row pe-acts"><button className="red" onClick={onAdd}>Add the first player</button><button className="ghost" onClick={onSample}>Try sample players</button></div>
+      <ol className="pe-steps">{steps.map(([h, b], i) => <li key={h}><b><span>{i + 1}</span>{h}</b><small>{b}</small></li>)}</ol>
+    </div>
+  );
+}
+
 export default function PartyView() {
-  const { S, setEdit } = useGame();
+  const { S, setEdit, put, toast } = useGame();
+  const sample = () => { SAMPLE.trainers.forEach(t => put('trainers', JSON.parse(JSON.stringify(t)))); toast('Added the sample players Sam and Alex'); };
+  if (!S.trainers.length) return (
+    <section id="v-party">
+      <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2></div>
+      <EmptyParty onAdd={() => setEdit('new')} onSample={sample} />
+    </section>
+  );
   return (
     <section id="v-party">
       <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2><button className="red" id="addT" onClick={() => setEdit('new')}>Add player</button></div>
       <p className="muted" id="partyNote">Each player moves on their own: open a place on the map and tap a player to move them there. Use − and + to change BP by 0.5 (1 to 10), tap a Poké Ball to mark the lead, tap an empty bag slot to add an item (tap an item to remove it), and tap a badge to toggle it.{S.trainers.some(t => t.id === 't1') ? ' Sam and Alex are sample players: edit or delete them.' : ''}</p>
       <div className="trainers" id="trainers">
-        {S.trainers.length ? S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />) : <p className="card">No players yet. Add one for each person at the table.</p>}
+        {S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />)}
       </div>
     </section>
   );

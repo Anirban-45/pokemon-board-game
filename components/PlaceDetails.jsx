@@ -36,13 +36,13 @@ function LeaderCard({ p }) {
 }
 
 function EntBlock({ id }) {
-  const { S, col, fightEnt, dropEnt, moveEnt, pickEgg, addItem, toast } = useGame();
+  const { S, col, fightEnt, dropEnt, pickEgg, toast, mover, setMover, setSteps } = useGame();
   const here = ents(S).filter(x => x.at === id);
   if (!here.length) return null;
   return (
     <div className="entb"><div className="muted" style={{ fontSize: 13, fontWeight: 700 }}>On this spot</div>
       {here.map(x => { const d = ENT[x.k] || {}, mv = x.k === 'rocket';
-        const sub = mv ? 'Stays and moves until removed' : x.k === 'item' ? 'Give it to a player' : x.k === 'egg' ? 'Pick it up: hatches after ' + EGGN + ' steps' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
+        const sub = mv ? 'Moves like a player and stays between turns until removed' : x.k === 'item' ? 'Whoever claims it decides what is inside' : x.k === 'egg' ? 'Pick it up: hatches after ' + EGGN + ' steps' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
         return (
           <div key={x.id} className="entr">
             <span className="eic" style={{ '--c': d.c }}><img src={entIc(x)} alt="" /></span>
@@ -51,10 +51,9 @@ function EntBlock({ id }) {
               {d.bp != null && <button className="sm entA" onClick={() => fightEnt(x)}>⚔ Fight</button>}
               {(x.k === 'item' || x.k === 'egg') && S.trainers.map((t, i) => (
                 <button key={t.id} className="sm entA" style={{ background: col(t, i), borderColor: col(t, i) }}
-                  disabled={x.k === 'item' && (t.bag || []).length >= 6} title={x.k === 'item' && (t.bag || []).length >= 6 ? 'Bag is full' : undefined}
-                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id); else if (addItem(t.id, x.it)) { dropEnt(x.id); toast(entName(x) + ' added to ' + pn(t) + "'s bag"); } }}>{pn(t)}</button>))}
-              {mv && <select className="entMv" aria-label="Move Team Rocket" value="" onChange={ev => { if (!ev.target.value) return; moveEnt(x.id, ev.target.value); toast('Team Rocket moved to ' + PI[ev.target.value].n); }}>
-                <option value="">Move along a road…</option>{(ADJ[x.at] || []).map(a => <option key={a.to} value={a.to}>→ {PI[a.to].n}</option>)}</select>}
+                  title={x.k === 'item' ? 'Claim the gift box for ' + pn(t) : undefined}
+                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id); else { dropEnt(x.id); toast(pn(t) + ' claimed the gift box'); } }}>{pn(t)}</button>))}
+              {mv && <button className="sm entA" style={{ background: '#c0303a', borderColor: '#c0303a' }} disabled={mover === 'ent:' + x.id} onClick={() => { setMover('ent:' + x.id); setSteps(0); toast('Arrow keys now move Team Rocket'); }}>{mover === 'ent:' + x.id ? 'Moving with arrow keys' : 'Move with arrow keys'}</button>}
               <button className="ghost sm entA" aria-label={'Remove ' + entName(x)} onClick={() => { dropEnt(x.id); toast(entName(x) + ' removed'); }}>✕</button>
             </div>
           </div>);

@@ -96,7 +96,7 @@ function Wheel({ its, rot, quick }) {
           <g key={i}>
             {n === 1 ? <circle r="100" fill={o.col} /> : <path d={`M0 0L${x0} ${y0}A100 100 0 ${o.sp > 180 ? 1 : 0} 1 ${x1} ${y1}Z`} fill={o.col} stroke="#fff" strokeWidth={o.sp < 3 ? 0.4 : 1.5} />}
             {o.sp >= 8 && <g transform={`rotate(${mid})`}>
-              {sic && <image href={ic} x="-11" y={n === 2 ? -64 : -46} width="22" height="22" />}
+              {sic && <image href={ic} className={dx?.red ? 'redmon' : undefined} x="-11" y={n === 2 ? -64 : -46} width="22" height="22" />}
               <text transform={`translate(0 -92) rotate(${LH ? 90 : -90})`} textAnchor={LH ? 'start' : 'end'} dominantBaseline="middle" fontSize={fz} className="wl">{lab}</text>
             </g>}
           </g>);
@@ -131,7 +131,7 @@ function Result({ spin }) {
     }
     const sp = sp0.length ? sp0 : ents(S).filter(x => ks.includes(x.k));
     return (
-      <Card pic={<img src={ic} alt="" className={ks[0] === 'item' || ks[0] === 'egg' ? 'pix' : undefined} />} tint={ENT[ks[0]].c} title={o.n}
+      <Card pic={<img src={ic} alt="" className={ks[0] === 'egg' ? 'pix' : undefined} />} tint={ENT[ks[0]].c} title={o.n}
         meta={sp.length ? <><span className="muted">On the map: </span>{sp.map((x, i) => <span key={x.id}>{i ? ' · ' : ''}<b>{entName(x)}</b> at {PI[x.at]?.n || ''}</span>)}</> : <span className="muted">Nothing on the map right now.</span>}>
         <div className="rgive">{sp.map(x => <button key={x.id} className="sm showP" onClick={() => showPlace(x.at)}>📍 {PI[x.at]?.n || ''}</button>)}</div>
       </Card>
@@ -149,7 +149,7 @@ function Result({ spin }) {
   const x = o.n, dx = DEXN[x.toLowerCase()], it = ITN[x.toLowerCase()], wild = res.w.startsWith('enc-') && o.bp != null, tr = tierOf(o), leg = dx && LEGS.has(dx.id);
   const pl = res.w === 'loc' && P.find(p => p.n === x);
   const kindN = { gym: 'Gym town', town: 'Town', elite: 'Pokémon League', route: 'Route', mark: 'Landmark' };
-  const pic = pl ? <span className="rq">📍</span> : dx ? <img src={spr(dx.id)} alt="" /> : it ? <img src={ico(it.s)} alt="" className="pix" /> : <span className="rq">!</span>;
+  const pic = pl ? <span className="rq">📍</span> : dx ? <img src={spr(dx.id)} alt="" className={dx.red ? 'redmon' : undefined} /> : it ? <img src={ico(it.s)} alt="" className="pix" /> : <span className="rq">!</span>;
   const meta = pl ? <span className="chip" style={{ background: ({ gym: '#ef5a5f', town: '#3f8fe0', elite: '#4fae5a', route: '#d9a21c', mark: '#8a5cd6' })[pl.k] || '#5d6078' }}>{kindN[pl.k] || 'Place'}</span>
     : <>{o.bp != null && <span className="lbp">BP {fmtBP(o.bp)}</span>}{tr && <span className="chip" style={{ background: tr.c[0], color: leg ? '#1b1d33' : undefined }}>{tr.n}</span>}{it && <span className="chip" style={{ background: '#5d6078' }}>Item</span>}</>;
   let acts = null;
@@ -205,7 +205,7 @@ function EditWheel({ its }) {
       <h3 style={{ fontSize: 22 }}>Edit wheel</h3>
       <details open><summary>Odds</summary><div className="wodds" id="wodds" style={{ marginTop: 10 }}>
         {its.map((o, i) => { const dx = DEXN[o.n.toLowerCase()], it = ITN[o.n.toLowerCase()], ic = dx ? spr(dx.id) : it ? ico(it.s) : '', tr = tierOf(o); return (
-          <div key={i} className={'wo' + (dx && LEGS.has(dx.id) ? ' leg' : '')}><i style={{ background: o.col }}></i>{ic && <img src={ic} alt="" className={it ? 'pix' : undefined} />}
+          <div key={i} className={'wo' + (dx && LEGS.has(dx.id) ? ' leg' : '')}><i style={{ background: o.col }}></i>{ic && <img src={ic} alt="" className={it ? 'pix' : dx?.red ? 'redmon' : undefined} />}
             <span className="won">{o.n}{o.bp != null && <small>BP {fmtBP(o.bp)}{tr ? ' · ' + tr.n : ''}</small>}</span><b className="p">{pct(its, o)}</b></div>); })}
       </div></details>
       <details><summary>Entries</summary>

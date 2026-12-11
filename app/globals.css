@@ -175,7 +175,7 @@ body.focus header{display:none}
 .enm{display:grid;line-height:1.25}.enm .muted{font-size:13px}
 .enta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .enta select{width:auto;min-height:36px;font-size:14px;padding:4px 8px}
-#map .ent:hover circle:nth-of-type(2){stroke-width:9}
+#map .ent .esp{transition:transform .15s;transform-box:fill-box;transform-origin:center}#map .ent:hover .esp{transform:scale(1.1)}
 .turnw{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:stretch;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.18);max-width:min(440px,calc(100% - 76px));overflow:hidden}
 .turnw small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);line-height:1}
 .tw{padding:7px 6px 6px 12px;border-right:1px solid var(--line)}
@@ -422,3 +422,24 @@ dialog form{padding:20px;display:grid;gap:12px}
 /* Modals still scroll, but without visible scroll bars */
 dialog,dialog *{scrollbar-width:none}
 dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar{display:none}
+
+/* Red Gyarados: the normal Gyarados sprite, hue-shifted from blue to red */
+.redmon{filter:hue-rotate(150deg) saturate(1.35) brightness(1.02)}
+
+/* Party page: empty state */
+.pempty{margin-top:22px;padding:40px 24px 30px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;display:grid;justify-items:center;gap:10px}
+.pempty h3{font-size:26px;margin:6px 0 0}
+.pempty>p{max-width:520px;margin:0;line-height:1.5}
+.pe-art{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:118px}
+.pe-mon{width:86px;height:86px;border-radius:50%;background:var(--bg);border:3px dashed var(--line);display:grid;place-items:center;animation:pebob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+.pe-mon:nth-child(2){width:104px;height:104px;border-style:solid;border-color:var(--red)}
+.pe-mon img{width:120%;height:120%;image-rendering:pixelated;margin-top:-8%}
+@keyframes pebob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.pe-mon{animation:none}}
+.pe-acts{justify-content:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.pe-steps{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,640px);text-align:left}
+.pe-steps li{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.pe-steps b{display:flex;align-items:center;gap:8px;font-size:15px}
+.pe-steps b span{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
+.pe-steps small{color:var(--mute);font-size:13px;line-height:1.4}
+@media(max-width:600px){.pe-steps{grid-template-columns:1fr}.pe-mon{width:70px;height:70px}.pe-mon:nth-child(2){width:86px;height:86px}}
