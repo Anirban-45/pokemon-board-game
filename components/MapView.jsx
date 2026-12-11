@@ -1,0 +1,194 @@
+'use client';
+// Region map: pan/zoom SVG of Johto with places, player pins and event tokens.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { P, ENT } from '@/lib/data';
+import { TERRAIN } from '@/lib/terrain';
+import { PI, ADJ, isSq, groups, pn, ents, entName, entIc } from '@/lib/game';
+import { useGame } from './GameProvider';
+import PlaceDetails from './PlaceDetails';
+
+const MPX = 80, MPY = 110, MW = 1920 + 2 * MPX, MH = 1080 + 2 * MPY;
+const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+const LABEL = { a: (p, hf) => [p.x, p.y - hf - 18, 'middle'], b: (p, hf) => [p.x, p.y + hf + 42, 'middle'], r: (p, hf) => [p.x + hf + 16, p.y + 11, 'start'], l: (p, hf) => [p.x - hf - 16, p.y + 11, 'end'], bl: (p, hf) => [p.x - hf - 8, p.y + hf + 32, 'end'], br: (p, hf) => [p.x + hf + 8, p.y + hf + 46, 'start'], bs: (p, hf) => [p.x - hf, p.y + hf + 42, 'start'] };
+
+export function TurnWidget() {
+  const { S, nextTurn, prevTurn, setState, openWheel } = useGame();
+  const t = +S.state.turn || 1, ev = S.state.ev || '';
+  return (
+    <div className="turnw" id="turnw" role="group" aria-label="Turn and event">
+      <div className="tw"><small>Turn</small><div className="twn"><button id="turnM" aria-label="Previous turn" disabled={t <= 1} onClick={prevTurn}>‹</button><b id="turnN">{t}</b><button id="turnP" aria-label="Next turn" onClick={nextTurn}>›</button></div></div>
+      <div className="tev"><small>Event</small><button id="evN" className={ev ? '' : 'none'} title={ev ? ev + ' (open the Event wheel)' : 'Open the Event wheel'} onClick={() => openWheel('event')}>{ev || 'No event · spin one'}</button></div>
+      {ev && <button id="evX" className="evx" aria-label="Clear event" onClick={() => setState({ ev: '' })}>✕</button>}
+    </div>
+  );
+}
+
+function Mover() {
+  const { S, mover, setMover, steps, setSteps, col } = useGame();
+  if (!S.trainers.length) return null;
+  const t = S.trainers.find(x => x.id === mover) || S.trainers[0], ti = S.trainers.indexOf(t);
+  return (
+    <div className="mover" id="mover" title={`Arrow keys move ${pn(t)} along the roads`}>
+      <i id="mvdot" style={{ '--c': col(t, ti) }}>{pn(t).slice(0, 1).toUpperCase()}</i>
+      <select id="mvsel" aria-label="Player moved by the arrow keys" value={t.id} onChange={ev => { setMover(ev.target.value); setSteps(0); ev.target.blur(); }}>
+        {S.trainers.map(x => <option key={x.id} value={x.id}>{pn(x)}</option>)}
+      </select>
+      <span className="mvs" id="mvs" aria-live="polite">{steps + (steps === 1 ? ' step' : ' steps')}</span>
+      <button className="ghost sm" id="mvr" onClick={() => setSteps(0)}>Reset</button>
+    </div>
+  );
+}
+
+export default function MapView() {
+  const g = useGame();
+  const { S, sel, setSel, drawer, setDrawer, mover, setMover, setSteps, col, loc, view, walkTo, toast, dlg, edit, itemFor, monFor } = g;
+  const svgRef = useRef(null), boxRef = useRef(null);
+  const [names, setNames] = useState(() => { try { return localStorage.getItem('johto.names') === '1'; } catch { return false; } });
+  const moved = useRef(false);
+
+  if (!view.current) {
+    const first = Object.keys(groups(S))[0];
+    view.current = { z: 1, cx: PI[first]?.x ?? 960, cy: PI[first]?.y ?? 600 };
+  }
+  const V = view.current;
+  const box = () => { const m = boxRef.current; return [Math.max(1, m?.clientWidth || 1), Math.max(1, m?.clientHeight || 1)]; };
+  const base = () => { const [W, H] = box(); return Math.min(MW / W, MH / H); };
+  const fitZ = () => { const [W, H] = box(); return Math.min(MW / W, MH / H) / Math.max(MW / W, MH / H); };
+  const applyV = useCallback(() => {
+    const [W, H] = box(), s = base() / V.z, w = W * s, h = H * s;
+    V.cx = w >= MW ? 960 : Math.min(960 + MW / 2 - w / 2, Math.max(960 - MW / 2 + w / 2, V.cx));
+    V.cy = h >= MH ? 600 : Math.min(600 + MH / 2 - h / 2, Math.max(600 - MH / 2 + h / 2, V.cy));
+    svgRef.current?.setAttribute('viewBox', `${V.cx - w / 2} ${V.cy - h / 2} ${w} ${h}`);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const zoomAt = (f, px, py) => {
+    const [W, H] = box(), s = base() / V.z, mx = V.cx + (px - W / 2) * s, my = V.cy + (py - H / 2) * s;
+    const nz = Math.min(4, Math.max(fitZ(), V.z * f)), ns = base() / nz;
+    V.cx = mx - (px - W / 2) * ns; V.cy = my - (py - H / 2) * ns; V.z = nz; applyV();
+  };
+
+  // Pan with drag, pinch to zoom, wheel to zoom.
+  useEffect(() => {
+    const svg = svgRef.current, ms = boxRef.current, pts = new Map();
+    let drag = null, pinch = null;
+    const down = ev => {
+      pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pts.size === 1) { moved.current = false; drag = { x: ev.clientX, y: ev.clientY, cx: V.cx, cy: V.cy }; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: V.z }; drag = null; moved.current = true; }
+    };
+    const move = ev => {
+      if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], r = ms.getBoundingClientRect(), d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pinch.z * d / pinch.d / V.z, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
+      if (!drag) return; const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!moved.current && Math.hypot(dx, dy) < 6) return;
+      if (!moved.current) { moved.current = true; try { svg.setPointerCapture(ev.pointerId); } catch {} svg.classList.add('drag'); }
+      const s = base() / V.z; V.cx = drag.cx - dx * s; V.cy = drag.cy - dy * s; applyV();
+    };
+    const up = ev => { pts.delete(ev.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { drag = null; svg.classList.remove('drag'); } };
+    const click = ev => { if (moved.current) { ev.stopPropagation(); ev.preventDefault(); moved.current = false; } };
+    const wheel = ev => { ev.preventDefault(); const r = ms.getBoundingClientRect(); zoomAt(Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top); };
+    svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move);
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('click', click, true); svg.addEventListener('wheel', wheel, { passive: false });
+    const ro = new ResizeObserver(() => applyV()); ro.observe(ms); applyV();
+    return () => { ro.disconnect(); svg.removeEventListener('pointerdown', down); svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); svg.removeEventListener('click', click, true); svg.removeEventListener('wheel', wheel); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Arrow keys walk the selected player along the roads.
+  const anyDialog = !!(dlg || edit || itemFor || monFor);
+  useEffect(() => {
+    const key = ev => {
+      if (!DIRS[ev.key] || anyDialog) return;
+      const tg = ev.target; if (tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
+      ev.preventDefault();
+      const t = S.trainers.find(x => x.id === mover) || S.trainers[0]; if (!t) return;
+      const [kx, ky] = DIRS[ev.key], from = loc(t); let best = null, bs = 0.35;
+      (ADJ[from] || []).forEach(a => { const sc = a.dx * kx + a.dy * ky; if (sc > bs) { bs = sc; best = a; } });
+      if (!best) { toast(`No road ${({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' })[ev.key]} from ${PI[from].n}`); return; }
+      setSteps(s => s + 1); walkTo(t, best.to, 1);
+      const p = PI[best.to], [W, H] = box(), s = base() / V.z, w = W * s, h = H * s, m = 140;
+      if (Math.abs(p.x - V.cx) > w / 2 - m || Math.abs(p.y - V.cy) > h / 2 - m) { V.cx = p.x; V.cy = p.y; applyV(); }
+    };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [S, mover, anyDialog]);
+  useEffect(() => { const k = ev => { if (ev.key === 'Escape' && drawer && !anyDialog) setDrawer(false); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [drawer, anyDialog, setDrawer]);
+
+  const toggleNames = () => setNames(n => { try { localStorage.setItem('johto.names', n ? '0' : '1'); } catch {} return !n; });
+  const open = id => { setSel(id); setDrawer(true); };
+
+  const grp = groups(S), occ = new Set(Object.keys(grp)), mt = S.trainers.find(t => t.id === mover) || S.trainers[0];
+  const eg = {}; ents(S).forEach(x => { if (PI[x.at]) (eg[x.at] = eg[x.at] || []).push(x); });
+
+  return (
+    <section id="v-map">
+      <div className="stage">
+        <div className="mctl" role="group" aria-label="Map controls">
+          <button id="zin" aria-label="Zoom in" title="Zoom in" onClick={() => { const [W, H] = box(); zoomAt(1.4, W / 2, H / 2); }}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg></button>
+          <button id="zout" aria-label="Zoom out" title="Zoom out" onClick={() => { const [W, H] = box(); zoomAt(1 / 1.4, W / 2, H / 2); }}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg></button>
+          <button id="namesB" aria-label="Show all place names" title="Show all place names" aria-pressed={names} onClick={toggleNames}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6" /></g></svg></button>
+          <button id="zfit" aria-label="Fit map" title="Fit map" onClick={() => { V.z = fitZ(); applyV(); }}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M3 9V4h5M21 9V4h-5M3 15v5h5M21 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
+        </div>
+        <Mover />
+        <div className="mscroll" ref={boxRef}>
+          <svg id="map" ref={svgRef} className={names ? 'names' : ''} viewBox="0 60 1920 1080" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the Johto region">
+            <g dangerouslySetInnerHTML={{ __html: TERRAIN }} />
+            {P.map(p => {
+              const sq = isSq(p), s = sq ? 88 : 52, hf = sq ? s / 2 : s * 0.71;
+              let l = p.l || 'b'; if (occ.has(p.id) && l === 'a') l = 'b';
+              const [lx, ly, an] = LABEL[l](p, hf), on = p.id === sel;
+              return (
+                <g key={p.id} className={'pl' + (on ? ' on' : '')} tabIndex={0} role="button" data-id={p.id} aria-label={p.n}
+                  onClick={() => open(p.id)} onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(p.id); } }}>
+                  {on && <rect x={p.x - hf - 18} y={p.y - hf - 18} width={hf * 2 + 36} height={hf * 2 + 36} rx="18" fill="none" stroke="#ffd23f" strokeWidth="8" strokeDasharray="18 12" />}
+                  {sq ? <>
+                    <rect x={p.x - s / 2 + 7} y={p.y - s / 2 + 9} width={s} height={s} rx="10" fill="#000" opacity=".2" />
+                    <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="10" fill={`url(#${p.k === 'gym' ? 'gr' : p.k === 'elite' ? 'gg' : 'gb'})`} stroke="#1b1d33" strokeWidth="9" />
+                  </> : <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="6" transform={`rotate(45 ${p.x} ${p.y})`} fill="#fff" stroke="#2f7be0" strokeWidth="10" />}
+                  <text className="lb" x={lx} y={ly} fontSize="30" fontWeight="700" textAnchor={an}>{p.n}</text>
+                </g>
+              );
+            })}
+            {Object.entries(grp).sort((a, b) => a[1].some(([t]) => t.id === mt?.id) - b[1].some(([t]) => t.id === mt?.id)).map(([l, arr]) => {
+              const here = PI[l], hf = isSq(here) ? 44 : 37, cy = here.y - hf - 58, n = arr.length;
+              return (
+                <g key={l} className="pin" style={{ transformBox: 'fill-box', pointerEvents: 'none' }}>
+                  <path d={`M${here.x - 13} ${cy + 22}L${here.x} ${here.y - hf - 6}L${here.x + 13} ${cy + 22}Z`} fill="#1b1d33" />
+                  {arr.map(([t, i], k) => {
+                    const x = here.x + (k - (n - 1) / 2) * 48, on = mt?.id === t.id;
+                    return (
+                      <g key={t.id || k} className="tok" style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
+                        {on && <circle cx={x} cy={cy} r="42" fill="none" stroke="#ffd23f" strokeWidth="8" />}
+                        <circle cx={x} cy={cy} r="33" fill="#1b1d33" /><circle cx={x} cy={cy} r="29" fill={col(t, i)} />
+                        <text x={x} y={cy + 10} textAnchor="middle" className="tkn">{pn(t).slice(0, 1).toUpperCase()}</text>
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+            <defs><clipPath id="ecl"><circle r="23" /></clipPath></defs>
+            {Object.entries(eg).map(([l, arr]) => { const p = PI[l]; return arr.map((x, k) => {
+              const cx = p.x + (k - (arr.length - 1) / 2) * 50, cy = p.y + (arr.length > 1 ? (k % 2 ? 10 : -10) : 0), c = ENT[x.k]?.c || '#1b1d33', mv = x.k === 'rocket';
+              return (
+                <g key={x.id} className="ent" transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); open(l); }}>
+                  <title>{entName(x) + (mv ? ' (can move)' : '')}</title>
+                  <circle r="31" cy="5" fill="#000" opacity=".25" /><circle r="29" fill="#fff" stroke={c} strokeWidth="7" />
+                  <image href={entIc(x)} x="-23" y="-23" width="46" height="46" clipPath="url(#ecl)" style={{ imageRendering: 'pixelated' }} />
+                  {mv && <><circle cx="21" cy="-21" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="21" y="-16.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text></>}
+                </g>
+              );
+            }); })}
+          </svg>
+        </div>
+        <TurnWidget />
+        <button className="open-d" id="openD" hidden={drawer} onClick={() => setDrawer(true)}>Place details</button>
+        <aside className={'drawer place' + (drawer ? ' open' : '')} id="drawer" aria-label="Place details">
+          <div className="dbar"><span>Place details</span><button className="ghost sm" id="closeD" aria-label="Close place details" onClick={() => setDrawer(false)}>✕ Close</button></div>
+          <div id="place"><PlaceDetails /></div>
+        </aside>
+      </div>
+    </section>
+  );
+}

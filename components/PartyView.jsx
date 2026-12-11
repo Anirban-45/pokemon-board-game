@@ -1,0 +1,74 @@
+'use client';
+// Party page: one card per player with Pokémon, eggs, bag and badges.
+import { BADGES, TYPES } from '@/lib/data';
+import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL } from '@/lib/game';
+import { useGame } from './GameProvider';
+
+const Pack = () => (
+  <svg viewBox="0 0 64 72" width="56" height="64" aria-hidden="true"><path d="M20 14V8a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v6" fill="none" stroke="#1b1d33" strokeWidth="4" /><rect x="6" y="14" width="52" height="54" rx="14" fill="#f4cf5a" stroke="#1b1d33" strokeWidth="4" /><path d="M6 34h52" stroke="#1b1d33" strokeWidth="3" /><rect x="18" y="40" width="28" height="20" rx="5" fill="#e8b93e" stroke="#1b1d33" strokeWidth="3" /><rect x="28" y="30" width="8" height="8" rx="2" fill="#7a5a2a" /></svg>
+);
+
+function PlayerCard({ t, ti }) {
+  const g = useGame();
+  const { col, loc, put, drop, toast, tcopy, setEdit, setItemFor, setMonFor, setSel, setDrawer, openWheel, go } = g;
+  const c = col(t, ti), team = (t.team || []).slice(0, 3), bag = (t.bag || []).slice(0, 6), nb = (t.badges || []).filter(Boolean).length;
+  const upd = fn => { const x = tcopy(t.id); fn(x); put('trainers', x); };
+
+  return (
+    <article className="pc" style={{ '--pc': c }}>
+      <div className="pch"><h3>{pn(t)}</h3>
+        <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
+        <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
+      </div>
+      <div className="avp"><div className="av">{pn(t).slice(0, 1).toUpperCase()}</div></div>
+      <div className="mons">{[0, 1, 2].map(i => {
+        const m = team[i];
+        if (!m) return <div key={i} className="slot"><div className="bp"><span style={{ margin: 'auto' }}>BP –</span></div><button className="mc add" onClick={() => setMonFor({ tid: t.id, i: -1 })}>+ Add Pokémon</button></div>;
+        const d = monOf(m), bp = clampBP(m.bp), nm = d?.n || m.sp || '?', t1 = d ? d.t[0] : (TYPES[m.ty] ? m.ty : ''), t2 = d ? (d.t[1] || '') : '';
+        return (
+          <div key={i} className="slot">
+            <div className="bp"><button aria-label={`Lower BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) - 0.5); })}>−</button><span>BP {fmtBP(bp)}</span><button aria-label={`Raise BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) + 0.5); })}>+</button></div>
+            <button className="fnt" aria-pressed={!!m.fnt} aria-label={`${nm}: ${m.fnt ? 'fainted, tap to revive' : 'mark as fainted'}`} title={m.fnt ? 'Fainted. Tap to revive' : 'Mark as fainted'}
+              onClick={() => { upd(x => { x.team[i].fnt = x.team[i].fnt ? 0 : 1; }); toast(`${nm} ${m.fnt ? 'is back on its feet' : 'fainted'}`); }}>{m.fnt ? 'KO' : 'OK'}</button>
+            <button className={'mc' + (m.fnt ? ' ko' : '')} title={`Change or remove ${nm}`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
+              <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" />}
+              <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>)}</div>
+            </button>
+            <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
+          </div>);
+      })}</div>
+      {(t.eggs || []).length > 0 && <div className="eggs">{t.eggs.map((eg, k) => { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN; return (
+        <div key={eg.id || k} className={'egg' + (ok ? ' ready' : '')}>
+          <img src={eggImg} alt="" />
+          <div className="eggm"><b>{ok ? 'Ready to hatch!' : 'Egg'}</b><div className="eggbar" role="progressbar" aria-valuemin="0" aria-valuemax={EGGN} aria-valuenow={st} aria-label="Egg steps"><i style={{ width: st / EGGN * 100 + '%' }}></i></div><span className="muted">{st}/{EGGN} steps</span></div>
+          <div className="egga">
+            {ok ? <button className="sm" onClick={() => openWheel('egg')}>Hatch</button>
+              : <button className="ghost sm" title="Add a step by hand" aria-label="Add one step" onClick={() => { const n = Math.min(EGGN, st + 1); upd(x => { x.eggs[k].st = n; }); if (n >= EGGN) toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"); }}>+1</button>}
+            <button className="ghost sm" aria-label="Drop this egg" onClick={() => { upd(x => x.eggs.splice(k, 1)); toast('Egg dropped'); }}>✕</button>
+          </div>
+        </div>); })}</div>}
+      <div className="bag"><div className="bgrid">{[0, 1, 2, 3, 4, 5].map(k => {
+        const x = bag[k];
+        if (x == null) return <button key={k} className="bc empty" aria-label={`Add an item to ${pn(t)}'s bag`} onClick={() => setItemFor(t.id)}>+</button>;
+        const it = itemOf(x), nm = it?.n || x;
+        return <button key={k} className="bc" title={`Remove ${nm}`} aria-label={`Remove ${nm}`} onClick={() => { const o = tcopy(t.id); upd(y => y.bag.splice(k, 1)); toast('Removed ' + nm, ['trainers', o]); }}>{it && <img src={ico(it.s)} alt="" />}<span>{nm}</span></button>;
+      })}</div><Pack /></div>
+      <div className="bdg"><div className="bdgh"><span>League badges</span><span>{nb}/8</span></div>
+        <div className="badges">{BADGES.map((b, i) => <button key={b} className={'bd ' + (t.badges?.[i] ? 'on' : '')} style={{ '--b': BCOL[i] }} title={`${b} Badge`} aria-label={`${b} Badge`} aria-pressed={!!t.badges?.[i]}
+          onClick={() => upd(x => { x.badges = x.badges || [0, 0, 0, 0, 0, 0, 0, 0]; x.badges[i] = x.badges[i] ? 0 : 1; })}><img src={bimg(i)} alt="" /></button>)}</div></div>
+    </article>
+  );
+}
+
+export default function PartyView() {
+  const { S, setEdit } = useGame();
+  return (
+    <section id="v-party">
+      <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2><button className="red" id="addT" onClick={() => setEdit('new')}>Add player</button></div>
+      <p className="muted" id="partyNote">Each player moves on their own: open a place on the map and tap a player to move them there. Use − and + to change BP by 0.5 (1 to 10), tap a Poké Ball to mark the lead, tap an empty bag slot to add an item (tap an item to remove it), and tap a badge to toggle it.{S.trainers.some(t => t.id === 't1') ? ' Sam and Alex are sample players: edit or delete them.' : ''}</p>
+      <div className="trainers" id="trainers">
+        {S.trainers.length ? S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />) : <p className="card">No players yet. Add one for each person at the table.</p>}
+      </div>
+    </section>
+  );
+}
