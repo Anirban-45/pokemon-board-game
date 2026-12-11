@@ -418,3 +418,7 @@ dialog form{padding:20px;display:grid;gap:12px}
 #toast button{background:transparent;border-color:var(--bg);color:var(--bg)}
 @media(max-width:860px){.mapwrap,.log,.dice{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.teamrow{grid-template-columns:1fr 1fr}.form3{grid-template-columns:1fr 1fr}nav a{padding:10px 12px}.entry{grid-template-columns:48px minmax(0,1fr)}.num{font-size:28px}}
+
+/* Modals still scroll, but without visible scroll bars */
+dialog,dialog *{scrollbar-width:none}
+dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar{display:none}
