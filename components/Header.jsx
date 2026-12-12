@@ -2,7 +2,7 @@
 // Top bar: logo, page tabs, the menu (region, champion, help, credits, theme, restart) and Share.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useGame } from './GameProvider';
 import { LOGO } from '@/lib/data';
 
@@ -27,6 +27,20 @@ export default function Header() {
   const [dark, toggleDark] = useDark();
   const wrap = useRef(null), btn = useRef(null);
   const champ = (S.state.hof || []).at(-1);
+  const router = useRouter();
+
+  // Keys 1-4 jump to the four pages (ignored while typing or when a dialog is open).
+  useEffect(() => {
+    const key = ev => {
+      const i = '1234'.indexOf(ev.key);
+      if (i < 0 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
+      const tg = ev.target; if (tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      ev.preventDefault(); router.push(TABS[i][0]);
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [router]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +63,7 @@ export default function Header() {
     <header>
       <div className="top">
         <div className="brand"><Link className="logo" href="/" aria-label="Pokémon Board Game, go to the map"><span className="lmark"><img src={LOGO} alt="" /></span><span className="lword"><small>A tabletop adventure</small><h1>Pokémon Board Game</h1></span></Link></div>
-        <nav id="tabs">{TABS.map(([h, n]) => <Link key={h} href={h} aria-current={isOn(h) ? 'page' : undefined}>{n}</Link>)}</nav>
+        <nav id="tabs">{TABS.map(([h, n], i) => <Link key={h} href={h} aria-current={isOn(h) ? 'page' : undefined} aria-keyshortcuts={String(i + 1)} title={n + ' (press ' + (i + 1) + ')'}>{n}</Link>)}</nav>
         <div className="hact">
           <div className="sync" id="sync" title="Saved in this browser only"><i></i><span>Saved in this browser only</span></div>
           <div className="hmw" ref={wrap}>
@@ -66,6 +80,9 @@ export default function Header() {
               <button className="mi" id="helpB" onClick={item(() => setDlg('welcome'))}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" /><path d="M12 17h.01" /></g></svg><span>How to play</span>
               </button>
+              <Link className="mi" id="wikiM" href="/wiki/" onClick={() => setOpen(false)}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /><path d="M9 8h7M9 12h5" /></g></svg><span>Wiki<small>Rules, battles, events and places</small></span>
+              </Link>
               <button className="mi" id="credM" onClick={item(() => setDlg('credits'))}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" /></svg><span>Credits</span>
               </button>

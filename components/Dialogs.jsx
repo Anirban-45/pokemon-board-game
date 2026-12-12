@@ -1,16 +1,19 @@
 'use client';
 // All modal dialogs, shown with the native <dialog> element.
 import { useEffect, useRef, useState } from 'react';
-import { DEX, P } from '@/lib/data';
+import Link from 'next/link';
+import { DEX, P, LEAD, ELITE, ENT, TYPES, BADGES, WPRE } from '@/lib/data';
+import { EVINFO, MAP_EVENTS, ENTINFO } from '@/lib/info';
 import { LOGO } from '@/lib/data';
-import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed } from '@/lib/game';
+import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { Tags } from './PlaceDetails';
 
 function Dialog({ open, onClose, className, labelledBy, children }) {
   const r = useRef(null);
   useEffect(() => { const d = r.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
-  return <dialog ref={r} className={className} aria-labelledby={labelledBy} onClose={onClose}>{open ? children : null}</dialog>;
+  // A click on the backdrop lands on the <dialog> itself (its content fills the box), so close then.
+  return <dialog ref={r} className={className} aria-labelledby={labelledBy} onClose={onClose} onClick={ev => { if (ev.target === ev.currentTarget) r.current?.close(); }}>{open ? children : null}</dialog>;
 }
 
 function Welcome() {
@@ -22,15 +25,57 @@ function Welcome() {
         <div className="whero"><img src={LOGO} alt="" /><div><small>Welcome to</small><h3 id="wdt">Pokémon Board Game</h3></div></div>
         <p className="wlead">A companion board for playing Pokémon as a tabletop adventure with friends. Travel across Johto together, catch Pokémon, spin your luck and battle your way to the Pokémon League.</p>
         <ol className="wsteps">
-          <li><b>Region map</b><span>Move each player around Johto. Tap a place to see who is there, its Gym Leader or wild Pokémon, and open its wheel.</span></li>
-          <li><b>Party</b><span>Add a player for everyone at the table. Each player carries up to 3 Pokémon with Battle Points (BP), 6 items and their badges.</span></li>
-          <li><b>Wheels</b><span>Spin for wild Pokémon, items, events and places. Fights are a wheel too: the higher your BP, the bigger your slice.</span></li>
+          <li><b>Party</b><span>Add a player for everyone at the table. Each player carries up to 3 Pokémon (eggs take a slot too) with Battle Points (BP), 6 items and their badges.</span></li>
+          <li><b>Region map</b><span>Roll the dice, then move with the arrow keys along the roads. Tap a place to see who is there, its Gym Leader or wild Pokémon, and open its wheel. The ⚔ button lists every battle and event.</span></li>
+          <li><b>Wheels</b><span>Spin for wild Pokémon, items, eggs and places. Each turn starts with the Event wheel, which can change the rules or put fires, beasts, rivals and Team Rocket on the map. Fights are a wheel too: the higher your BP, the bigger your slice.</span></li>
           <li><b>Dice</b><span>Roll one or two six-sided dice and keep your table&apos;s house rules close at hand.</span></li>
         </ol>
+        <p className="wtip">Tip: press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> to jump between the pages. At the Battle Frontier, a Pokémon that can still evolve can fight its evolution to evolve.</p>
         <h4>Map key</h4>
         <div className="legend wkey"><span style={{ '--c': '#ef5a5f' }}>Gym town</span><span style={{ '--c': '#4a9ee8' }}>Town</span><span style={{ '--c': '#4fbf5a' }}>Pokémon League</span><span className="dm">Landmark or route</span></div>
         <p className="wgoal"><b>Goal:</b> earn all 8 badges, beat the Elite Four and Lance, and be crowned Champion.</p>
-        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><button className="red" onClick={() => close()}>Let&apos;s play</button></div>
+        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><Link className="btn ghost" href="/wiki/" onClick={() => close()}>📖 Open the wiki</Link><button className="red" onClick={() => close()}>Let&apos;s play</button></div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Every fight in the game plus a short list of the events, opened from the ⚔ map button. */
+function Battles() {
+  const { S, dlg, setDlg, showPlace } = useGame();
+  const ao = isAllOut(S), gyms = P.filter(p => p.g).sort((a, b) => a.g[2] - b.g[2]);
+  const go = id => { setDlg(null); showPlace(id); };
+  const evs = (WPRE.event?.e || []).map(e => pE(e).n);
+  const legend = [['Lugia', 'whirl', 12], ['Ho-Oh', 'indigo', 12], ['Celebi', null, 10]];
+  const Row = ({ img, pix, top, name, sub, bp, at, note }) => (
+    <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b>{name}</b>{sub && <span>{sub}</span>}</div>
+      <div className="bend">{bp != null && <span className="lbp">BP {fmtBP(bp)}{note || ''}</span>}{at && <button className="ghost sm" onClick={() => go(at)}>📍 {PI[at]?.n}</button>}</div></div>);
+  return (
+    <Dialog open={dlg === 'battles'} onClose={() => dlg === 'battles' && setDlg(null)} className="xdlg bdlg" labelledBy="bdt">
+      <div className="xwrap">
+        <div className="xhead"><h3 id="bdt">⚔ Battles & events</h3><button className="ghost mx" autoFocus onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
+        <p className="muted">Every opponent in the game. In a fight, each side gets a slice of the Fight wheel the size of its BP; a type advantage doubles it.</p>
+        <h4>Gym leaders</h4>{ao && <div className="encNote">🔥 ALL OUT! is on: every gym leader&apos;s Pokémon is BP {ALLOUT_BP} this turn</div>}
+        <div className="bgrid2">{gyms.map(p => { const L = LEAD[p.id], m = L?.m[0], d = m && DEXI[m.id]; return (
+          <Row key={p.id} img={trImg(L.s)} top={<><span className="chip" style={{ background: TYPES[p.g[1]] }}>{tyAb(p.g[1])}</span> <img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
+        <h4>Elite Four and Champion</h4>
+        <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
+        <h4>Rivals and wild threats</h4>
+        <div className="bgrid2">
+          <Row img={entIc({ k: 'silver' })} top="Rival · Rival Battle event" name="Silver" sub="Crobat · blocks players who run into him" bp={ENT.silver.bp} />
+          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="Wild beast · WILD BEASTS event" name={ENT[k].n} sub="Only a player on its spot" bp={ENT[k].bp} />)}
+          <Row img={entIc({ k: 'rocket' })} top="Team Rocket event" name="Team Rocket" sub="Can't be fought: steals your lead Pokémon" />
+          <Row img={entIc({ k: 'sudo' })} top="Strange Tree event" name="Sudowoodo" sub="Can't be fought: blocks the space" />
+        </div>
+        <h4>Special battles</h4>
+        <div className="bgrid2">
+          <Row img={spr(10235)} top="Battle Frontier" name="Evolution challenge" sub={'Fight your Pokémon\'s evolution at +' + FRONTIER_UP + ' BP; win and it evolves'} at="frontier" />
+          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Legendary · very rare encounter' : 'Legendary · Egg wheel'} name={n} sub={at ? 'Encounter wheel' : 'Rare hatch from an egg'} bp={bp} at={at} />; })}
+        </div>
+        <h4>Events</h4>
+        <div className="evl">{evs.map(n => { const k = n.toLowerCase(); return (
+          <div key={n} className="evr"><b>{n}{MAP_EVENTS.has(k) && <span className="chip evmap">Map</span>}</b><span>{EVINFO[k] || ''}</span></div>); })}</div>
+        <div className="xact"><Link className="btn ghost" href="/wiki/#events" onClick={() => setDlg(null)}>📖 More in the wiki</Link><button className="red" onClick={() => setDlg(null)}>Close</button></div>
       </div>
     </Dialog>
   );
@@ -45,10 +90,15 @@ function Credits() {
         <p>I wanted a simple way to play Pokémon as a board game with friends: less bookkeeping than a full role-playing game, but still full of catching, battling and lucky (or unlucky) spins. This board keeps the map, parties and wheels in one place so the table can just play.</p>
         <h4>Inspired by</h4>
         <ul className="clist">
-          <li><b>Delicious James</b><span>His YouTube videos turning Pokémon into homemade tabletop and board games, with battle points, spin wheels and chaotic events, are what got this started.</span></li>
-          <li><b>Pokémon Master Trainer</b><span>The classic Pokémon board game, for the idea of colour-coded encounter tiers.</span></li>
-          <li><b>PokéAPI</b><span>Pokémon and item sprites, plus the Johto encounter data used for the wheels.</span></li>
-          <li><b>Google Fonts</b><span>Dela Gothic One, M PLUS 2 and Urbanist.</span></li>
+          <li><b>DeliciousJames</b><span>A Canadian YouTube channel run by Peter and Shannon, known for Pokémon-themed quizzes, gameshows, board games, RPGs and murder mysteries. Their Pokémon board game and RPG videos, with battle points, spin wheels and chaotic events, are what got this started.</span></li>
+        </ul>
+        <h4>Board games</h4>
+        <ul className="clist">
+          <li><b>Pokémon Tabletop United</b><span>The fan-made Pokémon tabletop role-playing game, for the idea of playing Pokémon adventures around a table with friends.</span></li>
+        </ul>
+        <h4>Sprites and data</h4>
+        <ul className="clist">
+          <li><b>PokéAPI and Pokémon Showdown</b><span>Pokémon and item sprites, plus the Johto encounter data the wheels started from. Newer Pokémon and the Alolan and Hisuian forms use Pokémon Showdown&apos;s sprites.</span></li>
         </ul>
         <p className="muted cfine">Pokémon and all related names and sprites are © Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is a non-commercial fan project, not affiliated with or endorsed by them.</p>
       </div>
@@ -189,5 +239,5 @@ function MonPick() {
 }
 
 export default function Dialogs() {
-  return <><Welcome /><Credits /><Champion /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
+  return <><Welcome /><Battles /><Credits /><Champion /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
 }

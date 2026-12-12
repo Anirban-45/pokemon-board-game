@@ -1,3 +1,4 @@
 import DiceView from '@/components/DiceView';
-export const metadata = { title: 'Dice · Pokémon Board Game' };
+import { pageMeta } from '@/lib/site';
+export const metadata = pageMeta('dice');
 export default function Page() { return <DiceView />; }

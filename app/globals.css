@@ -483,3 +483,82 @@ dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar{display:none}
 .pickRev{display:grid;gap:4px}.pickRev b{font-size:20px}.pickRev .rolling{opacity:.6}.pickGo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 .entNote{font-size:12px;align-self:center}
+
+/* Backpack picture sits left of the bag grid */
+.bag{grid-template-columns:64px minmax(0,1fr)}
+.packimg{width:64px;height:auto;display:block}
+.wtog{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:4px 0 8px;cursor:pointer}
+
+label.wtog{display:flex;flex-direction:row;align-items:center;gap:8px;width:max-content;margin:2px 0 8px;font-size:14px;font-weight:600}
+label.wtog input{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;accent-color:#c0303a}
+
+/* Spin button sits in the centre of the wheel */
+.wspin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:#cf3a24;color:#fff;border:5px solid #1b1d33;box-shadow:0 0 0 4px #fff,0 6px 14px rgba(0,0,0,.25);font:800 clamp(14px,3.4vw,22px)/1 Urbanist,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;z-index:2;transition:transform .15s}
+.wspin:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.06)}
+.wspin:disabled{background:#8a8fa3;cursor:default}
+.wwrap+.wman{margin-top:14px}
+
+/* Dropdown arrows: one drawn chevron with breathing room on the right, on every page */
+html body select:not(.wchip){appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px,5px 5px;background-repeat:no-repeat;background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%;padding-right:36px}
+html body select:not(.wchip)[multiple]{background-image:none;padding-right:11px}
+/* Custom BP sits beside the opponent dropdown */
+.vsel{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.vsel.wbp{grid-template-columns:minmax(0,1fr) 64px}
+.vsel .vbpin input{width:100%;min-height:44px;font-size:16px;padding:6px 4px}
+html body #mvsel{padding-right:30px;background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%}
+
+/* Battle Frontier evolution challenge */
+.frc{display:grid;gap:8px;margin-bottom:14px}.frc h3{margin:0}.frc p{margin:0;font-size:14px}
+.frp{display:grid;gap:6px}.frp>b{font-size:14px}
+.frb{display:grid;grid-template-columns:40px 1fr auto 40px;align-items:center;gap:8px;text-align:left;padding:4px 10px;min-height:48px;font-size:14px}
+.frb img{width:40px;height:40px;image-rendering:pixelated}.frb i{font-style:normal;color:var(--mute)}.frb small{font-weight:700;color:var(--mute)}
+.frb span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frb{grid-template-columns:36px minmax(0,1fr) auto 36px;padding:4px 8px}.frb img{width:36px;height:36px}
+
+/* Links styled as buttons */
+a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+a.mi{text-decoration:none}
+.wtip{font-size:14px;color:var(--mute)}
+kbd{font:700 12px/1 Urbanist,sans-serif;background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 6px;color:var(--ink);white-space:nowrap}
+
+/* Battles & events button under the map controls */
+.mbat{position:absolute;z-index:2;right:12px;top:182px;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#cf3a24;border:3px solid #fff;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);transition:transform .15s}
+.mbat:hover{transform:scale(1.07)}
+@media(min-width:701px){.stage:has(.drawer.open) .mbat{right:calc(min(370px,100% - 24px) + 20px)}}
+
+/* Battles & events dialog */
+.bdlg{max-width:min(920px,calc(100vw - 24px))}
+.bgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.brow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:8px 10px}
+.brow>img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.bmid{display:grid;line-height:1.25;min-width:0}.bmid small{font-size:12px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bmid b{font-size:15px}.bmid>span{font-size:13px;color:var(--mute)}
+.bmid .chip{font-size:10px;padding:1px 6px}.bbadge{width:14px;height:14px}
+.bend{display:grid;gap:4px;justify-items:end}.bend .sm{min-height:28px;padding:2px 8px;font-size:12px}
+.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 14px}
+.evr{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--line)}.evr b{font-size:14px;display:flex;gap:6px;align-items:center}.evr span{font-size:13px;color:var(--mute)}
+.chip.evmap{background:#4fae5a;font-size:10px;padding:1px 6px}
+
+/* Wiki document */
+.wiki{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start;max-width:1180px;margin:0 auto}
+.wtoc{position:sticky;top:16px;display:grid;gap:10px;font-size:14px}
+.wtoc ol{margin:0;padding-left:20px;display:grid;gap:4px}.wtoc a{color:var(--ink);text-decoration:none}.wtoc a:hover{color:var(--red);text-decoration:underline}
+.wdoc{padding:28px 36px 40px;line-height:1.6;font-size:16px}
+.wdoc .whd small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.wdoc .whd h1{font-size:44px;margin:2px 0 6px}
+.wdoc h2{font-size:26px;margin:36px 0 8px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.wdoc h3{font-size:19px;margin:24px 0 6px;scroll-margin-top:16px}
+.wdoc p{margin:0 0 10px}.wdoc ul,.wdoc ol{margin:0 0 10px;padding-left:22px}.wdoc li{margin:3px 0}
+.wdoc a{color:var(--red)}
+.wtab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}
+.wtab th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--line)}
+.wtab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.wic{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.wic img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+.wtiers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.wenc{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin:6px 0}.wenc summary{cursor:pointer;padding:4px 0}.wenc[open] summary{margin-bottom:4px}
+@media(max-width:860px){.wiki{grid-template-columns:minmax(0,1fr)}.wtoc{position:static}.wdoc{padding:20px 16px 28px}.wtab{display:block;overflow-x:auto}}
+
+/* Trades: drag a Pokémon card onto another player's slot */
+.mc[draggable=true]{cursor:grab}.mc[draggable=true]:active{cursor:grabbing}
+.slot.dropok{outline:3px dashed var(--pc,#3f8fe0);outline-offset:3px;border-radius:12px}

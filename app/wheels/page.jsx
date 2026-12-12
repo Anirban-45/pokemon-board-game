@@ -1,3 +1,4 @@
 import WheelsView from '@/components/WheelsView';
-export const metadata = { title: 'Wheels · Pokémon Board Game' };
+import { pageMeta } from '@/lib/site';
+export const metadata = pageMeta('wheels');
 export default function Page() { return <WheelsView />; }

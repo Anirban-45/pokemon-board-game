@@ -21,14 +21,14 @@ export default function DiceView() {
   const [two, setTwo] = useState(() => { try { return localStorage.getItem('pbg.dice2') === '1'; } catch { return false; } });
   const [faces, setFaces] = useState([6, 6]);
   const [last, setLast] = useState(null);
-  const [anim, setAnim] = useState(0);
+  const [anim, setAnim] = useState(0), [rolling, setRolling] = useState(false);
   const [rules, setRules] = useState(S.state.rules || '');
   const [saved, setSaved] = useState('');
   const tick = useRef();
   useEffect(() => () => clearTimeout(tick.current), []);
 
   const roll = () => {
-    clearTimeout(tick.current); setAnim(a => a + 1);
+    clearTimeout(tick.current); setAnim(a => a + 1); setRolling(true);
     const fin = [rnd(6), rnd(6)]; let k = 0;
     const step = () => {
       if (reduceM() || k >= 6) { setFaces(fin); setLast(fin); return; }
@@ -45,8 +45,8 @@ export default function DiceView() {
         <div className="card diebig">
           <div className="dhead"><h2 id="dtitle">{two ? 'Two six-sided dice' : 'Six-sided die'}</h2><button className="ghost sm" id="d2t" onClick={toggle}>{two ? 'Remove second die' : '+ Add a second die'}</button></div>
           <div className={'drow' + (two ? ' two' : '')}>
-            <button key={'a' + anim} className={'die' + (anim ? ' roll' : '')} aria-label="Roll the dice" onClick={roll}><Face n={faces[0]} /></button>
-            {two && <button key={'b' + anim} className={'die' + (anim ? ' roll' : '')} aria-label="Roll the dice" onClick={roll}><Face n={faces[1]} /></button>}
+            <button key={'a' + anim} className={'die' + (rolling ? ' roll' : '')} onAnimationEnd={() => setRolling(false)} aria-label="Roll the dice" onClick={roll}><Face n={faces[0]} /></button>
+            {two && <button key={'b' + anim} className={'die' + (rolling ? ' roll' : '')} aria-label="Roll the dice" onClick={roll}><Face n={faces[1]} /></button>}
           </div>
           <button className="red" id="roll" onClick={roll}>{two ? 'Roll 2d6' : 'Roll d6'}</button>
           <div className="dlast" id="dlast" aria-live="polite">

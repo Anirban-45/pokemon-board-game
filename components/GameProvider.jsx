@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { BLOCKERS, RADIO_W, isRadio, SAMPLE, PI, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid } from '@/lib/game';
+import { BLOCKERS, RADIO_W, isRadio, SAMPLE, PI, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
@@ -28,11 +28,11 @@ export default function GameProvider({ children }) {
   // UI state that several pages read or change
   const [sel, setSel] = useState('violet');
   const [drawer, setDrawer] = useState(false);
-  const [curW, setCurW] = useState('event');
+  const [curW, setCurW] = useState('event'), [noRoutes, setNoRoutes] = useState(false);
   const [res, setRes] = useState(null);          // last wheel result
   const [mover, setMover] = useState(null);      // player moved with the arrow keys
   const [steps, setSteps] = useState(0);
-  const [F, setF] = useState({ my: '', opp: null, oppK: 'c', x2: 0, ox2: 0, oppName: '' }); // fight wheel
+  const [F, setF] = useState({ my: '', opp: null, oppK: 'c', x2: 0, ox2: 0, oppName: '', oppWho: '' }); // fight wheel
   const [dlg, setDlg] = useState(null);          // 'welcome' | 'credits' | 'champ' | 'share'
   const [edit, setEdit] = useState(null);        // trainer being edited (or new)
   const [itemFor, setItemFor] = useState(null);  // trainer id choosing an item
@@ -73,10 +73,14 @@ export default function GameProvider({ children }) {
     put, drop, toast, setState, tcopy, go,
     /** Move a player. Fire and the strange tree block their space; returns false when blocked. */
     walkTo(t, to, n) {
+      // Silver is a blockade: a player on his spot can't leave until he goes (next turn) or they beat him.
+      const from0 = locOf(cur(), t), sv = ents(cur()).find(x => x.k === 'silver' && x.at === from0 && from0 !== to);
+      if (sv) { toast('⚔ Silver blocks ' + pn(t) + ' at ' + PI[from0].n + '. Beat him or wait for the next turn'); return false; }
       const bl = ents(cur()).find(x => BLOCKERS.includes(x.k) && x.at === to);
       if (bl) { toast((bl.k === 'fire' ? '🔥 Fire' : '🌳 A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there"); return false; }
       const from = locOf(cur(), t), [o, ready] = walk(cur(), t, to, n); put('trainers', o);
       if (ready) setTimeout(() => toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"), 0);
+      if (from !== to && ents(cur()).some(x => x.k === 'silver' && x.at === to)) setTimeout(() => toast('⚔ ' + pn(t) + ' ran into Silver! Beat him or wait for the next turn to move on'), 0);
       // Leaving or arriving at a spot with an egg picks one up automatically
       // (covers a player who was already standing there when the egg spawned).
       const egs = ents(cur()).filter(x => x.k === 'egg' && (x.at === from || x.at === to) && !(x.by || []).includes(t.id));
@@ -174,7 +178,32 @@ export default function GameProvider({ children }) {
       if (w.startsWith('enc-') && isRadio(cur())) w = RADIO_W;
       setCurW(w); setRes(null); if (opp) setOppKey(opp, { ox2: 0 }); go('/wheels/'); },
     fightWith(name, bp) { setF(f => ({ ...f, oppName: name, opp: bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); },
-    fightEnt(x) { const d = ENT[x.k]; setF(f => ({ ...f, oppName: d.id ? d.n : entName(x), opp: d.bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },
+    /** Battle Frontier: the player's Pokémon fights its own evolution, which gets +2 BP. */
+    frontierFight(k, m, evo) { setF(f => ({ ...f, my: k, oppK: 'c', oppName: evo.n, oppWho: FRONTIER, entId: '', opp: Math.min(15, +m.bp + FRONTIER_UP), x2: 0, ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },
+    /** A player beat Silver: he leaves the map, which frees everyone he was blocking. */
+    beatEnt(id) {
+      const x = ents(cur()).find(z => z.id === id); if (!x || x.k !== 'silver') return;
+      setState({ ents: ents(cur()).filter(z => z.id !== id) }); setTimeout(() => toast('🏆 Silver was beaten and left ' + PI[x.at].n), 0);
+    },
+    /** Trades: drop a Pokémon on another player's empty slot (to.i < 0) to give it, or on one of their Pokémon to swap. */
+    tradeMon(from, to) {
+      if (from.tid === to.tid && from.i === to.i) return;
+      const a = tcopy(from.tid), b = from.tid === to.tid ? a : tcopy(to.tid); if (!a || !b) return;
+      const ta = a.team || [], tb = b.team || [], m = ta[from.i]; if (!m) return;
+      const nm = z => z?.sp || DEXI[z?.id]?.n || 'Pokémon', lead = t => { if (t.length && !t.some(z => z.lead)) t[0].lead = 1; };
+      if (to.i < 0 || !tb[to.i]) {
+        if (a !== b && slotsUsed(b) >= 3) { toast(pn(b) + "'s party is full"); return; }
+        ta.splice(from.i, 1); m.lead = tb.length ? 0 : 1; tb.push(m);
+        lead(ta); a.team = ta; b.team = tb; put('trainers', a); if (a !== b) put('trainers', b);
+        toast('🔄 ' + pn(a) + ' gave ' + nm(m) + ' to ' + pn(b));
+      } else {
+        const n = tb[to.i], la = m.lead, lb = n.lead;
+        ta[from.i] = { ...n, lead: la }; tb[to.i] = { ...m, lead: lb };
+        a.team = ta; b.team = tb; put('trainers', a); if (a !== b) put('trainers', b);
+        toast(a === b ? '↔ Swapped ' + nm(m) + ' and ' + nm(n) : '🔄 ' + pn(a) + ' and ' + pn(b) + ' traded ' + nm(m) + ' ⇄ ' + nm(n));
+      }
+    },
+    fightEnt(x) { const d = ENT[x.k]; setF(f => ({ ...f, oppName: d.mon ? DEXI[d.mon].n : d.id ? d.n : entName(x), oppWho: d.mon ? d.n : '', entId: x.id, opp: d.bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },
     nextTurn() {
       const S0 = cur(), gone = ents(S0).filter(x => x.k !== 'rocket');
       setState({ turn: (+S0.state.turn || 1) + 1, ents: ents(S0).filter(x => x.k === 'rocket') });
@@ -206,12 +235,12 @@ export default function GameProvider({ children }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [put, drop, toast, setState, commit, go]);
 
-  function setOppKey(k, extra) { setF(f => ({ ...f, oppK: k, oppName: '', ...(extra || {}) })); }
+  function setOppKey(k, extra) { setF(f => ({ ...f, oppK: k, oppName: '', oppWho: '', entId: '', ...(extra || {}) })); }
 
   if (!S) return null;
   const value = {
     S, ...actions,
-    sel, setSel, drawer, setDrawer, curW, setCurW, res, setRes, mover, setMover, steps, setSteps,
+    sel, setSel, drawer, setDrawer, curW, setCurW, noRoutes, setNoRoutes, res, setRes, mover, setMover, steps, setSteps,
     F, setF, setOppKey, dlg, setDlg, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
     toastMsg, setToast,
     col: (t, i) => colOf(S, t, i), loc: t => locOf(S, t), itemOf,

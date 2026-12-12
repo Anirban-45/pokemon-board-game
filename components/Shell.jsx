@@ -1,6 +1,7 @@
 'use client';
 // Page frame: header, main area, footer, dialogs and the toast, inside the game store.
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import GameProvider, { useGame } from './GameProvider';
 import Header from './Header';
@@ -30,7 +31,7 @@ function Frame({ children }) {
       <Header />
       <main>
         {children}
-        <footer className="foot"><span>Pokémon Board Game · a fan-made table companion</span><button className="ghost sm" onClick={() => setDlg('credits')}>Credits</button></footer>
+        <footer className="foot"><span>Pokémon Board Game · a fan-made table companion</span><Link className="btn ghost sm" href="/wiki/">Wiki</Link><button className="ghost sm" onClick={() => setDlg('credits')}>Credits</button></footer>
       </main>
       <Dialogs />
       <Toast />

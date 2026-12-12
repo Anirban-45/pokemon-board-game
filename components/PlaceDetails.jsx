@@ -2,7 +2,7 @@
 // The "Place details" drawer: who is here, map entities, gym leader / Elite Four, wheel link and notes.
 import { useEffect, useState } from 'react';
 import { ENT, ELITE, LEAD, TYPES, BADGES } from '@/lib/data';
-import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio } from '@/lib/game';
+import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio, isAllOut, ALLOUT_BP, evosOf, FRONTIER_UP } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 export const Tags = ({ d }) => d.t.map(x => <span key={x} className="tag" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>);
@@ -24,13 +24,15 @@ function EliteCard() {
 }
 
 function LeaderCard({ p }) {
+  const { S } = useGame(), ao = isAllOut(S);
   const L = LEAD[p.id];
   return (
     <div className="leader">
       <div className="lhead">{L && <img src={trImg(L.s)} alt={p.g[0]} />}<div><div className="muted">Gym Leader</div><b className="lname">{p.g[0]}</b>
         <div className="lchips"><span className="chip" style={{ background: TYPES[p.g[1]] }} title={p.g[1]}>{tyAb(p.g[1])}</span><span className="chip bchip"><img src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</span></div></div></div>
       {L && <div className="lmons">{L.m.map(m => { const d = DEXI[m.id]; return (
-        <div key={m.id} className="lmon"><img src={spr(d.id)} alt="" /><div><b>{d.n}</b><div className="mty" style={{ justifyContent: 'start', marginTop: 2 }}><Tags d={d} /></div></div><span className="lbp">BP {fmtBP(m.bp)}</span></div>); })}</div>}
+        <div key={m.id} className="lmon"><img src={spr(d.id)} alt="" /><div><b>{d.n}</b><div className="mty" style={{ justifyContent: 'start', marginTop: 2 }}><Tags d={d} /></div></div><span className="lbp" title={ao ? 'ALL OUT!: gym leaders fight at their best' : undefined}>BP {fmtBP(ao ? ALLOUT_BP : m.bp)}{ao ? ' 🔥' : ''}</span></div>); })}</div>}
+      {L && ao && <div className="encNote">🔥 ALL OUT!: every gym leader's Pokémon is BP {ALLOUT_BP} this turn</div>}
     </div>
   );
 }
@@ -42,8 +44,8 @@ function EntBlock({ id }) {
   return (
     <div className="entb"><div className="muted" style={{ fontSize: 13, fontWeight: 700 }}>On this spot</div>
       {here.map(x => { const d = ENT[x.k] || {}, mv = x.k === 'rocket';
-        const beast = ['entei', 'raikou', 'suicune'].includes(x.k), canFight = beast || x.k === 'silver';
-        const sub = mv ? "Can't be fought. Moves like a player and steals the active Pokémon of anyone on its spot. A Poké Doll makes it leave" : x.k === 'item' ? 'Every player can take one this turn. Open it from the bag' : x.k === 'fire' ? 'Blocks this space · gone next turn' : x.k === 'sudo' ? "Blocks this space. Can't be fought · gone next turn" : x.k === 'egg' ? 'Every player can take one this turn. Hatches after ' + EGGN + ' steps' : beast ? 'BP ' + fmtBP(d.bp) + ' · only a player on this spot can fight it · gone next turn' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
+        const beast = ['entei', 'raikou', 'suicune'].includes(x.k) || x.k === 'silver', canFight = beast;
+        const sub = mv ? 'Steals the active Pokémon of players here · a Poké Doll scares it off' : x.k === 'item' ? 'Every player can take one this turn. Open it from the bag' : x.k === 'fire' ? 'Blocks this space · gone next turn' : x.k === 'sudo' ? "Blocks this space. Can't be fought · gone next turn" : x.k === 'egg' ? 'Every player can take one this turn. Hatches after ' + EGGN + ' steps' : x.k === 'silver' ? 'Crobat, BP ' + fmtBP(d.bp) + " · players who run into him can't leave until they beat him · gone next turn" : beast ? 'BP ' + fmtBP(d.bp) + ' · only a player on this spot can fight it · gone next turn' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
         return (
           <div key={x.id} className="entr">
             <span className="eic" style={{ '--c': d.c }}><img src={entIc(x)} alt="" /></span>
@@ -65,6 +67,26 @@ function EntBlock({ id }) {
             </div>
           </div>);
       })}
+    </div>
+  );
+}
+
+/** Battle Frontier: players here can fight the evolution of one of their Pokémon (+2 BP); a win evolves it. */
+function FrontierCard({ id }) {
+  const { S, loc, frontierFight } = useGame();
+  const here = S.trainers.filter(t => loc(t) === id);
+  return (
+    <div className="card frc">
+      <h3>🏟️ Evolution challenge</h3>
+      <p className="muted">Fight your Pokémon's evolution at +{FRONTIER_UP} BP. Win and your Pokémon evolves.</p>
+      {!here.length && <div className="entNote">No player here yet</div>}
+      {here.map(t => { const ms = (t.team || []).map((m, i) => ({ m, k: t.id + ':' + i })).filter(x => x.m?.id && !x.m.fnt && evosOf(x.m.id).length); return (
+        <div key={t.id} className="frp"><b>{pn(t)}</b>
+          {ms.length ? ms.map(x => evosOf(x.m.id).map(e => (
+            <button key={x.k + e.id} className="ghost frb" onClick={() => frontierFight(x.k, x.m, e)}>
+              <img src={spr(x.m.id)} alt="" /><span>{DEXI[x.m.id]?.n} <i>→</i> {e.n}</span><small>BP {fmtBP(Math.min(15, +x.m.bp + FRONTIER_UP))}</small><img src={spr(e.id)} alt="" />
+            </button>))) : <span className="muted">No Pokémon that can evolve</span>}
+        </div>); })}
     </div>
   );
 }
@@ -104,6 +126,7 @@ export default function PlaceDetails() {
         </> : <button id="here" onClick={() => setState({ loc: sel })}>Move party here</button>}
       </div>
       <EntBlock id={sel} />
+      {sel === 'frontier' && <FrontierCard id={sel} />}
       {p.g && <LeaderCard p={p} />}
       {p.k === 'elite' && <EliteCard />}
       {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} off={noGym} />

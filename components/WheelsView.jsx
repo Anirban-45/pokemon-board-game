@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL } from '@/lib/data';
 import {
   PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, tierOf, pct, fmtBP, pn, myMons, oppList,
-  entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf,
+  entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf, isAllOut, isSq, FRONTIER,
 } from '@/lib/game';
 import { useGame } from './GameProvider';
+import { EVDESC } from '@/lib/info';
 
 const CHIPS = [['event', 'Event'], ['fight', 'Fight'], ['loc', 'Location'], ['item', 'Item'], [TRADE_W, 'Trade']];
 
@@ -16,23 +17,28 @@ function useFight() {
   const ms = myMons(S);
   let me = ms.find(v => v.k === F.my);
   if (!me) { const mt = S.trainers.find(t => t.id === mover); me = ms.find(v => mt && v.t === mt && v.m.lead) || ms.find(v => mt && v.t === mt) || ms[0] || null; }
-  const o = oppList().find(x => x.k === F.oppK);
-  const op = o || (F.opp != null ? { k: 'c', l: F.oppName || 'Opponent', who: F.oppName ? 'Wild' : 'Custom', n: F.oppName, bp: F.opp } : null);
+  // Opponent: another player's Pokémon ('P:' + its key), a gym leader / Elite Four entry, or a custom/wild BP.
+  const pm = F.oppK?.startsWith('P:') && ms.find(v => 'P:' + v.k === F.oppK);
+  const o = pm ? { k: F.oppK, l: pn(pm.t) + ' · ' + (DEXI[pm.m.id]?.n || ''), who: pn(pm.t), n: DEXI[pm.m.id]?.n || '', bp: pm.m.bp } : oppList(isAllOut(S)).find(x => x.k === F.oppK);
+  const op = o || (F.opp != null ? { k: 'c', l: F.oppName || 'Opponent', who: F.oppWho || (F.oppName ? 'Wild' : 'Custom'), n: F.oppName, bp: F.opp } : null);
   return { ms, me, op };
 }
 
 function useItems() {
-  const { S, curW, F } = useGame();
+  const { S, curW, F, noRoutes } = useGame();
   const { me, op } = useFight();
   if (curW === 'fight') {
     if (!me || !op) return [];
     const mn = DEXI[me.m.id]?.n || '', mb = +me.m.bp * (F.x2 ? 2 : 1), ob = +op.bp * (F.ox2 ? 2 : 1);
-    return [{ n: pn(me.t) + ' · ' + mn, lab: mn, bp: mb, w: mb, ew: mb, ic: spr(me.m.id), col: '#e2a613', side: 'me' },
-      { n: op.l, lab: op.n || 'Opponent', bp: ob, w: ob, ew: ob, ic: sprN(op.n), col: '#8d97ab', side: 'opp' }];
+    // Slices show only who is fighting; the result card still shows the Pokémon.
+    const oWho = op.who === 'Wild' ? 'Wild ' + op.n : op.who === 'Custom' ? 'Opponent' : op.who || 'Opponent';
+    return [{ n: pn(me.t) + ' · ' + mn, lab: pn(me.t), bp: mb, w: mb, ew: mb, ic: '', noic: 1, rpic: spr(me.m.id), col: '#e2a613', side: 'me' },
+      { n: op.l, lab: oWho, bp: ob, w: ob, ew: ob, ic: '', noic: 1, rpic: sprN(op.n), col: '#8d97ab', side: 'opp' }];
   }
   // Trade wheel follows the player list, so a new player shows up on it right away.
   if (curW === TRADE_W) { const ts = tradeTs(S), n = ts.length; return ts.map((t, i) => ({ n: pn(t), w: 1, ew: 1, bp: null, tid: t.id, col: colOf(S, t, i % S.trainers.length), a0: i * 360 / n, sp: 360 / n })); }
-  const its = wEntries(S, curW).map(pE).map(o => ({ ...o, ew: o.w }));
+  let its = wEntries(S, curW).map(pE).map(o => ({ ...o, ew: o.w }));
+  if (curW === 'loc' && noRoutes) its = its.filter(o => { const p = P.find(z => z.n === o.n); return !p || isSq(p); }); // diamond spaces are everything that isn't a town, gym or the League
   const n = its.length, tot = its.reduce((a, o) => a + o.ew, 0); let acc = 0;
   its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (tr ? tr.c[i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
   return its;
@@ -52,24 +58,25 @@ function TurnStrip() {
 function FightSetup({ its }) {
   const { S, F, setF, setOppKey } = useGame();
   const { ms, me, op } = useFight();
-  const ol = oppList(), gs = [...new Set(ol.map(o => o.g))];
+  const ol = oppList(isAllOut(S)), gs = [...new Set(ol.map(o => o.g))];
   const win = its.length ? Math.round(its[0].ew / (its[0].ew + its[1].ew) * 100) : null;
   return (
     <div className="wmod" id="wmod">
       <div className="vs">
-        <div className="vside" style={{ '--c': '#e2a613' }}><div className="vtag">You</div>
+        <div className="vside" style={{ '--c': '#e2a613' }}><div className="vtag">{me ? pn(me.t) : 'You'}</div>
           <select id="fmy" aria-label="Your Pokémon" value={me?.k || ''} onChange={ev => setF(f => ({ ...f, my: ev.target.value }))}>
             {ms.length ? S.trainers.map(t => { const xs = ms.filter(x => x.t === t); return xs.length ? <optgroup key={t.id} label={pn(t)}>{xs.map(x => <option key={x.k} value={x.k}>{DEXI[x.m.id]?.n || ''} (BP {fmtBP(x.m.bp)})</option>)}</optgroup> : null; }) : <option value="">No healthy Pokémon</option>}
           </select>
           <button className="x2b" aria-pressed={!!F.x2} onClick={() => setF(f => ({ ...f, x2: f.x2 ? 0 : 1 }))}>×2 type advantage</button></div>
         <div className="vmid"><div className="vsb">VS</div>{win != null && <><div className="vpct">{win}%</div><div className="muted">to win</div></>}</div>
         <div className="vside" style={{ '--c': '#8d97ab' }}><div className="vtag">{op?.who || 'Opponent'}</div>
-          <select id="fopp" aria-label="Opponent" value={F.oppK} onChange={ev => { const v = ev.target.value; if (v === 'c') setF(f => ({ ...f, oppK: 'c' })); else setOppKey(v); }}>
-            <option value="c">{F.oppName ? 'Wild ' + F.oppName : 'Custom BP'}</option>
+          <div className={'vsel' + (F.oppK === 'c' ? ' wbp' : '')}><select id="fopp" aria-label="Opponent" value={F.oppK} onChange={ev => { const v = ev.target.value; if (v === 'c') setF(f => ({ ...f, oppK: 'c' })); else setOppKey(v); }}>
+            <option value="c">{F.oppName ? (F.oppWho ? F.oppWho + ' · ' : 'Wild ') + F.oppName : 'Custom BP'}</option>
+            {S.trainers.map(t => { const xs = ms.filter(x => x.t === t); return xs.length ? <optgroup key={'p' + t.id} label={'Player · ' + pn(t)}>{xs.map(x => <option key={x.k} value={'P:' + x.k} disabled={me?.k === x.k}>{DEXI[x.m.id]?.n || ''} (BP {fmtBP(x.m.bp)})</option>)}</optgroup> : null; })}
             {gs.map(gn => <optgroup key={gn} label={gn}>{ol.filter(o => o.g === gn).map(o => <option key={o.k} value={o.k}>{o.l} (BP {fmtBP(o.bp)})</option>)}</optgroup>)}
           </select>
-          {F.oppK === 'c' && <label className="vbpin">BP <input id="fbp" type="number" min="0" max="15" step="0.5" defaultValue={F.opp ?? ''} key={F.oppName + ':' + F.opp} placeholder="Type BP"
-            onChange={ev => { const v = parseFloat(ev.target.value); setF(f => ({ ...f, opp: isNaN(v) ? null : Math.max(0, Math.min(15, Math.round(v * 2) / 2)), oppK: 'c' })); }} /></label>}
+          {F.oppK === 'c' && <label className="vbpin" aria-label="Opponent BP"><input id="fbp" type="number" min="0" max="15" step="0.5" defaultValue={F.opp ?? ''} key={F.oppName + ':' + F.opp} placeholder="BP"
+            onChange={ev => { const v = parseFloat(ev.target.value); setF(f => ({ ...f, opp: isNaN(v) ? null : Math.max(0, Math.min(15, Math.round(v * 2) / 2)), oppK: 'c' })); }} /></label>}</div>
           <button className="x2b" aria-pressed={!!F.ox2} onClick={() => setF(f => ({ ...f, ox2: f.ox2 ? 0 : 1 }))}>×2 type advantage</button></div>
       </div>
       {win == null && <div className="muted" style={{ textAlign: 'center', fontSize: 14 }}>Pick your Pokémon and an opponent. Each side gets a slice the size of its BP.</div>}
@@ -77,20 +84,20 @@ function FightSetup({ its }) {
   );
 }
 
-function Wheel({ its, rot, quick }) {
+function Wheel({ its, rot, quick, spinning }) {
   const { curW } = useGame();
   const { me } = useFight();
   const n = its.length;
   if (!n) return (
-    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="#1b1d33" strokeWidth="4" /><text textAnchor="middle" y="4" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : curW === TRADE_W ? 'Add players first' : 'No entries yet'}</text></g>
+    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="#1b1d33" strokeWidth="4" /><text textAnchor="middle" y="46" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : curW === TRADE_W ? 'Add players first' : 'No entries yet'}</text></g>
   );
   if (curW === 'fight') { let acc = 0; const tot = its[0].ew + its[1].ew; its.forEach(o => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; }); }
   const fs = n <= 8 ? 9 : n <= 14 ? 7.5 : 6.5, pt = a => [Math.sin(a * Math.PI / 180) * 100, -Math.cos(a * Math.PI / 180) * 100];
   return (
-    <g id="wheel" style={{ transform: `rotate(${rot}deg)`, transitionDuration: quick ? '1.3s' : undefined }}>
+    <g id="wheel" style={{ transform: `rotate(${rot}deg)`, transitionDuration: !spinning ? '0s' : quick ? '1.3s' : undefined }}>
       {its.map((o, i) => {
         const [x0, y0] = pt(o.a0), [x1, y1] = pt(o.a0 + o.sp), mid = o.a0 + o.sp / 2, dx = DEXN[o.n.toLowerCase()], it = ITN[o.n.toLowerCase()];
-        const ic = o.ic || (dx ? spr(dx.id) : it ? ico(it.s) : ''), big = o.sp >= 17, L0 = o.lab || o.n, lab = L0.length > 16 ? L0.slice(0, 15) + '…' : L0;
+        const ic = o.noic ? '' : o.ic || (dx ? spr(dx.id) : it ? ico(it.s) : ''), big = o.sp >= 17, L0 = o.lab || o.n, lab = L0.length > 16 ? L0.slice(0, 15) + '…' : L0;
         let fz = o.sp < 12 ? 5.5 : n === 2 ? 11 : fs; const sic = ic && big;
         if (sic) { const mx = 44 / (lab.length * 0.56); if (fz > mx) fz = Math.max(5.6, mx); }
         const LH = mid > 180;
@@ -109,16 +116,7 @@ function Wheel({ its, rot, quick }) {
 }
 
 /** Short rules text for events that have no button on the result card. Edit freely. */
-const EVDESC = {
-  'all out!': 'Everyone goes all out this turn: every battle is fought at full force. Handle it at the table.',
-  'inverse battle': 'Type matchups flip this turn: super effective becomes not very effective, and the other way round.',
-  'ball shortage': 'No one can catch Pokémon this turn. The encounter buttons on the map are turned off.',
-  'stat holiday': 'Gyms are closed this turn, so no gym leader fights. The Elite Four stays open.',
-  'everyone dies': "Every player's Pokémon faint. The rarest and harshest event on the wheel.",
-  'radio broadcast': 'Every wild Pokémon can appear this turn. All encounter buttons lead to the Radio Broadcast wheel, where each one has the same chance.',
-  'big dice': 'Every player rolls two dice this turn and can move up to the total.',
-  'moomoo festival': "It's the Moomoo Festival! Every player gets free Moomoo Milk, which heals all their fainted Pokémon.",
-};
+// Event descriptions live in lib/info.js so the wiki and the Battles & events list share them.
 
 /** Pokémon pictured on plain event cards. */
 const EVPIC = { 'moomoo festival': 241 };
@@ -161,7 +159,7 @@ function Result({ spin }) {
   if (res.w === 'event' && /choose your fate/i.test(o.n)) return <FatePick spin={spin} />;
   // Trade Time: handled at the table, the Trade wheel just picks players.
   if (res.w === 'event' && /trade time/i.test(o.n)) return (
-    <Card pic={<span className="rq">🔄</span>} tint="#3f8fe0" title={o.n} meta={<span className="muted">{ts.length ? 'Spin the Trade wheel to pick who trades. Every player is on it twice. Handle the trade at the table.' : 'Add players first: the Trade wheel is made from them.'}</span>}>
+    <Card pic={<span className="rq">🔄</span>} tint="#3f8fe0" title={o.n} meta={<span className="muted">{ts.length ? 'Spin the Trade wheel to pick who trades. Every player is on it twice. Then drag the Pokémon between their cards on the Party page.' : 'Add players first: the Trade wheel is made from them.'}</span>}>
       <button className="sm" disabled={!ts.length} onClick={() => { g.setCurW(TRADE_W); setRes(null); }}>🔄 Open the Trade wheel</button>
     </Card>);
   if (res.w === TRADE_W) { const t = ts.find(z => z.id === o.tid); return (
@@ -169,9 +167,10 @@ function Result({ spin }) {
   // Meteor and Aerodactyl Abduction: roll a random pick, show it for a moment, then play it on the map.
   if (res.w === 'event' && /meteor|aerodactyl/i.test(o.n)) return <PickReveal key={res.k} o={o} kind={/meteor/i.test(o.n) ? 'meteor' : 'abduct'} />;
   if (o.side) {
+    const fr = F.oppK === 'c' && F.oppWho === FRONTIER ? F.oppName : '', sv = F.oppK === 'c' && F.entId && F.oppWho === ENT.silver.n;
     const mine = o.side === 'me', champ = mine && F.oppK === 'E:' + (ELITE.length - 1) && me;
     return (
-      <Card pic={o.ic ? <img src={o.ic} alt="" /> : null} tint={mine ? '#e2a613' : '#8d97ab'} title={`${mine ? o.n : o.lab || o.n} wins!`} meta={<span className="muted">{mine ? 'Your Pokémon takes this round.' : 'The opponent takes this round.'}</span>}>
+      <Card pic={o.rpic || o.ic ? <img src={o.rpic || o.ic} alt="" /> : null} tint={mine ? '#e2a613' : '#8d97ab'} title={`${mine ? o.n : o.lab || o.n} wins!`} meta={<span className="muted">{mine ? (fr ? `It evolves into ${fr}! Update it on the Party page.` : sv ? 'Silver is beaten and leaves the map.' : 'Your Pokémon takes this round.') : fr ? `${fr} wins. No evolution this time.` : 'The opponent takes this round.'}</span>}>
         {champ && <button className="sm crownB" disabled={used.crown} onClick={() => { setUsed({ crown: 1 }); crown(me.t.id); }}>👑 Crown {pn(me.t)} Champion</button>}
       </Card>
     );
@@ -297,6 +296,7 @@ export default function WheelsView() {
       setSpinning(false);
       let spawn;
       if (w === 'event') { evSpin(o.n); spawn = lastSpawn(); }
+      if (w === 'fight' && o.side === 'me' && g.F.entId) g.beatEnt(g.F.entId);
       setRes({ o, w, spawn, k: Date.now() });
     }, reduceM() ? 60 : (force != null ? 1400 : 4300));
   }
@@ -314,11 +314,12 @@ export default function WheelsView() {
               <option value="">Wild encounters…</option><option value="egg">🥚 Egg hatching</option><option value={RADIO_W}>📻 Radio Broadcast (every Pokémon)</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
             </select>
           </div>
+          {curW === 'loc' && <label className="wtog"><input type="checkbox" id="noRoutes" checked={!g.noRoutes} onChange={ev => { g.setNoRoutes(!ev.target.checked); setRes(null); }} /> Include routes</label>}
           {curW === 'fight' && <FightSetup its={its} />}
           <div className="wwrap"><div className="wptr" aria-hidden="true"></div>
-            <svg viewBox="-104 -104 208 208" className="wsvg" role="img" aria-label="Spinner wheel"><Wheel its={its} rot={rot} quick={quick} /></svg>
+            <svg viewBox="-104 -104 208 208" className="wsvg" role="img" aria-label="Spinner wheel"><Wheel its={its} rot={rot} quick={quick} spinning={spinning} /></svg>
+            <button className="wspin" id="spin" disabled={spinning || !its.length} onClick={() => spin()}>Spin</button>
           </div>
-          <button className="red" id="spin" style={{ fontSize: 20 }} disabled={spinning} onClick={() => spin()}>Spin</button>
           {curW === 'event' && its.length > 0 && <div className="wman" id="wman"><span className="muted">or pick an event</span>
             <select id="wmanS" aria-label="Pick an event by hand" value={manV} onChange={ev => setMan(ev.target.value)}>{opts.map(({ o, i }) => <option key={i} value={i}>{o.n}</option>)}</select>
             <button className="sm" id="wmanGo" disabled={spinning} onClick={() => spin(+manV)}>Use it</button></div>}

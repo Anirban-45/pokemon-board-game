@@ -4,13 +4,18 @@ import { BADGES, TYPES } from '@/lib/data';
 import { SAMPLE, PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
 import { useGame } from './GameProvider';
 
-const Pack = () => (
-  <svg viewBox="0 0 64 72" width="56" height="64" aria-hidden="true"><path d="M20 14V8a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v6" fill="none" stroke="#1b1d33" strokeWidth="4" /><rect x="6" y="14" width="52" height="54" rx="14" fill="#f4cf5a" stroke="#1b1d33" strokeWidth="4" /><path d="M6 34h52" stroke="#1b1d33" strokeWidth="3" /><rect x="18" y="40" width="28" height="20" rx="5" fill="#e8b93e" stroke="#1b1d33" strokeWidth="3" /><rect x="28" y="30" width="8" height="8" rx="2" fill="#7a5a2a" /></svg>
-);
+const Pack = () => <img className="packimg" src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + '/backpack.png'} alt="" aria-hidden="true" />;
 
 function PlayerCard({ t, ti }) {
   const g = useGame();
-  const { col, loc, put, drop, toast, tcopy, setEdit, setItemFor, setMonFor, setSel, setDrawer, openWheel, go } = g;
+  const { col, loc, put, drop, toast, tcopy, setEdit, setItemFor, setMonFor, setSel, setDrawer, openWheel, go, tradeMon } = g;
+  // Drag and drop for trades: a Pokémon card carries {tid, i}; empty slots and other Pokémon accept it.
+  const DT = 'application/x-pbg-mon';
+  const dropProps = i => ({
+    onDragOver: ev => { if (ev.dataTransfer.types.includes(DT)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; ev.currentTarget.classList.add('dropok'); } },
+    onDragLeave: ev => ev.currentTarget.classList.remove('dropok'),
+    onDrop: ev => { ev.currentTarget.classList.remove('dropok'); const raw = ev.dataTransfer.getData(DT); if (!raw) return; ev.preventDefault(); tradeMon(JSON.parse(raw), { tid: t.id, i }); },
+  });
   const c = col(t, ti), team = (t.team || []).slice(0, 3), bag = (t.bag || []).slice(0, 6), nb = (t.badges || []).filter(Boolean).length;
   const upd = fn => { const x = tcopy(t.id); fn(x); put('trainers', x); };
 
@@ -33,28 +38,28 @@ function PlayerCard({ t, ti }) {
               <div className="eggbar" role="progressbar" aria-valuemin="0" aria-valuemax={EGGN} aria-valuenow={st} aria-label="Egg steps"><i style={{ width: st / EGGN * 100 + '%' }}></i></div>
             </button>
           </div>); }
-        if (!m) return <div key={i} className="slot"><div className="bp"><span style={{ margin: 'auto' }}>BP –</span></div><button className="mc add" onClick={() => setMonFor({ tid: t.id, i: -1 })}>+ Add Pokémon</button></div>;
+        if (!m) return <div key={i} className="slot" {...dropProps(-1)}><div className="bp"><span style={{ margin: 'auto' }}>BP –</span></div><button className="mc add" onClick={() => setMonFor({ tid: t.id, i: -1 })}>+ Add Pokémon</button></div>;
         const d = monOf(m), bp = clampBP(m.bp), nm = d?.n || m.sp || '?', t1 = d ? d.t[0] : (TYPES[m.ty] ? m.ty : ''), t2 = d ? (d.t[1] || '') : '';
         return (
-          <div key={i} className="slot">
+          <div key={i} className="slot" {...dropProps(i)}>
             <div className="bp"><button aria-label={`Lower BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) - 0.5); })}>−</button><span>BP {fmtBP(bp)}</span><button aria-label={`Raise BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) + 0.5); })}>+</button></div>
             <button className="fnt" aria-pressed={!!m.fnt} aria-label={`${nm}: ${m.fnt ? 'fainted, tap to revive' : 'mark as fainted'}`} title={m.fnt ? 'Fainted. Tap to revive' : 'Mark as fainted'}
               onClick={() => { upd(x => { x.team[i].fnt = x.team[i].fnt ? 0 : 1; }); toast(`${nm} ${m.fnt ? 'is back on its feet' : 'fainted'}`); }}>{m.fnt ? 'KO' : 'OK'}</button>
-            <button className={'mc' + (m.fnt ? ' ko' : '')} title={`Change or remove ${nm}`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
+            <button className={'mc' + (m.fnt ? ' ko' : '')} draggable onDragStart={ev => { ev.dataTransfer.setData(DT, JSON.stringify({ tid: t.id, i })); ev.dataTransfer.effectAllowed = 'move'; }} title={`Change or remove ${nm}. Drag onto another player's slot to trade`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
               <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" className={d.red ? 'redmon' : undefined} />}
               <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>)}</div>
             </button>
             <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
           </div>);
       })}</div>
-      <div className="bag"><div className="bgrid">{[0, 1, 2, 3, 4, 5].map(k => {
+      <div className="bag"><Pack /><div className="bgrid">{[0, 1, 2, 3, 4, 5].map(k => {
         const x = bag[k];
         // Unopened gift boxes sit right after the items and lead to the Item wheel.
         if (x == null && k < bag.length + (t.gifts || 0)) return <button key={k} className="bc gift" title="Spin the Item wheel to see what is inside" aria-label={`Open ${pn(t)}'s gift box on the Item wheel`} onClick={() => openWheel('item')}><img src={GIFT} alt="" /><span>Open gift</span></button>;
         if (x == null) return <button key={k} className="bc empty" aria-label={`Add an item to ${pn(t)}'s bag`} onClick={() => setItemFor(t.id)}>+</button>;
         const it = itemOf(x), nm = it?.n || x;
         return <button key={k} className="bc" title={`Remove ${nm}`} aria-label={`Remove ${nm}`} onClick={() => { const o = tcopy(t.id); upd(y => y.bag.splice(k, 1)); toast('Removed ' + nm, ['trainers', o]); }}>{it && <img src={ico(it.s)} alt="" />}<span>{nm}</span></button>;
-      })}</div><Pack /></div>
+      })}</div></div>
       <div className="bdg"><div className="bdgh"><span>League badges</span><span>{nb}/8</span></div>
         <div className="badges">{BADGES.map((b, i) => <button key={b} className={'bd ' + (t.badges?.[i] ? 'on' : '')} style={{ '--b': BCOL[i] }} title={`${b} Badge`} aria-label={`${b} Badge`} aria-pressed={!!t.badges?.[i]}
           onClick={() => upd(x => { x.badges = x.badges || [0, 0, 0, 0, 0, 0, 0, 0]; x.badges[i] = x.badges[i] ? 0 : 1; })}><img src={bimg(i)} alt="" /></button>)}</div></div>

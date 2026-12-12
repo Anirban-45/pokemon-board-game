@@ -1,3 +1,4 @@
 import PartyView from '@/components/PartyView';
-export const metadata = { title: 'Party · Pokémon Board Game' };
+import { pageMeta } from '@/lib/site';
+export const metadata = pageMeta('party');
 export default function Page() { return <PartyView />; }
