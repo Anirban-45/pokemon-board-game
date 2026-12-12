@@ -1,14 +1,14 @@
 'use client';
 // Wheels page: Event, Fight, Location, Item, Egg and wild-encounter wheels with results and an editor.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { P, WPRE, ENT, ELITE, ICOL, WCOL } from '@/lib/data';
+import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL } from '@/lib/data';
 import {
   PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, tierOf, pct, fmtBP, pn, myMons, oppList,
-  entKeys, entIc, entName, ents, readyEgg, reduceM,
+  entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf,
 } from '@/lib/game';
 import { useGame } from './GameProvider';
 
-const CHIPS = [['event', 'Event'], ['fight', 'Fight'], ['loc', 'Location'], ['item', 'Item'], ['egg', 'Egg']];
+const CHIPS = [['event', 'Event'], ['fight', 'Fight'], ['loc', 'Location'], ['item', 'Item'], [TRADE_W, 'Trade']];
 
 /** Works out the fight wheel's two sides from the shared fight state. */
 function useFight() {
@@ -30,6 +30,8 @@ function useItems() {
     return [{ n: pn(me.t) + ' · ' + mn, lab: mn, bp: mb, w: mb, ew: mb, ic: spr(me.m.id), col: '#e2a613', side: 'me' },
       { n: op.l, lab: op.n || 'Opponent', bp: ob, w: ob, ew: ob, ic: sprN(op.n), col: '#8d97ab', side: 'opp' }];
   }
+  // Trade wheel follows the player list, so a new player shows up on it right away.
+  if (curW === TRADE_W) { const ts = tradeTs(S), n = ts.length; return ts.map((t, i) => ({ n: pn(t), w: 1, ew: 1, bp: null, tid: t.id, col: colOf(S, t, i % S.trainers.length), a0: i * 360 / n, sp: 360 / n })); }
   const its = wEntries(S, curW).map(pE).map(o => ({ ...o, ew: o.w }));
   const n = its.length, tot = its.reduce((a, o) => a + o.ew, 0); let acc = 0;
   its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (tr ? tr.c[i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
@@ -80,7 +82,7 @@ function Wheel({ its, rot, quick }) {
   const { me } = useFight();
   const n = its.length;
   if (!n) return (
-    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="#1b1d33" strokeWidth="4" /><text textAnchor="middle" y="4" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : 'No entries yet'}</text></g>
+    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="#1b1d33" strokeWidth="4" /><text textAnchor="middle" y="4" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : curW === TRADE_W ? 'Add players first' : 'No entries yet'}</text></g>
   );
   if (curW === 'fight') { let acc = 0; const tot = its[0].ew + its[1].ew; its.forEach(o => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; }); }
   const fs = n <= 8 ? 9 : n <= 14 ? 7.5 : 6.5, pt = a => [Math.sin(a * Math.PI / 180) * 100, -Math.cos(a * Math.PI / 180) * 100];
@@ -97,7 +99,7 @@ function Wheel({ its, rot, quick }) {
             {n === 1 ? <circle r="100" fill={o.col} /> : <path d={`M0 0L${x0} ${y0}A100 100 0 ${o.sp > 180 ? 1 : 0} 1 ${x1} ${y1}Z`} fill={o.col} stroke="#fff" strokeWidth={o.sp < 3 ? 0.4 : 1.5} />}
             {o.sp >= 8 && <g transform={`rotate(${mid})`}>
               {sic && <image href={ic} className={dx?.red ? 'redmon' : undefined} x="-11" y={n === 2 ? -64 : -46} width="22" height="22" />}
-              <text transform={`translate(0 -92) rotate(${LH ? 90 : -90})`} textAnchor={LH ? 'start' : 'end'} dominantBaseline="middle" fontSize={fz} className="wl">{lab}</text>
+              <text transform={`translate(0 -92) rotate(${LH ? 90 : -90})`} textAnchor={LH ? 'start' : 'end'} dominantBaseline="middle" fontSize={fz} className="wl" style={ITXT[o.n.toLowerCase()] ? { fill: ITXT[o.n.toLowerCase()] } : undefined}>{lab}</text>
             </g>}
           </g>);
       })}
@@ -105,6 +107,21 @@ function Wheel({ its, rot, quick }) {
     </g>
   );
 }
+
+/** Short rules text for events that have no button on the result card. Edit freely. */
+const EVDESC = {
+  'all out!': 'Everyone goes all out this turn: every battle is fought at full force. Handle it at the table.',
+  'inverse battle': 'Type matchups flip this turn: super effective becomes not very effective, and the other way round.',
+  'ball shortage': 'No one can catch Pokémon this turn. The encounter buttons on the map are turned off.',
+  'stat holiday': 'Gyms are closed this turn, so no gym leader fights. The Elite Four stays open.',
+  'everyone dies': "Every player's Pokémon faint. The rarest and harshest event on the wheel.",
+  'radio broadcast': 'Every wild Pokémon can appear this turn. All encounter buttons lead to the Radio Broadcast wheel, where each one has the same chance.',
+  'big dice': 'Every player rolls two dice this turn and can move up to the total.',
+  'moomoo festival': "It's the Moomoo Festival! Every player gets free Moomoo Milk, which heals all their fainted Pokémon.",
+};
+
+/** Pokémon pictured on plain event cards. */
+const EVPIC = { 'moomoo festival': 241 };
 
 const fateOpts = (its, skip) => its.map((o, i) => ({ o, i })).filter(({ o }, j, a) => !(skip && /choose your fate/i.test(o.n)) && a.findIndex(z => z.o.n === o.n) === j);
 
@@ -114,7 +131,7 @@ function Card({ pic, tint, title, meta, children }) {
 
 function Result({ spin }) {
   const g = useGame();
-  const { S, res, setRes, curW, col, loc, sel, F, placeEnt, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith, crown } = g;
+  const { S, res, setRes, curW, col, loc, sel, F, placeRandom, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith, crown } = g;
   const { me } = useFight();
   const [used, setUsed] = useState({});
   useEffect(() => setUsed({}), [res]);
@@ -125,19 +142,32 @@ function Result({ spin }) {
 
   // Event entities (egg, beasts, Silver, Team Rocket…)
   if (res.w === 'event' && entKeys(o.n)) {
-    const ks = entKeys(o.n), sp0 = res.spawn || [], ic = entIc({ k: ks[0], it: sp0[0]?.it });
-    if (ks.includes('sudo') && !sp0.some(x => x.k === 'sudo')) {
-      return <SudoPick o={o} ic={ic} onPlace={at => { const a = placeEnt('sudo', at); toast('Sudowoodo appeared at ' + PI[a[0].at].n); setRes({ ...res, spawn: a }); }} defaultAt={sel} />;
-    }
-    const sp = sp0.length ? sp0 : ents(S).filter(x => ks.includes(x.k));
+    const ks = entKeys(o.n), sp = res.spawn || [];
+    // One picture per entity (Beast Mode shows all three beasts).
+    const pic = <div className={'rpics n' + ks.length}>{ks.map(k => <img key={k} src={entIc({ k })} alt={entName({ k })} title={entName({ k })} className={k === 'egg' ? 'pix' : undefined} />)}</div>;
+    const names = ks.map(k => ['egg', 'item', 'fire', 'sudo'].includes(k) ? 'a ' + entName({ k }).toLowerCase() : entName({ k })), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
+    if (!sp.length) return (
+      // Nothing is placed until the table presses the button.
+      <Card pic={pic} tint={ENT[ks[0]].c} title={o.n} meta={<span className="muted">{list[0].toUpperCase() + list.slice(1)} will appear {ks.length > 1 ? 'at random places' : 'at a random place'} on the map.</span>}>
+        <button className="sm" onClick={() => { const a = placeRandom(ks); setRes({ ...res, spawn: a }); toast(a.map(x => entName(x) + ' appeared at ' + PI[x.at].n).join(' · ')); }}>🎲 Place randomly on the map</button>
+      </Card>);
     return (
-      <Card pic={<img src={ic} alt="" className={ks[0] === 'egg' ? 'pix' : undefined} />} tint={ENT[ks[0]].c} title={o.n}
-        meta={sp.length ? <><span className="muted">On the map: </span>{sp.map((x, i) => <span key={x.id}>{i ? ' · ' : ''}<b>{entName(x)}</b> at {PI[x.at]?.n || ''}</span>)}</> : <span className="muted">Nothing on the map right now.</span>}>
+      <Card pic={pic} tint={ENT[ks[0]].c} title={o.n}
+        meta={<><span className="muted">On the map: </span>{sp.map((x, i) => <span key={x.id}>{i ? ' · ' : ''}<b>{entName(x)}</b> at {PI[x.at]?.n || ''}</span>)}</>}>
         <div className="rgive">{sp.map(x => <button key={x.id} className="sm showP" onClick={() => showPlace(x.at)}>📍 {PI[x.at]?.n || ''}</button>)}</div>
       </Card>
     );
   }
   if (res.w === 'event' && /choose your fate/i.test(o.n)) return <FatePick spin={spin} />;
+  // Trade Time: handled at the table, the Trade wheel just picks players.
+  if (res.w === 'event' && /trade time/i.test(o.n)) return (
+    <Card pic={<span className="rq">🔄</span>} tint="#3f8fe0" title={o.n} meta={<span className="muted">{ts.length ? 'Spin the Trade wheel to pick who trades. Every player is on it twice. Handle the trade at the table.' : 'Add players first: the Trade wheel is made from them.'}</span>}>
+      <button className="sm" disabled={!ts.length} onClick={() => { g.setCurW(TRADE_W); setRes(null); }}>🔄 Open the Trade wheel</button>
+    </Card>);
+  if (res.w === TRADE_W) { const t = ts.find(z => z.id === o.tid); return (
+    <Card pic={<span className="rq" style={{ background: o.col, color: '#fff' }}>{(o.n[0] || '?').toUpperCase()}</span>} tint={o.col} title={o.n} meta={<span className="muted">{t ? 'Picked for the trade. Handle it at the table.' : 'This player was removed.'}</span>} />); }
+  // Meteor and Aerodactyl Abduction: roll a random pick, show it for a moment, then play it on the map.
+  if (res.w === 'event' && /meteor|aerodactyl/i.test(o.n)) return <PickReveal key={res.k} o={o} kind={/meteor/i.test(o.n) ? 'meteor' : 'abduct'} />;
   if (o.side) {
     const mine = o.side === 'me', champ = mine && F.oppK === 'E:' + (ELITE.length - 1) && me;
     return (
@@ -149,8 +179,10 @@ function Result({ spin }) {
   const x = o.n, dx = DEXN[x.toLowerCase()], it = ITN[x.toLowerCase()], wild = res.w.startsWith('enc-') && o.bp != null, tr = tierOf(o), leg = dx && LEGS.has(dx.id);
   const pl = res.w === 'loc' && P.find(p => p.n === x);
   const kindN = { gym: 'Gym town', town: 'Town', elite: 'Pokémon League', route: 'Route', mark: 'Landmark' };
-  const pic = pl ? <span className="rq">📍</span> : dx ? <img src={spr(dx.id)} alt="" className={dx.red ? 'redmon' : undefined} /> : it ? <img src={ico(it.s)} alt="" className="pix" /> : <span className="rq">!</span>;
-  const meta = pl ? <span className="chip" style={{ background: ({ gym: '#ef5a5f', town: '#3f8fe0', elite: '#4fae5a', route: '#d9a21c', mark: '#8a5cd6' })[pl.k] || '#5d6078' }}>{kindN[pl.k] || 'Place'}</span>
+  const evPic = res.w === 'event' && EVPIC[x.toLowerCase()];
+  const pic = evPic ? <img src={spr(evPic)} alt="" /> : pl ? <span className="rq">📍</span> : dx ? <img src={spr(dx.id)} alt="" className={dx.red ? 'redmon' : undefined} /> : it ? <img src={ico(it.s)} alt="" className="pix" /> : <span className="rq">!</span>;
+  const evd = res.w === 'event' && EVDESC[x.toLowerCase()];
+  const meta = evd ? <span className="muted">{evd}</span> : pl ? <span className="chip" style={{ background: ({ gym: '#ef5a5f', town: '#3f8fe0', elite: '#4fae5a', route: '#d9a21c', mark: '#8a5cd6' })[pl.k] || '#5d6078' }}>{kindN[pl.k] || 'Place'}</span>
     : <>{o.bp != null && <span className="lbp">BP {fmtBP(o.bp)}</span>}{tr && <span className="chip" style={{ background: tr.c[0], color: leg ? '#1b1d33' : undefined }}>{tr.n}</span>}{it && <span className="chip" style={{ background: '#5d6078' }}>Item</span>}</>;
   let acts = null;
   if (pl && ts.length) acts = (
@@ -160,13 +192,13 @@ function Result({ spin }) {
     </div>);
   else if (res.w === 'egg' && dx && ts.length) acts = (
     <div className="rgive"><span className="muted">Hatch for</span>
-      {ts.map((t, i) => { const no = readyEgg(t) < 0 ? 'No egg ready to hatch' : (t.team || []).length >= 3 ? 'Party is full (3 Pokémon)' : ''; return (
+      {ts.map((t, i) => { const no = readyEgg(t) < 0 ? 'No egg ready to hatch' : ''; return (
         <button key={t.id} {...btn(t, i)} disabled={!!no || used.done} title={no || undefined} onClick={() => { if (hatch(t.id, dx, o.bp)) setUsed({ done: 1 }); }}>{pn(t)}</button>); })}
     </div>);
   else if (wild && dx) acts = <>
     <button className="sm" onClick={() => fightWith(x, o.bp)}>⚔ Fight it</button>
-    {ts.length > 0 && <div className="rgive"><span className="muted">Give to</span>{ts.map((t, i) => { const full = (t.team || []).length >= 3; return (
-      <button key={t.id} {...btn(t, i)} disabled={full || used.done} title={full ? 'Party is full (3 Pokémon)' : undefined}
+    {ts.length > 0 && <div className="rgive"><span className="muted">Give to</span>{ts.map((t, i) => { const full = slotsUsed(t) >= 3; return (
+      <button key={t.id} {...btn(t, i)} disabled={full || used.done} title={full ? 'Party is full (3 slots, eggs included)' : undefined}
         onClick={() => { const t2 = tcopy(t.id); t2.team = (t2.team || []).slice(0, 3); const m = { id: dx.id, sp: dx.n, bp: o.bp }; if (!t2.team.length) m.lead = 1; t2.team.push(m); put('trainers', t2); setUsed({ done: 1 }); toast(`${dx.n} joined ${pn(t)}'s party`); }}>{pn(t)}</button>); })}</div>}
   </>;
   else if (it && ts.length) acts = (
@@ -175,11 +207,32 @@ function Result({ spin }) {
   return <Card pic={pic} tint={tr ? tr.c[0] : (o.col || 'var(--ind)')} title={x} meta={meta}>{acts}</Card>;
 }
 
-function SudoPick({ o, ic, onPlace, defaultAt }) {
-  const [at, setAt] = useState(defaultAt);
+/** Rolls through random picks, lands on one, shows it for a few seconds, then runs it on the map. */
+function PickReveal({ o, kind }) {
+  const { S, loc, meteor, abduct } = useGame();
+  const ts = S.trainers, [st, setSt] = useState({ phase: 'idle' }), tm = useRef([]);
+  useEffect(() => () => tm.current.forEach(clearTimeout), []);
+  const rndOf = a => a[Math.floor(Math.random() * a.length)];
+  const draw = () => { if (kind === 'meteor') return { at: rndOf(P).id }; const t = rndOf(ts), from = loc(t); return { tid: t.id, at: rndOf(P.filter(p => p.id !== from)).id }; };
+  const go = pick => { tm.current.forEach(clearTimeout); if (kind === 'meteor') meteor(pick.at); else abduct(pick.tid, pick.at); };
+  const roll = () => {
+    const fin = draw(), still = reduceM(), N = still ? 0 : 14;
+    for (let i = 0; i < N; i++) tm.current.push(setTimeout(() => setSt({ phase: 'roll', pick: draw() }), i * 85));
+    tm.current.push(setTimeout(() => setSt({ phase: 'show', pick: fin, n: 3 }), N * 85));
+    [2, 1].forEach((n, j) => tm.current.push(setTimeout(() => setSt(x => ({ ...x, n })), N * 85 + (j + 1) * 1000)));
+    tm.current.push(setTimeout(() => go(fin), N * 85 + 3000));
+  };
+  const pk = st.pick, who = pk?.tid && ts.find(t => t.id === pk.tid);
+  const meta = st.phase === 'idle'
+    ? <span className="muted">{kind === 'meteor' ? 'A meteor is about to fall on a random place on the map.' : ts.length ? 'Aerodactyl swoops down, grabs a random player and drops them at a random place.' : 'Add a player first: Aerodactyl needs someone to carry.'}</span>
+    : <div className="pickRev">{kind === 'meteor'
+        ? <><span className="muted">The meteor will hit</span><b className={st.phase === 'roll' ? 'rolling' : ''}>☄️ {PI[pk.at].n}</b></>
+        : <><span className="muted">Aerodactyl grabs</span><b className={st.phase === 'roll' ? 'rolling' : ''}>🦖 {pn(who)} → {PI[pk.at].n}</b></>}</div>;
   return (
-    <Card pic={<img src={ic} alt="" />} tint="#a0743c" title={o.n} meta={<span className="muted">Sudowoodo is blocking a path. Choose where it appears.</span>}>
-      <div className="rgive"><select aria-label="Place for Sudowoodo" value={at} onChange={ev => setAt(ev.target.value)}>{P.map(p => <option key={p.id} value={p.id}>{p.n}</option>)}</select><button className="sm" onClick={() => onPlace(at)}>Place Sudowoodo</button></div>
+    <Card pic={<img src={kind === 'meteor' ? METEOR : spr(142)} alt="" />} tint={kind === 'meteor' ? '#e2733a' : '#8d97ab'} title={o.n} meta={meta}>
+      {st.phase === 'idle' && <button className="sm" disabled={kind === 'abduct' && !ts.length} onClick={roll}>{kind === 'meteor' ? '🎲 Pick a random place' : '🎲 Pick a player and place'}</button>}
+      {st.phase === 'roll' && <span className="muted">Rolling…</span>}
+      {st.phase === 'show' && <div className="pickGo"><span className="muted">Heading to the map in {st.n}…</span><button className="sm" onClick={() => go(pk)}>Go now</button></div>}
     </Card>
   );
 }
@@ -208,14 +261,14 @@ function EditWheel({ its }) {
           <div key={i} className={'wo' + (dx && LEGS.has(dx.id) ? ' leg' : '')}><i style={{ background: o.col }}></i>{ic && <img src={ic} alt="" className={it ? 'pix' : dx?.red ? 'redmon' : undefined} />}
             <span className="won">{o.n}{o.bp != null && <small>BP {fmtBP(o.bp)}{tr ? ' · ' + tr.n : ''}</small>}</span><b className="p">{pct(its, o)}</b></div>); })}
       </div></details>
-      <details><summary>Entries</summary>
+      {curW === TRADE_W ? <p className="muted" style={{ margin: '8px 0' }}>Made from your players, each one twice. Add or remove players and the wheel updates by itself.</p> : <details><summary>Entries</summary>
         <p className="muted" id="wnote" style={{ margin: '8px 0' }}>{its.length ? 'Format: Name | BP 4 | 10. The last number is the weight: a bigger number means a bigger slice.' : 'No entries on this wheel yet. Add them below, one per line.'}</p>
         <label>Entries, one per line (up to 30). Pokémon and item names show their picture.<textarea id="wtxt" style={{ minHeight: 180 }} value={txt} onChange={ev => setTxt(ev.target.value)} /></label>
         <div className="row" style={{ marginTop: 8 }}>
           <button id="wsave" onClick={() => { put('wheels', { id: curW, entries: txt.split('\n').map(x => x.trim().slice(0, 60)).filter(Boolean).slice(0, 30) }); toast('Wheel saved'); }}>Save wheel</button>
           <button className="ghost" id="wreset" onClick={() => { drop('wheels', curW); toast(WPRE[curW] ? 'Wheel reset to the preset' : 'Wheel cleared'); }}>Reset</button>
         </div>
-      </details>
+      </details>}
     </div>
   );
 }
@@ -248,7 +301,7 @@ export default function WheelsView() {
     }, reduceM() ? 60 : (force != null ? 1400 : 4300));
   }
 
-  const pick = w => { setCurW(w); setRes(null); };
+  const pick = w => { if (w.startsWith('enc-') && isRadio(g.S)) w = RADIO_W; setCurW(w); setRes(null); };
   return (
     <section id="v-wheels">
       <TurnStrip />
@@ -257,8 +310,8 @@ export default function WheelsView() {
           <h2>Battle wheel</h2>
           <div className="wpick" role="group" aria-label="Choose a wheel">
             {CHIPS.map(([w, n]) => <button key={w} className="wchip" aria-pressed={curW === w} onClick={() => pick(w)}>{n}</button>)}
-            <select id="encsel" className="wchip" aria-label="Wild encounter wheel" aria-pressed={curW.startsWith('enc-')} value={curW.startsWith('enc-') ? curW : ''} onChange={ev => ev.target.value && pick(ev.target.value)}>
-              <option value="">Wild encounters…</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
+            <select id="encsel" className="wchip" aria-label="Wild encounter wheel" aria-pressed={curW.startsWith('enc-') || curW === 'egg'} value={curW.startsWith('enc-') || curW === 'egg' ? curW : ''} onChange={ev => ev.target.value && pick(ev.target.value)}>
+              <option value="">Wild encounters…</option><option value="egg">🥚 Egg hatching</option><option value={RADIO_W}>📻 Radio Broadcast (every Pokémon)</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
             </select>
           </div>
           {curW === 'fight' && <FightSetup its={its} />}

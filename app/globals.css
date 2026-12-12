@@ -443,3 +443,43 @@ dialog::-webkit-scrollbar,dialog *::-webkit-scrollbar{display:none}
 .pe-steps b span{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;flex:none}
 .pe-steps small{color:var(--mute);font-size:13px;line-height:1.4}
 @media(max-width:600px){.pe-steps{grid-template-columns:1fr}.pe-mon{width:70px;height:70px}.pe-mon:nth-child(2){width:86px;height:86px}}
+
+/* Eggs in party slots */
+.bp.eggc{justify-content:center;gap:2px;color:#8a6a12}.bp.eggc span{padding:0 4px}
+.mc.eggmc{--t:#e8c46a;background:#fbf3dc}
+.mc.eggmc img{width:64%;top:10%;animation:eggw 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.mc.eggmc.ready{border-color:#d9a21c;box-shadow:0 0 0 3px #f7d774}
+.mc.eggmc.ready img{animation-duration:.9s}
+.mc.eggmc .eggbar{position:absolute;left:10px;right:10px;bottom:40px;height:7px;border-radius:99px;background:rgba(27,29,51,.15);overflow:hidden}
+.mc.eggmc .eggbar i{display:block;height:100%;background:#e8b923;border-radius:99px}
+@keyframes eggw{0%,70%,100%{transform:translateX(-50%) rotate(0)}78%{transform:translateX(-50%) rotate(-8deg)}86%{transform:translateX(-50%) rotate(7deg)}93%{transform:translateX(-50%) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.mc.eggmc img{animation:none}}
+
+/* Event result pictures: several entities share the circle */
+.rpics{display:flex;align-items:center;justify-content:center}
+.rpics img{width:88px;height:88px;image-rendering:pixelated}
+.rpics img.pix{width:56px;height:56px}
+.rpics.n3 img{width:60px;height:60px;margin:0 -17px}
+.rpics.n3 img:nth-child(2){margin-top:-26px}
+@media (max-width:640px){.rpics img{width:64px;height:64px}.rpics.n3 img{width:48px;height:48px;margin:0 -14px}}
+
+/* Unopened gift box in the bag */
+.bc.gift{border:2px solid #e2484e;background:color-mix(in srgb,#ef5a5f 14%,var(--bg));color:#b8323a;font-weight:700;animation:giftp 1.6s ease-in-out infinite}
+.bc.gift img{image-rendering:auto}
+@keyframes giftp{0%,100%{box-shadow:0 0 0 0 rgba(239,90,95,.45)}50%{box-shadow:0 0 0 6px rgba(239,90,95,0)}}
+@media (prefers-reduced-motion:reduce){.bc.gift{animation:none}}
+
+/* A place wheel closed by the current event */
+.enc.off{opacity:.85}.encOff{font-size:12.5px;font-weight:700;color:#c0303a;margin-top:2px}
+.encNote{font-size:12.5px;font-weight:700;color:#2f74c8;margin-top:2px}
+
+/* Event animation targets: pulse while the table takes it in */
+#map .fxTarget{animation:fxt 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#map .fxPulse{animation:fxp .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fxt{0%,100%{opacity:1;scale:1}50%{opacity:.55;scale:1.12}}
+@keyframes fxp{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#map .fxTarget,#map .fxPulse{animation:none}}
+/* Random pick reveal on the event card */
+.pickRev{display:grid;gap:4px}.pickRev b{font-size:20px}.pickRev .rolling{opacity:.6}.pickGo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.entNote{font-size:12px;align-self:center}

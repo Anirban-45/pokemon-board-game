@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { P, ENT } from '@/lib/data';
 import { TERRAIN } from '@/lib/terrain';
-import { PI, ADJ, isSq, groups, pn, ents, entName, entIc } from '@/lib/game';
+import { PI, ADJ, isSq, groups, pn, ents, entName, entIc, spr, METEOR, reduceM } from '@/lib/game';
 import { useGame } from './GameProvider';
 import PlaceDetails from './PlaceDetails';
 
 const MPX = 80, MPY = 110, MW = 1920 + 2 * MPX, MH = 1080 + 2 * MPY;
 const DIRS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 // Drawn size of each event sprite, so padded 96px Pokémon art and tight 30px item/egg icons look alike.
-const ESZ = { egg: 84, item: 70, fire: 74, silver: 100, rocket: 100 };
+const ESZ = { egg: 84, item: 70, fire: 74, sudo: 70, silver: 92, rocket: 92, entei: 99, raikou: 99, suicune: 99 };
+/** Trainers (Team Rocket, Silver) stand a little to the right of the spot, with a tighter tap area. */
+const TRN = { silver: 1, rocket: 1 }, TRX = 20;
 const LABEL = { a: (p, hf) => [p.x, p.y - hf - 18, 'middle'], b: (p, hf) => [p.x, p.y + hf + 42, 'middle'], r: (p, hf) => [p.x + hf + 16, p.y + 11, 'start'], l: (p, hf) => [p.x - hf - 16, p.y + 11, 'end'], bl: (p, hf) => [p.x - hf - 8, p.y + hf + 32, 'end'], br: (p, hf) => [p.x + hf + 8, p.y + hf + 46, 'start'], bs: (p, hf) => [p.x - hf, p.y + hf + 42, 'start'] };
 
 export function TurnWidget() {
@@ -55,7 +57,7 @@ function Mover() {
 
 export default function MapView() {
   const g = useGame();
-  const { S, sel, setSel, drawer, setDrawer, mover, setMover, setSteps, col, loc, view, walkTo, moveEnt, toast, dlg, edit, itemFor, monFor } = g;
+  const { S, sel, setSel, drawer, setDrawer, mover, setMover, setSteps, col, loc, view, walkTo, moveEnt, pickEgg, pickGift, toast, dlg, edit, itemFor, monFor, fx, fxDone } = g;
   const svgRef = useRef(null), boxRef = useRef(null);
   const [names, setNames] = useState(() => { try { return localStorage.getItem('johto.names') === '1'; } catch { return false; } });
   const moved = useRef(false);
@@ -109,6 +111,64 @@ export default function MapView() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Event animations (Meteor, Aerodactyl Abduction): glide the view there, then play the effect.
+  const rkRef = useRef(null), rkLoot = useRef(null), lootRef = useRef(null), metRef = useRef(null), boomRef = useRef(null), abRef = useRef(null), abA = useRef(null), abB = useRef(null);
+  useEffect(() => {
+    if (!fx) return;
+    const f = fx, timers = []; let done = false, raf = 0;
+    const finish = () => { if (!done) { done = true; fxDone(f); } };
+    const [W, H] = box(), z0 = V.z, x0 = V.cx, y0 = V.cy; let tx, ty, tz;
+    if (f.k === 'meteor' || f.k === 'rocket') { const p = PI[f.at]; tx = p.x; ty = p.y; tz = Math.max(fitZ(), Math.min(1.5, fitZ() * 1.6)); }
+    else { const a = PI[f.from], b = PI[f.to]; tx = (a.x + b.x) / 2; ty = (a.y + b.y) / 2;
+      tz = Math.max(fitZ(), Math.min(1.4, W * base() / (Math.abs(a.x - b.x) + 700), H * base() / (Math.abs(a.y - b.y) + 700))); }
+    // pan, then HOLD so the table can see where it is going before anything happens
+    // The meteor starts almost right away and falls slowly; Aerodactyl waits so players can find the token.
+    const still = reduceM(), SL = 1.25, HOLD = f.k === 'meteor' ? 250 : f.k === 'rocket' ? 500 : 1300, FALL = 2000, PAN = 750 * SL, pan = still ? 0 : PAN + HOLD, t0 = performance.now(); // SL: overall animation speed (1.25 = 25% slower)
+    const step = now => { const k = still ? 1 : Math.min(1, (now - t0) / PAN), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      V.z = z0 + (tz - z0) * e; V.cx = x0 + (tx - x0) * e; V.cy = y0 + (ty - y0) * e; applyV(); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    if (still) { timers.push(setTimeout(finish, 400)); }
+    else if (f.k === 'meteor') {
+      timers.push(setTimeout(() => {
+        metRef.current?.animate([{ transform: 'translate(760px,-980px) scale(.6)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: FALL, easing: 'cubic-bezier(.45,0,.9,.6)', fill: 'forwards' });
+        timers.push(setTimeout(() => {
+          // the fall animation holds its last frame, so cancel it before hiding the rock
+          if (metRef.current) { metRef.current.getAnimations().forEach(an => an.cancel()); metRef.current.style.opacity = 0; }
+          boomRef.current?.querySelectorAll('[data-b]').forEach((el, i) => el.animate([{ transform: 'scale(.1)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: (650 + i * 180) * SL, easing: 'ease-out', fill: 'forwards' }));
+          boomRef.current?.querySelector('[data-s]')?.animate([{ opacity: 0 }, { opacity: .55, offset: .1 }, { opacity: .55, offset: .7 }, { opacity: 0 }], { duration: 1600 * SL, fill: 'forwards' });
+          svgRef.current?.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-9px,6px)' }, { transform: 'translate(8px,-5px)' }, { transform: 'translate(-5px,-4px)' }, { transform: 'translate(0,0)' }], { duration: 420 * SL });
+        }, FALL));
+        timers.push(setTimeout(finish, FALL + 1750 * SL));
+      }, pan));
+    } else if (f.k === 'rocket') {
+      // Loot pops out of the player, flies to Team Rocket, then they blast off together.
+      const D = 3400;
+      timers.push(setTimeout(() => {
+        const L = lootRef.current, R = rkRef.current; if (!L || !R) { finish(); return; }
+        const [px, py, rx, ry] = ['px', 'py', 'rx', 'ry'].map(k => +L.dataset[k] || 0), tr = (x, y, x2 = '') => `translate(${x}px,${y}px)${x2}`;
+        L.animate([{ transform: tr(px, py, ' scale(.2)'), opacity: 0 }, { transform: tr(px, py - 70, ' scale(1.15)'), opacity: 1, offset: .16 }, { transform: tr(px, py - 70, ' scale(1)'), opacity: 1, offset: .3 },
+          { transform: tr(rx, ry - 78, ' scale(.9)'), opacity: 1, offset: .47 }, { transform: tr(rx, ry - 78, ' scale(.9)'), opacity: 0, offset: .48 }, { transform: tr(rx, ry - 78), opacity: 0 }], { duration: D, easing: 'ease-in-out', fill: 'forwards' });
+        rkLoot.current?.animate([{ opacity: 0 }, { opacity: 0, offset: .47 }, { opacity: 1, offset: .48 }, { opacity: 1 }], { duration: D, fill: 'forwards' });
+        R.animate([{ transform: tr(rx, ry), offset: 0 }, { transform: tr(rx, ry), offset: .47 }, { transform: tr(rx, ry - 34), offset: .53, easing: 'ease-in' }, { transform: tr(rx, ry), offset: .6, easing: 'ease-in' },
+          { transform: tr(rx + 760, ry - 1100, ' rotate(720deg) scale(.25)'), offset: 1 }], { duration: D, fill: 'forwards' });
+        timers.push(setTimeout(finish, D));
+      }, pan));
+    } else {
+      const a = PI[f.from], b = PI[f.to], hy = Math.min(a.y, b.y) - 260, D = 2800 * SL;
+      timers.push(setTimeout(() => {
+        const kf = (x, y, o) => ({ transform: `translate(${x}px,${y}px)`, offset: o });
+        abRef.current?.animate([kf(a.x + 260, a.y - 760, 0), kf(a.x, a.y - 92, .22), kf(a.x, a.y - 120, .3), kf((a.x + b.x) / 2, hy, .55), kf(b.x, b.y - 92, .78), kf(b.x - 240, b.y - 780, 1)], { duration: D, easing: 'ease-in-out', fill: 'forwards' });
+        abRef.current?.querySelector('[data-tok]')?.animate([{ opacity: 0 }, { opacity: 0, offset: .22 }, { opacity: 1, offset: .23 }, { opacity: 1, offset: .78 }, { opacity: 0, offset: .79 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
+        abA.current?.animate([{ opacity: 1 }, { opacity: 1, offset: .22 }, { opacity: 0, offset: .23 }, { opacity: 0 }], { duration: D, fill: 'forwards' });
+        abB.current?.animate([{ opacity: 0 }, { opacity: 0, offset: .78 }, { opacity: 1, offset: .79 }, { opacity: 1 }], { duration: D, fill: 'forwards' });
+        timers.push(setTimeout(finish, D));
+      }, pan));
+    }
+    // No finish() here: if the map unmounts mid-animation, the effect simply replays when it comes back.
+    return () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fx?.id]);
+
   // Arrow keys walk the selected player along the roads.
   const anyDialog = !!(dlg || edit || itemFor || monFor);
   useEffect(() => {
@@ -120,8 +180,8 @@ export default function MapView() {
       const [kx, ky] = DIRS[ev.key], from = cur.t ? loc(cur.t) : cur.rocket.at; let best = null, bs = 0.35;
       (ADJ[from] || []).forEach(a => { const sc = a.dx * kx + a.dy * ky; if (sc > bs) { bs = sc; best = a; } });
       if (!best) { toast(`No road ${({ ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' })[ev.key]} from ${PI[from].n}`); return; }
+      if (cur.t) { if (!walkTo(cur.t, best.to, 1)) return; } else moveEnt(cur.rocket.id, best.to);
       setSteps(s => s + 1);
-      if (cur.t) walkTo(cur.t, best.to, 1); else moveEnt(cur.rocket.id, best.to);
       const p = PI[best.to], [W, H] = box(), s = base() / V.z, w = W * s, h = H * s, m = 140;
       if (Math.abs(p.x - V.cx) > w / 2 - m || Math.abs(p.y - V.cy) > h / 2 - m) { V.cx = p.x; V.cy = p.y; applyV(); }
     };
@@ -132,6 +192,15 @@ export default function MapView() {
 
   const toggleNames = () => setNames(n => { try { localStorage.setItem('johto.names', n ? '0' : '1'); } catch {} return !n; });
   const open = id => { setSel(id); setDrawer(true); };
+  // Tapping an egg or gift box picks it up for the selected player if they stand on it, else for the only player there who has not taken one.
+  const tapEgg = x => {
+    const here = S.trainers.filter(t => loc(t) === x.at), sel1 = here.find(t => t.id === mc?.t?.id);
+    const fresh = here.filter(t => !(x.by || []).includes(t.id)), who = sel1 || (fresh.length === 1 ? fresh[0] : null);
+    const what = x.k === 'item' ? 'gift box' : 'egg';
+    if (who) { if (x.k === 'item') pickGift(x, who.id); else pickEgg(x, who.id); return; }
+    open(x.at);
+    toast(here.length ? `Select who takes the ${what}: tap their token, then the ${what}` : 'Walk a player onto ' + PI[x.at].n + ' to pick up the ' + what);
+  };
 
   const grp = groups(S), occ = new Set(Object.keys(grp)), mc = moverOf(S, mover), mt = mc?.t || null;
   const eg = {}; ents(S).forEach(x => { if (PI[x.at]) (eg[x.at] = eg[x.at] || []).push(x); });
@@ -172,6 +241,7 @@ export default function MapView() {
                   <path d={`M${here.x - 13} ${cy + 22}L${here.x} ${here.y - hf - 6}L${here.x + 13} ${cy + 22}Z`} fill="#1b1d33" />
                   {arr.map(([t, i], k) => {
                     const x = here.x + (k - (n - 1) / 2) * 48, on = mt?.id === t.id;
+                    if (fx?.k === 'abduct' && fx.tid === t.id) return null; // drawn by the Aerodactyl animation instead
                     return (
                       <g key={t.id || k} className="tok" style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
                         {on && <circle cx={x} cy={cy} r="42" fill="none" stroke="#ffd23f" strokeWidth="8" />}
@@ -185,16 +255,55 @@ export default function MapView() {
             })}
             <defs><filter id="eol" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="d" /><feFlood floodColor="#fff" /><feComposite in2="d" operator="in" result="o" /><feGaussianBlur in="d" stdDeviation="2.5" result="b" /><feOffset in="b" dy="4" result="bo" /><feFlood floodColor="#000" floodOpacity=".3" /><feComposite in2="bo" operator="in" result="sh" /><feMerge><feMergeNode in="sh" /><feMergeNode in="o" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
             {Object.entries(eg).map(([l, arr]) => { const p = PI[l]; return arr.map((x, k) => {
-              const cx = p.x + (k - (arr.length - 1) / 2) * 76, cy = p.y + (arr.length > 1 ? (k % 2 ? 10 : -10) : 0), mv = x.k === 'rocket', es = ESZ[x.k] || 116;
+              const cx = p.x + (k - (arr.length - 1) / 2) * 76 + (TRN[x.k] ? TRX : 0), cy = p.y + (arr.length > 1 ? (k % 2 ? 10 : -10) : 0), mv = x.k === 'rocket', es = ESZ[x.k] || 116;
+              if (fx?.k === 'rocket' && fx.entId === x.id) return null; // drawn by the steal animation
               return (
-                <g key={x.id} className={'ent' + (mv ? ' rkt' : '')} transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (mv) { if (mover !== 'ent:' + x.id) { setMover('ent:' + x.id); setSteps(0); } } else open(l); }}>
-                  <title>{entName(x) + (mv ? ' (tap to move it with the arrow keys)' : '')}</title>
+                <g key={x.id} className={'ent' + (mv ? ' rkt' : '')} transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (mv) { if (mover !== 'ent:' + x.id) { setMover('ent:' + x.id); setSteps(0); } } else if (x.k === 'egg' || x.k === 'item') tapEgg(x); else open(l); }}>
+                  <title>{entName(x) + (mv ? ' (tap to move it with the arrow keys)' : x.k === 'egg' || x.k === 'item' ? ' (walk a player here or tap to pick it up)' : x.k === 'fire' || x.k === 'sudo' ? ' (blocks this space)' : '')}</title>
                   {mv && mc?.id === 'ent:' + x.id && <circle r="50" fill="none" stroke="#ffd23f" strokeWidth="8" />}
-                  <g className="esp" filter="url(#eol)"><image href={entIc(x)} x={-es / 2} y={-es / 2} width={es} height={es} style={{ imageRendering: x.k === 'fire' || x.k === 'item' ? undefined : 'pixelated' }} /></g>
+                  {TRN[x.k] && <ellipse rx={es * 0.3} ry={es * 0.42} fill="transparent" />}
+                  <g className="esp" filter="url(#eol)" style={TRN[x.k] ? { pointerEvents: 'none' } : undefined}><image href={entIc(x)} x={-es / 2} y={-es / 2} width={es} height={es} style={{ imageRendering: x.k === 'fire' || x.k === 'item' ? undefined : 'pixelated' }} /></g>
                   {mv && <><circle cx="26" cy="-26" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="26" y="-21.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text></>}
                 </g>
               );
             }); })}
+            {fx?.k === 'rocket' && PI[fx.at] && (() => {
+              const p = PI[fx.at], arr = eg[fx.at] || [], k = Math.max(0, arr.findIndex(x => x.id === fx.entId)), n = arr.length;
+              const rx = p.x + (k - (n - 1) / 2) * 76 + TRX, ry = p.y + (n > 1 ? (k % 2 ? 10 : -10) : 0), py = p.y - (isSq(p) ? 44 : 37) - 58, sz = fx.doll ? 64 : 96;
+              const loot = <g filter="url(#eol)"><image href={fx.img} x={-sz / 2} y={-sz / 2} width={sz} height={sz} style={{ imageRendering: 'pixelated' }} /></g>;
+              return (
+                <g className="fx" style={{ pointerEvents: 'none' }}>
+                  <g ref={rkRef} style={{ transform: `translate(${rx}px,${ry}px)` }}>
+                    <g ref={rkLoot} style={{ opacity: 0 }} transform="translate(0 -78)">{loot}</g>
+                    <g filter="url(#eol)"><image href={entIc({ k: 'rocket' })} x={-ESZ.rocket / 2} y={-ESZ.rocket / 2} width={ESZ.rocket} height={ESZ.rocket} style={{ imageRendering: 'pixelated' }} /></g>
+                    <circle cx="26" cy="-26" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="26" y="-21.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text>
+                  </g>
+                  <g ref={lootRef} data-px={p.x} data-py={py} data-rx={rx} data-ry={ry} style={{ opacity: 0 }}>{loot}</g>
+                </g>); })()}
+            {fx?.k === 'meteor' && PI[fx.at] && (() => { const p = PI[fx.at]; return (
+              <g className="fx" style={{ pointerEvents: 'none' }} transform={`translate(${p.x} ${p.y})`}>
+                <g ref={boomRef}>
+                  <ellipse data-s="1" rx="56" ry="20" cy="10" fill="#2b2320" opacity="0" />
+                  <circle data-b="1" r="115" fill="#ffd36b" style={{ transformBox: 'fill-box', transformOrigin: 'center', opacity: 0 }} />
+                  <circle data-b="1" r="80" fill="#f7863a" style={{ transformBox: 'fill-box', transformOrigin: 'center', opacity: 0 }} />
+                  <circle data-b="1" r="145" fill="none" stroke="#fff3c4" strokeWidth="8" style={{ transformBox: 'fill-box', transformOrigin: 'center', opacity: 0 }} />
+                </g>
+                <g ref={metRef} style={{ opacity: 0 }}><image href={METEOR} x={-14 * 3} y={-26 * 3} width="120" height="120" /></g>
+              </g>); })()}
+            {fx?.k === 'abduct' && PI[fx.from] && PI[fx.to] && (() => {
+              const t = S.trainers.find(x => x.id === fx.tid); if (!t) return null;
+              const ti = S.trainers.indexOf(t), c = col(t, ti), a = PI[fx.from], b = PI[fx.to], flip = b.x > a.x;
+              const tok = (x, y, extra) => <g {...extra}><circle cx={x} cy={y} r="33" fill="#1b1d33" /><circle cx={x} cy={y} r="29" fill={c} /><text x={x} y={y + 10} textAnchor="middle" className="tkn">{pn(t).slice(0, 1).toUpperCase()}</text></g>;
+              const ty = p => p.y - (isSq(p) ? 44 : 37) - 58;
+              return (
+                <g className="fx" style={{ pointerEvents: 'none' }}>
+                  <g ref={abA}><circle className="fxPulse" cx={a.x} cy={ty(a)} r="46" fill="none" stroke="#ffd23f" strokeWidth="8" />{tok(a.x, ty(a))}</g>
+                  <g ref={abB} style={{ opacity: 0 }}>{tok(b.x, ty(b))}</g>
+                  <g ref={abRef} style={{ transform: `translate(${a.x + 260}px,${a.y - 760}px)` }}>
+                    <g data-tok="1" style={{ opacity: 0 }}><path d="M-6 -6L0 26L6 -6" stroke="#1b1d33" strokeWidth="4" fill="none" />{tok(0, 34)}</g>
+                    <g transform={flip ? 'scale(-1 1)' : undefined} filter="url(#eol)"><image href={spr(142)} x="-90" y="-128" width="180" height="180" style={{ imageRendering: 'pixelated' }} /></g>
+                  </g>
+                </g>); })()}
           </svg>
         </div>
         <TurnWidget />

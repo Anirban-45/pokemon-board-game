@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { SAMPLE, PI, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, uid } from '@/lib/game';
+import { BLOCKERS, RADIO_W, isRadio, SAMPLE, PI, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
@@ -37,6 +37,7 @@ export default function GameProvider({ children }) {
   const [edit, setEdit] = useState(null);        // trainer being edited (or new)
   const [itemFor, setItemFor] = useState(null);  // trainer id choosing an item
   const [monFor, setMonFor] = useState(null);    // { tid, i } choosing a Pokémon
+  const [fx, setFx] = useState(null);            // map animation: { k: 'meteor', at } | { k: 'abduct', tid, from, to }
   const view = useRef(null);                     // map pan/zoom, kept across pages
 
   useEffect(() => { const s = load(); ref.current = s; setS(s); }, []);
@@ -70,42 +71,121 @@ export default function GameProvider({ children }) {
 
   const actions = useMemo(() => ({
     put, drop, toast, setState, tcopy, go,
+    /** Move a player. Fire and the strange tree block their space; returns false when blocked. */
     walkTo(t, to, n) {
-      const [o, ready] = walk(cur(), t, to, n); put('trainers', o);
+      const bl = ents(cur()).find(x => BLOCKERS.includes(x.k) && x.at === to);
+      if (bl) { toast((bl.k === 'fire' ? '🔥 Fire' : '🌳 A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there"); return false; }
+      const from = locOf(cur(), t), [o, ready] = walk(cur(), t, to, n); put('trainers', o);
       if (ready) setTimeout(() => toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"), 0);
+      // Leaving or arriving at a spot with an egg picks one up automatically
+      // (covers a player who was already standing there when the egg spawned).
+      const egs = ents(cur()).filter(x => x.k === 'egg' && (x.at === from || x.at === to) && !(x.by || []).includes(t.id));
+      egs.forEach((eg, i) => setTimeout(() => actions.pickEgg(eg, t.id), i * 50));
+      // Gift boxes work the same way: one per player while it stays on the map.
+      const gfs = ents(cur()).filter(x => x.k === 'item' && (x.at === from || x.at === to) && !(x.by || []).includes(t.id));
+      gfs.forEach((gf, i) => setTimeout(() => actions.pickGift(gf, t.id), (egs.length + i) * 50 + 60));
+      const bs = ents(cur()).find(x => ['entei', 'raikou', 'suicune'].includes(x.k) && x.at === to);
+      if (bs) setTimeout(() => toast('⚔ ' + entName(bs) + ' is at ' + PI[to].n + '! ' + pn(t) + ' can fight it from Place details'), (egs.length + gfs.length) * 50 + 120);
+      return true;
+    },
+    /** Take a gift box: it waits as a highlighted bag slot until the Item wheel says what is inside. */
+    pickGift(x, tid) {
+      const t = tcopy(tid), e = ents(cur()).find(z => z.id === x.id); if (!e) return false;
+      if ((e.by || []).includes(tid)) { toast(pn(t) + ' already took a gift box from here this turn'); return false; }
+      if ((t.bag || []).length + (t.gifts || 0) >= 6) { toast('🎁 ' + pn(t) + "'s bag is full (6 items). Free a slot to take the gift box"); return false; }
+      t.gifts = (t.gifts || 0) + 1; put('trainers', t);
+      setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) });
+      toast('🎁 ' + pn(t) + ' picked up a gift box. Open it from their bag on the Party page'); return true;
     },
     addItem(tid, slug) {
       const t = tcopy(tid); t.bag = (t.bag || []).slice(0, 6);
       if (t.bag.length >= 6) { toast('That bag is full (6 items)'); return false; }
-      t.bag.push(slug); put('trainers', t); return true;
+      t.bag.push(slug); if (t.gifts > 0) t.gifts--; // an item fills an unopened gift box slot
+      put('trainers', t); return true;
     },
-    // Event wheel landed: set the event and drop its entities on the map.
-    evSpin(name) {
-      const S0 = cur(), ks = entKeys(name); let es = ents(S0).slice(), add = [];
-      if (ks && !ks.includes('sudo')) { add = makeEnts(S0, ks); if (ks.includes('rocket')) es = es.filter(x => x.k !== 'rocket'); es = es.concat(add); }
-      lastSpawn.current = add; setState({ ev: name, ents: es });
+    // Event wheel landed: just set the event; its result card places the entities on the map.
+    evSpin(name) { lastSpawn.current = []; setState({ ev: name }); },
+    /** Drop an event's entities on random places. */
+    placeRandom(ks) {
+      const S0 = cur(); let es = ents(S0).slice(); const used = new Set(), add = makeEnts(S0, ks);
+      // Keep several entities of one event (the three beasts) on different places.
+      add.forEach(x => { let n = 0; while (used.has(x.at) && n++ < 20) x.at = makeEnts(S0, [x.k])[0].at; used.add(x.at); });
+      // One of each character at a time: a new Team Rocket, Silver or beast replaces the old one.
+      const uniq = ['rocket', 'silver', 'entei', 'raikou', 'suicune'];
+      es = es.filter(x => !(uniq.includes(x.k) && ks.includes(x.k)));
+      lastSpawn.current = add; setState({ ents: es.concat(add) }); return add;
     },
     placeEnt(k, at) { const add = makeEnts(cur(), [k], at); lastSpawn.current = add; setState({ ents: ents(cur()).concat(add) }); return add; },
     dropEnt(id) { setState({ ents: ents(cur()).filter(x => x.id !== id) }); },
-    moveEnt(id, to) { setState({ ents: ents(cur()).map(x => x.id === id ? { ...x, at: to } : x) }); },
+    moveEnt(id, to) {
+      // A new landing spot means Team Rocket may steal again there.
+      setState({ ents: ents(cur()).map(x => x.id === id ? { ...x, at: to, stole: [] } : x) });
+      const e = ents(cur()).find(x => x.id === id), vs = cur().trainers.filter(t => locOf(cur(), t) === to);
+      if (e?.k === 'rocket' && vs.length) setTimeout(() => toast('🚀 Team Rocket landed on ' + vs.map(pn).join(' and ') + ' at ' + PI[to].n + '! Steal from Place details'), 0);
+    },
+    /** Team Rocket steals the active Pokémon of a player on its spot (a Poké Doll is taken instead), then leaves the board. */
+    rocketSteal(entId, tid) {
+      const e = ents(cur()).find(x => x.id === entId), t = cur().trainers.find(x => x.id === tid); if (!e || !t) return;
+      const doll = (t.bag || []).includes('poke-doll'), team = t.team || [], m = team[Math.max(0, team.findIndex(z => z.lead))];
+      if (!doll && !m) { toast(pn(t) + ' has no Pokémon for Team Rocket to steal'); return; }
+      setDrawer(false);
+      setFx({ k: 'rocket', entId, tid, at: e.at, doll, img: doll ? ico('poke-doll') : spr(m.id), id: Date.now() }); go('/');
+    },
     lastSpawn: () => lastSpawn.current,
     pickEgg(x, tid) {
-      const t = tcopy(tid); t.eggs = (t.eggs || []).concat({ id: uid(), st: 0 }); put('trainers', t);
-      setState({ ents: ents(cur()).filter(z => z.id !== x.id) }); toast(pn(t) + ' picked up the egg. ' + EGGN + ' steps to hatch');
+      const t = tcopy(tid), e = ents(cur()).find(z => z.id === x.id); if (!e) return false;
+      if ((e.by || []).includes(tid)) { toast(pn(t) + ' already took an egg from here this turn'); return false; }
+      if (slotsUsed(t) >= 3) { toast('🥚 ' + pn(t) + "'s party is full (3 slots). Free a slot to take the egg"); return false; }
+      t.eggs = (t.eggs || []).concat({ id: uid(), st: 0 }); put('trainers', t);
+      // The egg stays on the map until the turn ends so every player can take one.
+      setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) }); toast('🥚 ' + pn(t) + ' picked up an egg. ' + EGGN + ' steps to hatch'); return true;
     },
     hatch(tid, d, bp) {
-      const t = tcopy(tid), k = readyEgg(t); if (k < 0 || (t.team || []).length >= 3) return false;
+      const t = tcopy(tid), k = readyEgg(t); if (k < 0) return false;
       t.eggs.splice(k, 1); const m = { id: d.id, sp: d.n, bp }; if (!(t.team || []).length) m.lead = 1;
       t.team = (t.team || []).concat(m); put('trainers', t); toast('🐣 The egg hatched into ' + d.n + ' for ' + pn(t)); return true;
     },
+    /** Meteor event: fly the map to the place and play the meteor strike. */
+    meteor(at) { setSel(at); setDrawer(false); setFx({ k: 'meteor', at, id: Date.now() }); go('/'); },
+    /** Aerodactyl Abduction: carry a player to a place (ignores roads and blockers). */
+    abduct(tid, to) {
+      const t = cur().trainers.find(x => x.id === tid); if (!t) return;
+      setDrawer(false); setFx({ k: 'abduct', tid, from: locOf(cur(), t), to, id: Date.now() }); go('/');
+    },
+    /** Called by the map when an animation ends. */
+    fxDone(f) {
+      if (f?.k === 'abduct') { const t = tcopy(f.tid); t.loc = f.to; put('trainers', t); toast('🦖 Aerodactyl dropped ' + pn(t) + ' at ' + PI[f.to].n); }
+      if (f?.k === 'rocket') {
+        const t = tcopy(f.tid);
+        if (f.doll) { const bag = t.bag || [], di = bag.indexOf('poke-doll'); if (di >= 0) bag.splice(di, 1); t.bag = bag; put('trainers', t); toast('🎎 ' + pn(t) + "'s Poké Doll fooled Team Rocket! They grabbed the doll and blasted off"); }
+        else {
+          const team = t.team || [], ai = Math.max(0, team.findIndex(z => z.lead)), [m] = team.splice(ai, 1);
+          if (team.length && !team.some(z => z.lead)) team[0].lead = 1; t.team = team; put('trainers', t);
+          toast('🚀 Team Rocket stole ' + pn(t) + "'s " + (m?.sp || DEXI[m?.id]?.n || 'Pokémon') + ' and blasted off!');
+        }
+        setState({ ents: ents(cur()).filter(x => x.id !== f.entId) });
+      }
+      if (f?.k === 'meteor') toast('☄️ A meteor crashed into ' + PI[f.at].n + '!');
+      setFx(null);
+    },
     showPlace(id) { setSel(id); setDrawer(true); const p = PI[id]; if (p && view.current) { view.current.cx = p.x; view.current.cy = p.y; } go('/'); },
-    openWheel(w, opp) { setCurW(w); setRes(null); if (opp) setOppKey(opp, { ox2: 0 }); go('/wheels/'); },
+    openWheel(w, opp) {
+      // During Radio Broadcast every encounter goes to the all-Pokémon wheel.
+      if (w.startsWith('enc-') && isRadio(cur())) w = RADIO_W;
+      setCurW(w); setRes(null); if (opp) setOppKey(opp, { ox2: 0 }); go('/wheels/'); },
     fightWith(name, bp) { setF(f => ({ ...f, oppName: name, opp: bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); },
     fightEnt(x) { const d = ENT[x.k]; setF(f => ({ ...f, oppName: d.id ? d.n : entName(x), opp: d.bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },
     nextTurn() {
-      const S0 = cur(), gone = ents(S0).filter(x => x.k !== 'rocket').length;
+      const S0 = cur(), gone = ents(S0).filter(x => x.k !== 'rocket');
       setState({ turn: (+S0.state.turn || 1) + 1, ents: ents(S0).filter(x => x.k === 'rocket') });
-      if (gone) toast(gone + (gone === 1 ? ' map entity' : ' map entities') + ' cleared for the new turn');
+      if (gone.length) {
+        // Name what left, e.g. 'The egg and Entei left the map for the new turn'.
+        const n = {}; gone.forEach(x => { const k = entName(x); n[k] = (n[k] || 0) + 1; });
+        const nm = k => /^[A-Z]/.test(k) && !['Egg', 'Gift box', 'Fire'].includes(k) ? k : k.toLowerCase();
+        const parts = Object.entries(n).map(([k, c]) => c > 1 ? c + ' ' + nm(k) + (k.endsWith('x') ? 'es' : 's') : (/^[A-Z]/.test(nm(k)) ? '' : 'the ') + nm(k));
+        const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts.at(-1) : parts[0];
+        toast(list[0].toUpperCase() + list.slice(1) + ' disappeared from the map for the new turn');
+      }
     },
     prevTurn() { setState({ turn: Math.max(1, (+cur().state.turn || 1) - 1) }); },
     crown(tid) {
@@ -132,7 +212,7 @@ export default function GameProvider({ children }) {
   const value = {
     S, ...actions,
     sel, setSel, drawer, setDrawer, curW, setCurW, res, setRes, mover, setMover, steps, setSteps,
-    F, setF, setOppKey, dlg, setDlg, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view,
+    F, setF, setOppKey, dlg, setDlg, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
     toastMsg, setToast,
     col: (t, i) => colOf(S, t, i), loc: t => locOf(S, t), itemOf,
   };

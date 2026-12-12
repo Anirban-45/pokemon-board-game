@@ -1,7 +1,7 @@
 'use client';
-// Party page: one card per player with Pokémon, eggs, bag and badges.
+// Party page: one card per player with Pokémon (eggs sit in Pokémon slots), bag and badges.
 import { BADGES, TYPES } from '@/lib/data';
-import { SAMPLE, PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL } from '@/lib/game';
+import { SAMPLE, PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 const Pack = () => (
@@ -22,7 +22,17 @@ function PlayerCard({ t, ti }) {
       </div>
       <div className="avp"><div className="av">{pn(t).slice(0, 1).toUpperCase()}</div></div>
       <div className="mons">{[0, 1, 2].map(i => {
-        const m = team[i];
+        const m = team[i], ek = i - team.length, eg = !m && (t.eggs || [])[ek];
+        if (eg) { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN, left = EGGN - st; return (
+          // Eggs sit in a Pokémon slot; the BP bar becomes a hatch counter.
+          <div key={i} className="slot">
+            <div className="bp eggc"><span>{ok ? 'Ready!' : '🥚 ' + left + (left === 1 ? ' step' : ' steps')}</span>{!ok && <button aria-label="Add one step" title="Add a step by hand" onClick={() => { const n = Math.min(EGGN, st + 1); upd(x => { x.eggs[ek].st = n; }); if (n >= EGGN) toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"); }}>+</button>}</div>
+            <button className="fnt" aria-label="Drop this egg" title="Drop this egg" onClick={() => { upd(x => x.eggs.splice(ek, 1)); toast('Egg dropped'); }}>✕</button>
+            <button className={'mc eggmc' + (ok ? ' ready' : '')} title={ok ? 'Spin the Egg wheel to hatch it' : `Hatches in ${left} more ${left === 1 ? 'step' : 'steps'}`} aria-label={ok ? 'Egg ready: hatch it' : `Egg: ${st} of ${EGGN} steps`} onClick={() => { if (ok) openWheel('egg'); else toast(`This egg hatches in ${left} more ${left === 1 ? 'step' : 'steps'}`); }}>
+              <div className="mtop"></div><div className="mbot"><b>{ok ? 'Hatch!' : 'Egg'}</b></div><img src={eggImg} alt="" />
+              <div className="eggbar" role="progressbar" aria-valuemin="0" aria-valuemax={EGGN} aria-valuenow={st} aria-label="Egg steps"><i style={{ width: st / EGGN * 100 + '%' }}></i></div>
+            </button>
+          </div>); }
         if (!m) return <div key={i} className="slot"><div className="bp"><span style={{ margin: 'auto' }}>BP –</span></div><button className="mc add" onClick={() => setMonFor({ tid: t.id, i: -1 })}>+ Add Pokémon</button></div>;
         const d = monOf(m), bp = clampBP(m.bp), nm = d?.n || m.sp || '?', t1 = d ? d.t[0] : (TYPES[m.ty] ? m.ty : ''), t2 = d ? (d.t[1] || '') : '';
         return (
@@ -37,18 +47,10 @@ function PlayerCard({ t, ti }) {
             <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
           </div>);
       })}</div>
-      {(t.eggs || []).length > 0 && <div className="eggs">{t.eggs.map((eg, k) => { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN; return (
-        <div key={eg.id || k} className={'egg' + (ok ? ' ready' : '')}>
-          <img src={eggImg} alt="" />
-          <div className="eggm"><b>{ok ? 'Ready to hatch!' : 'Egg'}</b><div className="eggbar" role="progressbar" aria-valuemin="0" aria-valuemax={EGGN} aria-valuenow={st} aria-label="Egg steps"><i style={{ width: st / EGGN * 100 + '%' }}></i></div><span className="muted">{st}/{EGGN} steps</span></div>
-          <div className="egga">
-            {ok ? <button className="sm" onClick={() => openWheel('egg')}>Hatch</button>
-              : <button className="ghost sm" title="Add a step by hand" aria-label="Add one step" onClick={() => { const n = Math.min(EGGN, st + 1); upd(x => { x.eggs[k].st = n; }); if (n >= EGGN) toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"); }}>+1</button>}
-            <button className="ghost sm" aria-label="Drop this egg" onClick={() => { upd(x => x.eggs.splice(k, 1)); toast('Egg dropped'); }}>✕</button>
-          </div>
-        </div>); })}</div>}
       <div className="bag"><div className="bgrid">{[0, 1, 2, 3, 4, 5].map(k => {
         const x = bag[k];
+        // Unopened gift boxes sit right after the items and lead to the Item wheel.
+        if (x == null && k < bag.length + (t.gifts || 0)) return <button key={k} className="bc gift" title="Spin the Item wheel to see what is inside" aria-label={`Open ${pn(t)}'s gift box on the Item wheel`} onClick={() => openWheel('item')}><img src={GIFT} alt="" /><span>Open gift</span></button>;
         if (x == null) return <button key={k} className="bc empty" aria-label={`Add an item to ${pn(t)}'s bag`} onClick={() => setItemFor(t.id)}>+</button>;
         const it = itemOf(x), nm = it?.n || x;
         return <button key={k} className="bc" title={`Remove ${nm}`} aria-label={`Remove ${nm}`} onClick={() => { const o = tcopy(t.id); upd(y => y.bag.splice(k, 1)); toast('Removed ' + nm, ['trainers', o]); }}>{it && <img src={ico(it.s)} alt="" />}<span>{nm}</span></button>;

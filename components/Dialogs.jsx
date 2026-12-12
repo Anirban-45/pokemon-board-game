@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEX, P } from '@/lib/data';
 import { LOGO } from '@/lib/data';
-import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid } from '@/lib/game';
+import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { Tags } from './PlaceDetails';
 
@@ -131,7 +131,7 @@ function ItemPick() {
   const t = S.trainers.find(x => x.id === itemFor), items = wheelItems(S);
   return (
     <Dialog open={!!t} onClose={() => setItemFor(null)}>
-      {t && <div style={{ display: 'grid', gap: 12 }}>
+      {t && <div style={{ display: 'grid', gap: 12, padding: 20 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}><h3 style={{ fontSize: 22 }}>Add an item to {pn(t)}&apos;s bag</h3><button className="ghost sm" onClick={() => setItemFor(null)}>Close</button></div>
         <p className="muted" style={{ margin: 0 }}>Players can only carry items from the Item wheel.</p>
         <div className="igrid" id="igrid">{items.length ? items.map(i => <button key={i.s} type="button" className="ib" onClick={() => { addItem(t.id, i.s); setItemFor(null); }}><img src={ico(i.s)} alt="" />{i.n}</button>) : <p className="muted">The Item wheel has no items yet.</p>}</div>
@@ -160,7 +160,7 @@ function MonPick() {
     if (!d) return; const x = tcopy(t.id); x.team = (x.team || []).slice(0, 3);
     const o = { id: d.id, sp: d.n, bp };
     if (monFor.i >= 0) { if (x.team[monFor.i]?.lead) o.lead = 1; x.team[monFor.i] = o; }
-    else { if (x.team.length >= 3) { toast('That team is full (3 Pokémon)'); return; } if (!x.team.length) o.lead = 1; x.team.push(o); }
+    else { if (slotsUsed(x) >= 3) { toast('That party is full (3 slots, eggs included)'); return; } if (!x.team.length) o.lead = 1; x.team.push(o); }
     put('trainers', x); close();
   };
   const remove = () => { const o = tcopy(t.id), x = tcopy(t.id), r = x.team.splice(monFor.i, 1)[0]; put('trainers', x); close(); toast('Removed ' + (monOf(r)?.n || r.sp), ['trainers', o]); };

@@ -2,7 +2,7 @@
 // The "Place details" drawer: who is here, map entities, gym leader / Elite Four, wheel link and notes.
 import { useEffect, useState } from 'react';
 import { ENT, ELITE, LEAD, TYPES, BADGES } from '@/lib/data';
-import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel } from '@/lib/game';
+import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 export const Tags = ({ d }) => d.t.map(x => <span key={x} className="tag" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>);
@@ -36,23 +36,30 @@ function LeaderCard({ p }) {
 }
 
 function EntBlock({ id }) {
-  const { S, col, fightEnt, dropEnt, pickEgg, toast, mover, setMover, setSteps } = useGame();
-  const here = ents(S).filter(x => x.at === id);
+  const { S, col, loc, fightEnt, dropEnt, pickEgg, pickGift, rocketSteal, toast, mover, setMover, setSteps } = useGame();
+  const here = ents(S).filter(x => x.at === id), onSpot = S.trainers.map((t, i) => [t, i]).filter(([t]) => loc(t) === id);
   if (!here.length) return null;
   return (
     <div className="entb"><div className="muted" style={{ fontSize: 13, fontWeight: 700 }}>On this spot</div>
       {here.map(x => { const d = ENT[x.k] || {}, mv = x.k === 'rocket';
-        const sub = mv ? 'Moves like a player and stays between turns until removed' : x.k === 'item' ? 'Whoever claims it decides what is inside' : x.k === 'egg' ? 'Pick it up: hatches after ' + EGGN + ' steps' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
+        const beast = ['entei', 'raikou', 'suicune'].includes(x.k), canFight = beast || x.k === 'silver';
+        const sub = mv ? "Can't be fought. Moves like a player and steals the active Pokémon of anyone on its spot. A Poké Doll makes it leave" : x.k === 'item' ? 'Every player can take one this turn. Open it from the bag' : x.k === 'fire' ? 'Blocks this space · gone next turn' : x.k === 'sudo' ? "Blocks this space. Can't be fought · gone next turn" : x.k === 'egg' ? 'Every player can take one this turn. Hatches after ' + EGGN + ' steps' : beast ? 'BP ' + fmtBP(d.bp) + ' · only a player on this spot can fight it · gone next turn' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
         return (
           <div key={x.id} className="entr">
             <span className="eic" style={{ '--c': d.c }}><img src={entIc(x)} alt="" /></span>
             <div className="enm"><b>{entName(x)}</b><span className="muted">{sub}</span></div>
             <div className="enta">
-              {d.bp != null && <button className="sm entA" onClick={() => fightEnt(x)}>⚔ Fight</button>}
+              {canFight && <button className="sm entA" disabled={beast && !onSpot.length} title={beast && !onSpot.length ? 'A player has to be on this spot to fight it' : undefined} onClick={() => fightEnt(x)}>⚔ Fight</button>}
+              {beast && !onSpot.length && <span className="muted entNote">No player here yet</span>}
+              {mv && onSpot.map(([t, i]) => { const done = (x.stole || []).includes(t.id), doll = (t.bag || []).includes('poke-doll'); return (
+                <button key={t.id} className="sm entA" style={{ background: col(t, i), borderColor: col(t, i) }} disabled={done || (!doll && !(t.team || []).length)}
+                  title={done ? 'Already robbed on this spot' : doll ? pn(t) + ' has a Poké Doll: Team Rocket will take it and leave' : (t.team || []).length ? "Steal " + pn(t) + "'s active Pokémon" : pn(t) + ' has no Pokémon'}
+                  onClick={() => rocketSteal(x.id, t.id)}>🚀 Steal from {pn(t)}{done ? ' ✓' : doll ? ' 🎎' : ''}</button>); })}
               {(x.k === 'item' || x.k === 'egg') && S.trainers.map((t, i) => (
                 <button key={t.id} className="sm entA" style={{ background: col(t, i), borderColor: col(t, i) }}
-                  title={x.k === 'item' ? 'Claim the gift box for ' + pn(t) : undefined}
-                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id); else { dropEnt(x.id); toast(pn(t) + ' claimed the gift box'); } }}>{pn(t)}</button>))}
+                  disabled={(x.by || []).includes(t.id) || (x.k === 'egg' ? slotsUsed(t) >= 3 : (t.bag || []).length + (t.gifts || 0) >= 6)}
+                  title={(x.by || []).includes(t.id) ? pn(t) + ' already took one' : x.k === 'egg' ? (slotsUsed(t) >= 3 ? 'Party is full (3 slots)' : 'Take an egg for ' + pn(t)) : ((t.bag || []).length + (t.gifts || 0) >= 6 ? 'Bag is full' : 'Take a gift box for ' + pn(t))}
+                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id); else pickGift(x, t.id); }}>{pn(t)}{(x.by || []).includes(t.id) ? ' ✓' : ''}</button>))}
               {mv && <button className="sm entA" style={{ background: '#c0303a', borderColor: '#c0303a' }} disabled={mover === 'ent:' + x.id} onClick={() => { setMover('ent:' + x.id); setSteps(0); toast('Arrow keys now move Team Rocket'); }}>{mover === 'ent:' + x.id ? 'Moving with arrow keys' : 'Move with arrow keys'}</button>}
               <button className="ghost sm entA" aria-label={'Remove ' + entName(x)} onClick={() => { dropEnt(x.id); toast(entName(x) + ' removed'); }}>✕</button>
             </div>
@@ -62,9 +69,11 @@ function EntBlock({ id }) {
   );
 }
 
-function WheelCard({ w, title, opp }) {
+function WheelCard({ w, title, opp, off, note }) {
   const { openWheel } = useGame();
-  return <div className="enc"><b>{title}</b><button className="sm encGo" onClick={() => openWheel(w, opp)}>Open wheel</button></div>;
+  return (
+    <div className={'enc' + (off ? ' off' : '')}><div><b>{title}</b>{off ? <div className="encOff">{off}</div> : note && <div className="encNote">{note}</div>}</div>
+      <button className="sm encGo" disabled={!!off} title={off || undefined} onClick={() => openWheel(w, opp)}>Open wheel</button></div>);
 }
 
 export default function PlaceDetails() {
@@ -74,6 +83,10 @@ export default function PlaceDetails() {
   useEffect(() => { setNotes(S.places[sel]?.notes || ''); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel]);
   if (!p) return null;
+  // Some events close parts of the map for the turn.
+  const ev = String(S.state.ev || '').toLowerCase();
+  const noCatch = /ball shortage/.test(ev) ? '🚫 Ball Shortage: no catching Pokémon this turn' : '';
+  const noGym = /stat holiday/.test(ev) ? '🚫 Stat Holiday: gyms are closed this turn' : '';
   const chipBg = p.k === 'gym' ? 'var(--red)' : p.k === 'town' ? '#2f74c8' : p.k === 'elite' ? '#2f9a46' : '#2f7be0';
   return (
     <>
@@ -86,17 +99,18 @@ export default function PlaceDetails() {
             {S.trainers.map((t, i) => { const on = loc(t) === sel, c = col(t, i); return (
               <button key={t.id} className="sm mv" aria-pressed={on} style={{ background: on ? c : 'transparent', borderColor: c, color: on ? '#fff' : 'var(--ink)' }}
                 onClick={() => { if (!on) walkTo(t, sel); }}>{pn(t)}{on ? ' is here' : ''}</button>); })}
-            {S.trainers.length > 1 && <button className="ghost sm" id="allHere" onClick={() => { S.trainers.filter(t => loc(t) !== sel).forEach(t => walkTo(t, sel)); toast('Everyone moved to ' + p.n); }}>Move everyone here</button>}
+            {S.trainers.length > 1 && <button className="ghost sm" id="allHere" onClick={() => { const ok = S.trainers.filter(t => loc(t) !== sel).map(t => walkTo(t, sel)).every(Boolean); if (ok) toast('Everyone moved to ' + p.n); }}>Move everyone here</button>}
           </div>
         </> : <button id="here" onClick={() => setState({ loc: sel })}>Move party here</button>}
       </div>
       <EntBlock id={sel} />
       {p.g && <LeaderCard p={p} />}
       {p.k === 'elite' && <EliteCard />}
-      {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} />
+      {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} off={noGym} />
         : p.k === 'elite' ? <WheelCard w="fight" title="Fight the Elite Four" opp="E:0" />
         : p.k === 'town' ? <WheelCard w="item" title="Item wheel" />
-        : <WheelCard w={'enc-' + p.id} title="Encounter wheel" />}
+        : (isRadio(S) ? <WheelCard w={RADIO_W} title="📻 Radio Broadcast wheel" note="Every wild Pokémon can appear this turn" off={noCatch} />
+          : <WheelCard w={'enc-' + p.id} title="Encounter wheel" off={noCatch} />)}
       <label>GM notes (shared)<textarea id="pnotes" placeholder="Encounters, NPCs, secrets…" value={notes} onChange={ev => setNotes(ev.target.value)} /></label>
       <div className="row" style={{ marginTop: 8 }}><button className="ghost sm" id="pn" onClick={() => { put('places', { id: sel, notes }); toast('Notes saved'); }}>Save notes</button></div>
     </>
