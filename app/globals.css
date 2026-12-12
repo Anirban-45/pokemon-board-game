@@ -562,3 +562,59 @@ kbd{font:700 12px/1 Urbanist,sans-serif;background:var(--panel);border:1px solid
 /* Trades: drag a Pokémon card onto another player's slot */
 .mc[draggable=true]{cursor:grab}.mc[draggable=true]:active{cursor:grabbing}
 .slot.dropok{outline:3px dashed var(--pc,#3f8fe0);outline-offset:3px;border-radius:12px}
+
+/* Hide the map until its saved view is applied, so it never flashes a default crop */
+#map:not([data-v]){visibility:hidden}
+
+/* Player tokens on the map: bold white initial with no outline, like the party card avatar */
+#map text.tkn{font-family:"Dela Gothic One",sans-serif;font-size:30px;fill:#fff;stroke:none}
+#map .tok,#map .fx{filter:drop-shadow(0 3px 2px rgba(0,0,0,.28))}
+/* Avatar upload on the party card */
+.avp{position:relative}
+.av.avup{position:relative;cursor:pointer;overflow:hidden}
+.av.avup img{width:100%;height:100%;object-fit:cover;display:block}
+.av.avup input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* hover: a translucent circle with a camera in the middle of the avatar */
+.avcam{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(27,29,51,.55);display:grid;place-items:center;opacity:0;transform:scale(.85);transition:opacity .15s,transform .15s;pointer-events:none}
+.av.avup:hover .avcam,.av.avup:focus-within .avcam{opacity:1;transform:none}
+.av.avup:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+/* remove picture: a small round button in the card's top-right corner */
+.avrm{position:absolute;top:8px;right:8px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1;background:#fff;color:#1b1d33;border:2px solid #1b1d33}
+.avrm:hover{background:#cf3a24;color:#fff}
+
+/* ── Motion ─────────────────────────────────────────────────────────────
+   Small, quick and consistent: things that appear rise and fade in, things you press give a little.
+   Uses the individual translate/scale properties so they stack on top of existing transforms.
+   Everything here is skipped for people who ask their system for reduced motion. */
+@keyframes in-rise{from{opacity:0;translate:0 8px}}
+@keyframes in-fade{from{opacity:0}}
+@keyframes in-pop{from{opacity:0;scale:.94}}
+@keyframes tok-land{0%{scale:.55}60%{scale:1.12}100%{scale:1}}
+@media (prefers-reduced-motion:no-preference){
+  /* page change: the new page fades up (the map only fades, so it never shifts) */
+  main>:first-child{animation:in-rise .28s ease-out both}
+  body.map-on main>:first-child{animation-name:in-fade}
+  /* dialogs and their backdrop */
+  dialog[open]{animation:in-pop .2s cubic-bezier(.2,.9,.3,1.2) both}
+  dialog[open]::backdrop{animation:in-fade .2s ease-out both}
+  /* toasts slide up from the bottom */
+  #toast{animation:in-rise .22s ease-out both}
+  /* a fresh wheel result pops in */
+  .wres>*{animation:in-pop .3s cubic-bezier(.2,.9,.3,1.25) both}
+  /* a player token gives a little bounce when it lands on a new place */
+  #map .tok{transform-box:fill-box;transform-origin:50% 50%;animation:tok-land .32s ease-out both}
+  /* menus and drawer content */
+  .hmenu:not([hidden]){animation:in-pop .14s ease-out both;transform-origin:top right}
+  #place>*{animation:in-fade .2s ease-out both}
+  /* press feedback on buttons, links styled as buttons and tabs */
+  button,.btn,nav a,.wchip{transition:scale .08s ease-out,background-color .15s,color .15s,border-color .15s,filter .15s}
+  button:active:not(:disabled),.btn:active,nav a:active{scale:.96}
+  .wspin:active:not(:disabled){scale:.94}
+  /* drop target outline for trades fades in */
+  .slot{transition:outline-color .12s}
+}
+/* How to play: keyboard shortcuts */
+.wkeys{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wkeys li{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:15px}
+.wkeys li>span{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:520px){.wkeys li{grid-template-columns:1fr;gap:4px}}

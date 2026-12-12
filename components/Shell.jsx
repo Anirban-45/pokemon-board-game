@@ -11,7 +11,7 @@ function Toast() {
   const { toastMsg, setToast, put } = useGame();
   if (!toastMsg) return null;
   return (
-    <div id="toast">
+    <div id="toast" key={toastMsg.m} role="status">
       <span id="toastm">{toastMsg.m}</span>
       {toastMsg.undo && <button className="sm" id="undo" onClick={() => { put(toastMsg.undo[0], toastMsg.undo[1]); setToast(null); }}>Undo</button>}
     </div>

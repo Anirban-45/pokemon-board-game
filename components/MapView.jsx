@@ -1,6 +1,6 @@
 'use client';
 // Region map: pan/zoom SVG of Johto with places, player pins and event tokens.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { P, ENT } from '@/lib/data';
 import { TERRAIN } from '@/lib/terrain';
 import { PI, ADJ, isSq, groups, pn, ents, entName, entIc, spr, METEOR, reduceM } from '@/lib/game';
@@ -32,6 +32,17 @@ export function TurnWidget() {
 // Team Rocket on the map moves like a player; its mover id is 'ent:' + the entity id.
 const ROCKET_C = '#c0303a';
 const rockets = S => ents(S).filter(x => x.k === 'rocket' && PI[x.at]);
+/** A player token: white ring so it stands out on the map, then their avatar picture or their initial. */
+function Token({ t, c, x, y }) {
+  const id = 'avc-' + String(t.id || pn(t)).replace(/[^a-z0-9]/gi, '');
+  return (<>
+    <circle cx={x} cy={y} r="38" fill="#fff" /><circle cx={x} cy={y} r="33" fill="#1b1d33" /><circle cx={x} cy={y} r="29" fill={c} />
+    {t.av
+      ? <><clipPath id={id}><circle cx={x} cy={y} r="29" /></clipPath><image href={t.av} x={x - 29} y={y - 29} width="58" height="58" clipPath={'url(#' + id + ')'} preserveAspectRatio="xMidYMid slice" /></>
+      : <text x={x} y={y + 11} textAnchor="middle" className="tkn">{pn(t).slice(0, 1).toUpperCase()}</text>}
+  </>);
+}
+
 /** Whatever the arrow keys move right now: a player, or Team Rocket. */
 export function moverOf(S, mover) {
   if (mover?.startsWith('ent:')) { const r = rockets(S).find(x => 'ent:' + x.id === mover); if (r) return { rocket: r, id: mover }; }
@@ -45,7 +56,7 @@ function Mover() {
   const cur = moverOf(S, mover); if (!cur) return null;
   const rk = rockets(S), ti = cur.t ? S.trainers.indexOf(cur.t) : -1, nm = cur.t ? pn(cur.t) : 'Team Rocket';
   return (
-    <div className="mover" id="mover" title={`Arrow keys move ${nm} along the roads`}>
+    <div className="mover" id="mover" title={`Arrow keys move ${nm} along the roads. Space shows where they are`}>
       <i id="mvdot" style={{ '--c': cur.t ? col(cur.t, ti) : ROCKET_C }}>{cur.t ? nm.slice(0, 1).toUpperCase() : 'R'}</i>
       <select id="mvsel" aria-label="Who the arrow keys move" value={cur.id} onChange={ev => { setMover(ev.target.value); setSteps(0); ev.target.blur(); }}>
         {S.trainers.map(x => <option key={x.id} value={x.id}>{pn(x)}</option>)}
@@ -73,10 +84,12 @@ export default function MapView() {
   const base = () => { const [W, H] = box(); return Math.min(MW / W, MH / H); };
   const fitZ = () => { const [W, H] = box(); return Math.min(MW / W, MH / H) / Math.max(MW / W, MH / H); };
   const applyV = useCallback(() => {
+    const m = boxRef.current; if (!m || m.clientWidth < 2 || m.clientHeight < 2) return; // not laid out yet: the ResizeObserver calls again once it is
     const [W, H] = box(), s = base() / V.z, w = W * s, h = H * s;
     V.cx = w >= MW ? 960 : Math.min(960 + MW / 2 - w / 2, Math.max(960 - MW / 2 + w / 2, V.cx));
     V.cy = h >= MH ? 600 : Math.min(600 + MH / 2 - h / 2, Math.max(600 - MH / 2 + h / 2, V.cy));
     svgRef.current?.setAttribute('viewBox', `${V.cx - w / 2} ${V.cy - h / 2} ${w} ${h}`);
+    svgRef.current?.setAttribute('data-v', ''); // shown from here on (globals.css hides the map until its view is set)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const zoomAt = (f, px, py) => {
@@ -85,8 +98,9 @@ export default function MapView() {
     V.cx = mx - (px - W / 2) * ns; V.cy = my - (py - H / 2) * ns; V.z = nz; applyV();
   };
 
-  // Pan with drag, pinch to zoom, wheel to zoom.
-  useEffect(() => {
+  // Pan with drag, pinch to zoom, wheel to zoom. A layout effect, so the saved view is set before the
+  // first paint instead of the map flashing its default crop for a frame.
+  useLayoutEffect(() => {
     const svg = svgRef.current, ms = boxRef.current, pts = new Map();
     let drag = null, pinch = null;
     const down = ev => {
@@ -117,8 +131,16 @@ export default function MapView() {
   const rkRef = useRef(null), rkLoot = useRef(null), lootRef = useRef(null), metRef = useRef(null), boomRef = useRef(null), abRef = useRef(null), abA = useRef(null), abB = useRef(null);
   useEffect(() => {
     if (!fx) return;
-    const f = fx, timers = []; let done = false, raf = 0;
+    const f = fx, timers = []; let done = false, raf = 0, wait = 0;
     const finish = () => { if (!done) { done = true; fxDone(f); } };
+    // Coming from another page, the map can mount before it is shown or sized. Starting then made the
+    // glide run unseen and the view snap straight to the end, so wait until the map is on screen first.
+    const ready = () => { const m = boxRef.current; return m && m.isConnected && m.clientWidth > 0 && m.clientHeight > 0 && document.visibilityState === 'visible'; };
+    let seen = 0;
+    const start = () => {
+    if (!ready()) { seen = 0; wait = requestAnimationFrame(start); return; }
+    if (++seen < 3) { wait = requestAnimationFrame(start); return; } // a couple of painted frames, so the start view is visible
+    applyV();
     const [W, H] = box(), z0 = V.z, x0 = V.cx, y0 = V.cy; let tx, ty, tz;
     if (f.k === 'meteor' || f.k === 'rocket') { const p = PI[f.at]; tx = p.x; ty = p.y; tz = Math.max(fitZ(), Math.min(1.5, fitZ() * 1.6)); }
     else { const a = PI[f.from], b = PI[f.to]; tx = (a.x + b.x) / 2; ty = (a.y + b.y) / 2;
@@ -166,8 +188,10 @@ export default function MapView() {
         timers.push(setTimeout(finish, D));
       }, pan));
     }
+    };
+    wait = requestAnimationFrame(start);
     // No finish() here: if the map unmounts mid-animation, the effect simply replays when it comes back.
-    return () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); };
+    return () => { timers.forEach(clearTimeout); cancelAnimationFrame(raf); cancelAnimationFrame(wait); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fx?.id]);
 
@@ -190,6 +214,24 @@ export default function MapView() {
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [S, mover, anyDialog]);
+  // Space opens the place details for where the selected player (or Team Rocket) is standing; again closes them.
+  // It also works while the player picker has focus, which is where it usually is right after choosing someone.
+  useEffect(() => {
+    const k = ev => {
+      if (ev.key !== ' ' || anyDialog || ev.repeat) return;
+      const tg = ev.target, onPicker = tg.id === 'mvsel';
+      if (!onPicker && tg.closest && tg.closest('input,textarea,select,button,a,[contenteditable]')) return;
+      const cur = moverOf(S, mover); if (!cur) return;
+      ev.preventDefault();
+      const at = cur.t ? loc(cur.t) : cur.rocket.at; if (!PI[at]) return;
+      if (drawer && sel === at) { setDrawer(false); return; }
+      setSel(at); setDrawer(true);
+      const p = PI[at], [W, H] = box(), sc = base() / V.z, w = W * sc, h = H * sc, m = 140;
+      if (Math.abs(p.x - V.cx) > w / 2 - m || Math.abs(p.y - V.cy) > h / 2 - m) { V.cx = p.x; V.cy = p.y; applyV(); }
+    };
+    addEventListener('keydown', k); return () => removeEventListener('keydown', k);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [S, mover, anyDialog, drawer, sel]);
   useEffect(() => { const k = ev => { if (ev.key === 'Escape' && drawer && !anyDialog) setDrawer(false); }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [drawer, anyDialog, setDrawer]);
 
   const toggleNames = () => setNames(n => { try { localStorage.setItem('johto.names', n ? '0' : '1'); } catch {} return !n; });
@@ -248,9 +290,8 @@ export default function MapView() {
                     if (fx?.k === 'abduct' && fx.tid === t.id) return null; // drawn by the Aerodactyl animation instead
                     return (
                       <g key={t.id || k} className="tok" style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
-                        {on && <circle cx={x} cy={cy} r="42" fill="none" stroke="#ffd23f" strokeWidth="8" />}
-                        <circle cx={x} cy={cy} r="33" fill="#1b1d33" /><circle cx={x} cy={cy} r="29" fill={col(t, i)} />
-                        <text x={x} y={cy + 10} textAnchor="middle" className="tkn">{pn(t).slice(0, 1).toUpperCase()}</text>
+                        {on && <circle cx={x} cy={cy} r="45" fill="none" stroke="#ffd23f" strokeWidth="7" />}
+                        <Token t={t} c={col(t, i)} x={x} y={cy} />
                       </g>
                     );
                   })}
@@ -297,7 +338,7 @@ export default function MapView() {
             {fx?.k === 'abduct' && PI[fx.from] && PI[fx.to] && (() => {
               const t = S.trainers.find(x => x.id === fx.tid); if (!t) return null;
               const ti = S.trainers.indexOf(t), c = col(t, ti), a = PI[fx.from], b = PI[fx.to], flip = b.x > a.x;
-              const tok = (x, y, extra) => <g {...extra}><circle cx={x} cy={y} r="33" fill="#1b1d33" /><circle cx={x} cy={y} r="29" fill={c} /><text x={x} y={y + 10} textAnchor="middle" className="tkn">{pn(t).slice(0, 1).toUpperCase()}</text></g>;
+              const tok = (x, y, extra) => <g {...extra}><Token t={t} c={c} x={x} y={y} /></g>;
               const ty = p => p.y - (isSq(p) ? 44 : 37) - 58;
               return (
                 <g className="fx" style={{ pointerEvents: 'none' }}>

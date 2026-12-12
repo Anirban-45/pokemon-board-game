@@ -25,7 +25,14 @@ function PlayerCard({ t, ti }) {
         <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
         <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
       </div>
-      <div className="avp"><div className="av">{pn(t).slice(0, 1).toUpperCase()}</div></div>
+      <div className="avp">
+        <label className="av avup" title={t.av ? 'Change the avatar picture' : 'Upload an avatar picture'}>
+          {t.av ? <img src={t.av} alt="" /> : pn(t).slice(0, 1).toUpperCase()}
+          <span className="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="#fff" strokeWidth="2" /></svg></span>
+          <input type="file" accept="image/*" aria-label={`Upload an avatar for ${pn(t)}`} onChange={async ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return; try { const av = await avatarOf(f); upd(x => { x.av = av; }); toast('📷 New avatar for ' + pn(t)); } catch { toast("Couldn't read that picture"); } }} />
+        </label>
+        {t.av && <button className="avrm" aria-label={'Remove ' + pn(t) + "'s avatar picture"} title="Remove picture" onClick={() => { upd(x => { delete x.av; }); toast('Removed ' + pn(t) + "'s avatar"); }}>✕</button>}
+      </div>
       <div className="mons">{[0, 1, 2].map(i => {
         const m = team[i], ek = i - team.length, eg = !m && (t.eggs || [])[ek];
         if (eg) { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN, left = EGGN - st; return (
@@ -81,6 +88,20 @@ function EmptyParty({ onAdd, onSample }) {
       <ol className="pe-steps">{steps.map(([h, b], i) => <li key={h}><b><span>{i + 1}</span>{h}</b><small>{b}</small></li>)}</ol>
     </div>
   );
+}
+
+/** Shrinks an uploaded picture to a 160px square (centre crop) so it stays small in local storage. */
+function avatarOf(file) {
+  return new Promise((ok, bad) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const N = 160, s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = N;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, N, N);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('bad image')); };
+    img.src = url;
+  });
 }
 
 export default function PartyView() {

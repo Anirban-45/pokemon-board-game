@@ -325,7 +325,7 @@ export default function WheelsView() {
             <button className="sm" id="wmanGo" disabled={spinning} onClick={() => spin(+manV)}>Use it</button></div>}
         </div>
         <div className="dside">
-          <div className="card rescard"><h3>Result</h3><div className="wres" id="wres" aria-live="polite"><Result spin={spin} /></div></div>
+          <div className="card rescard"><h3>Result</h3><div className="wres" id="wres" aria-live="polite"><Result key={g.res?.k ?? String(g.res)} spin={spin} /></div></div>
           {curW !== 'fight' && <EditWheel its={its} />}
         </div>
       </div>

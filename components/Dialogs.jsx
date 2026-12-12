@@ -30,7 +30,14 @@ function Welcome() {
           <li><b>Wheels</b><span>Spin for wild Pokémon, items, eggs and places. Each turn starts with the Event wheel, which can change the rules or put fires, beasts, rivals and Team Rocket on the map. Fights are a wheel too: the higher your BP, the bigger your slice.</span></li>
           <li><b>Dice</b><span>Roll one or two six-sided dice and keep your table&apos;s house rules close at hand.</span></li>
         </ol>
-        <p className="wtip">Tip: press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> to jump between the pages. At the Battle Frontier, a Pokémon that can still evolve can fight its evolution to evolve.</p>
+        <h4>Keyboard</h4>
+        <ul className="wkeys">
+          <li><span><kbd aria-label="Up">↑</kbd><kbd aria-label="Down">↓</kbd><kbd aria-label="Left">←</kbd><kbd aria-label="Right">→</kbd></span>Move the selected player (or Team Rocket) along the roads on the map</li>
+          <li><span><kbd>Space</kbd></span>Open the details of the place the selected player is on; press again to close</li>
+          <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span>Jump to the Region map, Party, Wheels or Dice page</li>
+          <li><span><kbd>Esc</kbd></span>Close a dialog or the place details</li>
+        </ul>
+        <p className="wtip">Tip: pick who moves with the player picker at the bottom left of the map, or tap their token. At the Battle Frontier, a Pokémon that can still evolve can fight its evolution to evolve.</p>
         <h4>Map key</h4>
         <div className="legend wkey"><span style={{ '--c': '#ef5a5f' }}>Gym town</span><span style={{ '--c': '#4a9ee8' }}>Town</span><span style={{ '--c': '#4fbf5a' }}>Pokémon League</span><span className="dm">Landmark or route</span></div>
         <p className="wgoal"><b>Goal:</b> earn all 8 badges, beat the Elite Four and Lance, and be crowned Champion.</p>
