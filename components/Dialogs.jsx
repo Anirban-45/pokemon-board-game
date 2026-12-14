@@ -33,7 +33,7 @@ function Welcome() {
         <h4>Keyboard</h4>
         <ul className="wkeys">
           <li><span><kbd aria-label="Up">↑</kbd><kbd aria-label="Down">↓</kbd><kbd aria-label="Left">←</kbd><kbd aria-label="Right">→</kbd></span>Move the selected player (or Team Rocket) along the roads on the map</li>
-          <li><span><kbd>Space</kbd></span>Open the details of the place the selected player is on; press again to close</li>
+          <li><span><kbd>Space</kbd></span>Map: open the details of the place the selected player is on. Wheels: spin. Dice: roll</li>
           <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span>Jump to the Region map, Party, Wheels or Dice page</li>
           <li><span><kbd>Esc</kbd></span>Close a dialog or the place details</li>
         </ul>
@@ -94,18 +94,19 @@ function Credits() {
     <Dialog open={dlg === 'credits'} onClose={() => dlg === 'credits' && setDlg(null)} className="xdlg" labelledBy="cdt">
       <div className="xwrap">
         <div className="xhead"><h3 id="cdt">Credits</h3><button className="ghost mx" onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
-        <p>I wanted a simple way to play Pokémon as a board game with friends: less bookkeeping than a full role-playing game, but still full of catching, battling and lucky (or unlucky) spins. This board keeps the map, parties and wheels in one place so the table can just play.</p>
-        <h4>Inspired by</h4>
-        <ul className="clist">
-          <li><b>DeliciousJames</b><span>A Canadian YouTube channel run by Peter and Shannon, known for Pokémon-themed quizzes, gameshows, board games, RPGs and murder mysteries. Their Pokémon board game and RPG videos, with battle points, spin wheels and chaotic events, are what got this started.</span></li>
-        </ul>
-        <h4>Board games</h4>
-        <ul className="clist">
-          <li><b>Pokémon Tabletop United</b><span>The fan-made Pokémon tabletop role-playing game, for the idea of playing Pokémon adventures around a table with friends.</span></li>
-        </ul>
-        <h4>Sprites and data</h4>
-        <ul className="clist">
-          <li><b>PokéAPI and Pokémon Showdown</b><span>Pokémon and item sprites, plus the Johto encounter data the wheels started from. Newer Pokémon and the Alolan and Hisuian forms use Pokémon Showdown&apos;s sprites.</span></li>
+        <div className="cnote">
+          <div className="cstart" aria-hidden="true">{[152, 155, 158].map(id => <img key={id} src={spr(id)} alt="" />)}</div>
+          <p className="chi">Hi, trainer!</p>
+          <p>Johto is where my own Pokémon journey started, so it felt right to start this one there too.</p>
+          <p>This whole game exists because of <b>DeliciousJames</b>. I&apos;ve been watching their videos for years and I love pretty much everything they make: the D&amp;D campaigns, the murder mysteries and, most of all, the Pokémon board games. Every time I watched one, I wanted to play it with my own friends.</p>
+          <p>I&apos;ve always loved board games, but tracking parties, BP, items and events on paper gets in the way of the fun. So I built this to do the bookkeeping for us, and we can just spin, battle and argue over who gets the Rare Candy.</p>
+          <p className="csoon"><span>Coming soon</span>More regions are on the way.</p>
+        </div>
+        <h4>Thank you</h4>
+        <ul className="cthx">
+          <li><b>DeliciousJames</b><span>The biggest inspiration by far. Peter and Shannon&apos;s Pokémon board game videos, with battle points, spin wheels and chaotic events, are the heart of this game. If you haven&apos;t seen them, go watch a few first.</span><a href="https://www.youtube.com/@DeliciousJames" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></li>
+          <li><b>Pokémon Tabletop United</b><span>For showing that Pokémon adventures work just as well around a table with friends.</span></li>
+          <li><b>PokéAPI and Pokémon Showdown</b><span>For the sprites and the Johto encounter data that bring the map and wheels to life.</span></li>
         </ul>
         <p className="muted cfine">Pokémon and all related names and sprites are © Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is a non-commercial fan project, not affiliated with or endorsed by them.</p>
       </div>

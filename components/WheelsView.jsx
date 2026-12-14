@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL } from '@/lib/data';
 import {
-  PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, tierOf, pct, fmtBP, pn, myMons, oppList,
+  PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, onSpace, tierOf, canFightWild, pct, fmtBP, pn, myMons, oppList,
   entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf, isAllOut, isSq, FRONTIER,
 } from '@/lib/game';
 import { useGame } from './GameProvider';
-import { EVDESC } from '@/lib/info';
+import { EVDESC, EVINFO } from '@/lib/info';
 
 const CHIPS = [['event', 'Event'], ['fight', 'Fight'], ['loc', 'Location'], ['item', 'Item'], [TRADE_W, 'Trade']];
 
@@ -48,9 +48,13 @@ function TurnStrip() {
   const { S, nextTurn, prevTurn, setState } = useGame();
   const t = +S.state.turn || 1, ev = S.state.ev || '';
   return (
-    <div className="card tstrip" role="group" aria-label="Turn and event">
-      <div className="ts-turn"><small>Turn</small><div className="twn"><button aria-label="Previous turn" disabled={t <= 1} onClick={prevTurn}>‹</button><b id="turnN2">{t}</b><button aria-label="Next turn" onClick={nextTurn}>›</button></div></div>
-      <div className="ts-ev"><small>Current event</small><div className="ts-evr"><b id="evN2" className={ev ? '' : 'none'}>{ev || 'No event yet · spin the Event wheel'}</b>{ev && <button className="evx" aria-label="Clear event" onClick={() => setState({ ev: '' })}>✕</button>}</div></div>
+    <div className="card tstrip" role="group" aria-label="Turn and event" style={{ '--ev': (ev && ICOL[ev.toLowerCase()]) || 'var(--line)' }}>
+      <div className="ts-turn"><small>Turn</small><div className="tseg"><button aria-label="Previous turn" disabled={t <= 1} onClick={prevTurn}>‹</button><b id="turnN2">{t}</b><button aria-label="Next turn" onClick={nextTurn}>›</button></div></div>
+      <div className="ts-ev"><small>Current event</small>
+        <b id="evN2" className={ev ? '' : 'none'}>{ev || 'No event yet'}</b>
+        <span className="ts-evd" title={ev ? EVINFO[ev.toLowerCase()] : undefined}>{ev ? EVINFO[ev.toLowerCase()] || '' : 'Spin the Event wheel to start the turn.'}</span>
+      </div>
+      {ev && <button className="evx" aria-label="Clear event" title="Clear event" onClick={() => setState({ ev: '' })}>✕</button>}
     </div>
   );
 }
@@ -71,7 +75,7 @@ function FightSetup({ its }) {
         <div className="vmid"><div className="vsb">VS</div>{win != null && <><div className="vpct">{win}%</div><div className="muted">to win</div></>}</div>
         <div className="vside" style={{ '--c': '#8d97ab' }}><div className="vtag">{op?.who || 'Opponent'}</div>
           <div className={'vsel' + (F.oppK === 'c' ? ' wbp' : '')}><select id="fopp" aria-label="Opponent" value={F.oppK} onChange={ev => { const v = ev.target.value; if (v === 'c') setF(f => ({ ...f, oppK: 'c' })); else setOppKey(v); }}>
-            <option value="c">{F.oppName ? (F.oppWho ? F.oppWho + ' · ' : 'Wild ') + F.oppName : 'Custom BP'}</option>
+            <option value="c">{F.oppName ? (F.oppWho || 'Wild') + ' · ' + F.oppName : 'Custom BP'}</option>
             {S.trainers.map(t => { const xs = ms.filter(x => x.t === t); return xs.length ? <optgroup key={'p' + t.id} label={'Player · ' + pn(t)}>{xs.map(x => <option key={x.k} value={'P:' + x.k} disabled={me?.k === x.k}>{DEXI[x.m.id]?.n || ''} (BP {fmtBP(x.m.bp)})</option>)}</optgroup> : null; })}
             {gs.map(gn => <optgroup key={gn} label={gn}>{ol.filter(o => o.g === gn).map(o => <option key={o.k} value={o.k}>{o.l} (BP {fmtBP(o.bp)})</option>)}</optgroup>)}
           </select>
@@ -195,7 +199,8 @@ function Result({ spin }) {
         <button key={t.id} {...btn(t, i)} disabled={!!no || used.done} title={no || undefined} onClick={() => { if (hatch(t.id, dx, o.bp)) setUsed({ done: 1 }); }}>{pn(t)}</button>); })}
     </div>);
   else if (wild && dx) acts = <>
-    <button className="sm" onClick={() => fightWith(x, o.bp)}>⚔ Fight it</button>
+    {canFightWild(o) ? <button className="sm" onClick={() => fightWith(x, o.bp)}>⚔ Fight it</button>
+      : <p className="muted rnote">Only Rare Pokémon and above can be fought. Catch it for free or let it go.</p>}
     {ts.length > 0 && <div className="rgive"><span className="muted">Give to</span>{ts.map((t, i) => { const full = slotsUsed(t) >= 3; return (
       <button key={t.id} {...btn(t, i)} disabled={full || used.done} title={full ? 'Party is full (3 slots, eggs included)' : undefined}
         onClick={() => { const t2 = tcopy(t.id); t2.team = (t2.team || []).slice(0, 3); const m = { id: dx.id, sp: dx.n, bp: o.bp }; if (!t2.team.length) m.lead = 1; t2.team.push(m); put('trainers', t2); setUsed({ done: 1 }); toast(`${dx.n} joined ${pn(t)}'s party`); }}>{pn(t)}</button>); })}</div>}
@@ -223,10 +228,10 @@ function PickReveal({ o, kind }) {
   };
   const pk = st.pick, who = pk?.tid && ts.find(t => t.id === pk.tid);
   const meta = st.phase === 'idle'
-    ? <span className="muted">{kind === 'meteor' ? 'A meteor is about to fall on a random place on the map.' : ts.length ? 'Aerodactyl swoops down, grabs a random player and drops them at a random place.' : 'Add a player first: Aerodactyl needs someone to carry.'}</span>
+    ? <span className="muted">{kind === 'meteor' ? 'A meteor is about to fall on a random place. Players there lose every Pokémon; players next to it lose their active one.' : ts.length ? 'Aerodactyl swoops down, grabs a random player and drops them at a random place.' : 'Add a player first: Aerodactyl needs someone to carry.'}</span>
     : <div className="pickRev">{kind === 'meteor'
         ? <><span className="muted">The meteor will hit</span><b className={st.phase === 'roll' ? 'rolling' : ''}>☄️ {PI[pk.at].n}</b></>
-        : <><span className="muted">Aerodactyl grabs</span><b className={st.phase === 'roll' ? 'rolling' : ''}>🦖 {pn(who)} → {PI[pk.at].n}</b></>}</div>;
+        : <><span className="muted">Aerodactyl grabs</span><b className={st.phase === 'roll' ? 'rolling' : ''}>{pn(who)} → {PI[pk.at].n}</b></>}</div>;
   return (
     <Card pic={<img src={kind === 'meteor' ? METEOR : spr(142)} alt="" />} tint={kind === 'meteor' ? '#e2733a' : '#8d97ab'} title={o.n} meta={meta}>
       {st.phase === 'idle' && <button className="sm" disabled={kind === 'abduct' && !ts.length} onClick={roll}>{kind === 'meteor' ? '🎲 Pick a random place' : '🎲 Pick a player and place'}</button>}
@@ -283,6 +288,8 @@ export default function WheelsView() {
   const opts = useMemo(() => curW === 'event' ? fateOpts(its, false) : [], [curW, its]);
   const manV = opts.some(x => String(x.i) === man) ? man : String(opts[0]?.i ?? '');
 
+  const spinRef = useRef(); spinRef.current = () => spin();
+  useEffect(() => onSpace(() => spinRef.current()), []);
   function spin(force) {
     const n = its.length; if (!n || spinning) return;
     const tot = its.reduce((a, o) => a + o.ew, 0); let r = Math.random() * tot, k = 0;
@@ -311,7 +318,7 @@ export default function WheelsView() {
           <div className="wpick" role="group" aria-label="Choose a wheel">
             {CHIPS.map(([w, n]) => <button key={w} className="wchip" aria-pressed={curW === w} onClick={() => pick(w)}>{n}</button>)}
             <select id="encsel" className="wchip" aria-label="Wild encounter wheel" aria-pressed={curW.startsWith('enc-') || curW === 'egg'} value={curW.startsWith('enc-') || curW === 'egg' ? curW : ''} onChange={ev => ev.target.value && pick(ev.target.value)}>
-              <option value="">Wild encounters…</option><option value="egg">🥚 Egg hatching</option><option value={RADIO_W}>📻 Radio Broadcast (every Pokémon)</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
+              <option value="">Wild encounters…</option><option value="egg">Egg hatching</option><option value={RADIO_W}>Radio Broadcast (every Pokémon)</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
             </select>
           </div>
           {curW === 'loc' && <label className="wtog"><input type="checkbox" id="noRoutes" checked={!g.noRoutes} onChange={ev => { g.setNoRoutes(!ev.target.checked); setRes(null); }} /> Include routes</label>}

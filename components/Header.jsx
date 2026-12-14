@@ -62,7 +62,7 @@ export default function Header() {
   return (
     <header>
       <div className="top">
-        <div className="brand"><Link className="logo" href="/" aria-label="Pokémon Board Game, go to the map"><span className="lmark"><img src={LOGO} alt="" /></span><span className="lword"><small>A tabletop adventure</small><h1>Pokémon Board Game</h1></span></Link></div>
+        <div className="brand"><Link className="logo" href="/" aria-label="Pokémon Regions board game, go to the map"><span className="lmark"><img src={LOGO} alt="" /></span><span className="lword"><h1>Pokémon Regions</h1><small>Board game</small></span></Link></div>
         <nav id="tabs">{TABS.map(([h, n], i) => <Link key={h} href={h} aria-current={isOn(h) ? 'page' : undefined} aria-keyshortcuts={String(i + 1)} title={n + ' (press ' + (i + 1) + ')'}>{n}</Link>)}</nav>
         <div className="hact">
           <div className="sync" id="sync" title="Saved in this browser only"><i></i><span>Saved in this browser only</span></div>

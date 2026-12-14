@@ -56,7 +56,7 @@ export default function WikiView() {
         <ul>
           <li>Pick who moves in the box at the bottom left of the map, then use the <kbd>arrow keys</kbd> to walk along the roads. The step counter shows how far they went.</li>
           <li>You can also move a player from a place&apos;s details: tap their name under <i>Present players</i>, or <i>Move everyone here</i>.</li>
-          <li>A fire or a Strange Tree blocks its space: nobody can walk through it until the next turn.</li>
+          <li>A fire or a Strange Tree blocks its space until the next turn. A player with a Water-type Pokémon in their party can pass through a fire; nobody can pass a Strange Tree.</li>
           <li>Silver is a blockade the other way round: you can walk onto his spot, but you can&apos;t leave it until you beat him or he leaves at the next turn.</li>
           <li>Aerodactyl Abduction ignores roads and drops a player anywhere.</li>
         </ul>
@@ -72,7 +72,7 @@ export default function WikiView() {
         </ul>
 
         <h2 id="battles">Battles</h2>
-        <p>Every fight is a spin of the <Link href="/wheels/">Fight wheel</Link>. Pick your Pokémon on the left and the opponent on the right; each side gets a slice the size of its BP, so a BP 8 Pokémon against a BP 4 one wins about two times in three. Press <i>×2 type advantage</i> for the side with the better type matchup to double its slice. The opponent can be another player&apos;s Pokémon, a Gym Leader, the Elite Four, or any custom or wild BP.</p>
+        <p>Every fight is a spin of the <Link href="/wheels/">Fight wheel</Link>. Pick your Pokémon on the left and the opponent on the right; each side gets a slice the size of its BP, so a BP 8 Pokémon against a BP 4 one wins about two times in three. Press <i>×2 type advantage</i> for the side with the better type matchup to double its slice. The opponent can be another player&apos;s Pokémon, a Gym Leader, the Elite Four, or any custom or wild BP. Wild Pokémon can only be fought from the <a href="#encounters">Rare tier</a> up.</p>
         <p>The ⚔ button under the map controls lists every opponent at a glance.</p>
 
         <h3 id="gyms">Gym leaders</h3>
@@ -108,6 +108,7 @@ export default function WikiView() {
         <h2 id="encounters">Wild encounters</h2>
         <p>Routes and landmarks have an Encounter wheel. Each Pokémon&apos;s slice shows how likely it is; the colour shows its tier:</p>
         <div className="wtiers">{TIERS.map((t, i) => <span key={t.n} className="chip" style={{ background: t.c[0] }}>{t.n} · BP {i ? fmtBP(TIERS[i - 1].m) + '–' : 'up to '}{t.m < 99 ? fmtBP(t.m) : '+'}</span>)}<span className="chip" style={{ background: '#e8b923', color: '#1b1d33' }}>Legendary</span></div>
+        <p><b>Only Rare, Very rare and Legendary Pokémon can be fought.</b> Common and Uncommon Pokémon can&apos;t be battled, so they never give BP: catch them for free or let them go. This stops players from beating weak Pokémon over and over for easy BP.</p>
         <p>During <b>Ball Shortage</b> nobody can catch; during <b>Radio Broadcast</b> every wild Pokémon in the game can appear, all with the same chance.</p>
         {encPlaces.map(p => (
           <details key={p.id} className="wenc"><summary><b>{p.n}</b><span className="muted"> · {odds(EPRE[p.id]).length} Pokémon</span></summary>
@@ -121,8 +122,8 @@ export default function WikiView() {
           <tbody>{eggs.map((o, i) => { const d = DEXN[o.n.toLowerCase()]; return <tr key={i}><td><span className="wic">{d && <img src={spr(d.id)} alt="" />}{o.n}</span></td><td>{o.bp != null ? fmtBP(o.bp) : '–'}</td><td>{pc(o.pc)}</td></tr>; })}</tbody></table>
 
         <h2 id="items">Items</h2>
-        <p>Spin the Item wheel in a town, or open a gift box from your bag. Most items are played by your table&apos;s own rules; the game itself handles these notes:</p>
-        <table className="wtab"><thead><tr><th>Item</th><th>Chance</th><th>Notes</th></tr></thead>
+        <p>Spin the Item wheel in a town, or open a gift box from your bag. Keep items in your bag (6 slots) and use them when you need them:</p>
+        <table className="wtab"><thead><tr><th>Item</th><th>Chance</th><th>What it does</th></tr></thead>
           <tbody>{items.map((o, i) => { const it = itemOf(o.n); return <tr key={i}><td><span className="wic">{it && <img className="pix" src={ico(it.s)} alt="" />}{o.n}</span></td><td>{pc(o.pc)}</td><td>{(it && ITEMINFO[it.s]) || ''}</td></tr>; })}</tbody></table>
 
         <h2 id="events">Events</h2>

@@ -38,7 +38,7 @@ function PlayerCard({ t, ti }) {
         if (eg) { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN, left = EGGN - st; return (
           // Eggs sit in a Pokémon slot; the BP bar becomes a hatch counter.
           <div key={i} className="slot">
-            <div className="bp eggc"><span>{ok ? 'Ready!' : '🥚 ' + left + (left === 1 ? ' step' : ' steps')}</span>{!ok && <button aria-label="Add one step" title="Add a step by hand" onClick={() => { const n = Math.min(EGGN, st + 1); upd(x => { x.eggs[ek].st = n; }); if (n >= EGGN) toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"); }}>+</button>}</div>
+            <div className="bp eggc"><span>{ok ? 'Ready!' : left + (left === 1 ? ' step' : ' steps')}</span>{!ok && <button aria-label="Add one step" title="Add a step by hand" onClick={() => { const n = Math.min(EGGN, st + 1); upd(x => { x.eggs[ek].st = n; }); if (n >= EGGN) toast(pn(t) + "'s egg is ready to hatch!"); }}>+</button>}</div>
             <button className="fnt" aria-label="Drop this egg" title="Drop this egg" onClick={() => { upd(x => x.eggs.splice(ek, 1)); toast('Egg dropped'); }}>✕</button>
             <button className={'mc eggmc' + (ok ? ' ready' : '')} title={ok ? 'Spin the Egg wheel to hatch it' : `Hatches in ${left} more ${left === 1 ? 'step' : 'steps'}`} aria-label={ok ? 'Egg ready: hatch it' : `Egg: ${st} of ${EGGN} steps`} onClick={() => { if (ok) openWheel('egg'); else toast(`This egg hatches in ${left} more ${left === 1 ? 'step' : 'steps'}`); }}>
               <div className="mtop"></div><div className="mbot"><b>{ok ? 'Hatch!' : 'Egg'}</b></div><img src={eggImg} alt="" />

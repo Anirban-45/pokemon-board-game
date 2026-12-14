@@ -45,7 +45,7 @@ function EntBlock({ id }) {
     <div className="entb"><div className="muted" style={{ fontSize: 13, fontWeight: 700 }}>On this spot</div>
       {here.map(x => { const d = ENT[x.k] || {}, mv = x.k === 'rocket';
         const beast = ['entei', 'raikou', 'suicune'].includes(x.k) || x.k === 'silver', canFight = beast;
-        const sub = mv ? 'Steals the active Pokémon of players here · a Poké Doll scares it off' : x.k === 'item' ? 'Every player can take one this turn. Open it from the bag' : x.k === 'fire' ? 'Blocks this space · gone next turn' : x.k === 'sudo' ? "Blocks this space. Can't be fought · gone next turn" : x.k === 'egg' ? 'Every player can take one this turn. Hatches after ' + EGGN + ' steps' : x.k === 'silver' ? 'Crobat, BP ' + fmtBP(d.bp) + " · players who run into him can't leave until they beat him · gone next turn" : beast ? 'BP ' + fmtBP(d.bp) + ' · only a player on this spot can fight it · gone next turn' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
+        const sub = mv ? 'Steals the active Pokémon of players here · a Poké Doll scares it off' : x.k === 'item' ? 'Every player can take one this turn. Open it from the bag' : x.k === 'fire' ? 'Blocks this space unless you have a Water Pokémon · gone next turn' : x.k === 'sudo' ? "Blocks this space. Can't be fought · gone next turn" : x.k === 'egg' ? 'Every player can take one this turn. Hatches after ' + EGGN + ' steps' : x.k === 'silver' ? 'Crobat, BP ' + fmtBP(d.bp) + " · players who run into him can't leave until they beat him · gone next turn" : beast ? 'BP ' + fmtBP(d.bp) + ' · only a player on this spot can fight it · gone next turn' : d.bp != null ? 'BP ' + fmtBP(d.bp) + ' · gone next turn' : 'Gone next turn';
         return (
           <div key={x.id} className="entr">
             <span className="eic" style={{ '--c': d.c }}><img src={entIc(x)} alt="" /></span>
@@ -132,7 +132,7 @@ export default function PlaceDetails() {
       {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} off={noGym} />
         : p.k === 'elite' ? <WheelCard w="fight" title="Fight the Elite Four" opp="E:0" />
         : p.k === 'town' ? <WheelCard w="item" title="Item wheel" />
-        : (isRadio(S) ? <WheelCard w={RADIO_W} title="📻 Radio Broadcast wheel" note="Every wild Pokémon can appear this turn" off={noCatch} />
+        : (isRadio(S) ? <WheelCard w={RADIO_W} title="Radio Broadcast wheel" note="Every wild Pokémon can appear this turn" off={noCatch} />
           : <WheelCard w={'enc-' + p.id} title="Encounter wheel" off={noCatch} />)}
       <label>GM notes (shared)<textarea id="pnotes" placeholder="Encounters, NPCs, secrets…" value={notes} onChange={ev => setNotes(ev.target.value)} /></label>
       <div className="row" style={{ marginTop: 8 }}><button className="ghost sm" id="pn" onClick={() => { put('places', { id: sel, notes }); toast('Notes saved'); }}>Save notes</button></div>

@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { BLOCKERS, RADIO_W, isRadio, SAMPLE, PI, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
+import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
@@ -12,6 +12,7 @@ export const useGame = () => useContext(Ctx);
 function load() {
   let S = JSON.parse(JSON.stringify(SAMPLE));
   try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(S, JSON.parse(j)); } catch {}
+  if (S.state?.rules === RULES_OLD) S.state = { ...S.state, rules: RULES_SAMPLE };
   S.wheels = S.wheels || {}; S.places = S.places || {};
   S.state = { ...SAMPLE.state, ...S.state, hof: Array.isArray(S.state?.hof) ? S.state.hof : [], ents: Array.isArray(S.state?.ents) ? S.state.ents : [] };
   return S;
@@ -76,10 +77,11 @@ export default function GameProvider({ children }) {
       // Silver is a blockade: a player on his spot can't leave until he goes (next turn) or they beat him.
       const from0 = locOf(cur(), t), sv = ents(cur()).find(x => x.k === 'silver' && x.at === from0 && from0 !== to);
       if (sv) { toast('⚔ Silver blocks ' + pn(t) + ' at ' + PI[from0].n + '. Beat him or wait for the next turn'); return false; }
-      const bl = ents(cur()).find(x => BLOCKERS.includes(x.k) && x.at === to);
-      if (bl) { toast((bl.k === 'fire' ? '🔥 Fire' : '🌳 A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there"); return false; }
+      const bl = ents(cur()).find(x => BLOCKERS.includes(x.k) && x.at === to && !(x.k === 'fire' && hasWater(t)));
+      if (!bl && ents(cur()).some(x => x.k === 'fire' && x.at === to)) setTimeout(() => toast(pn(t) + "'s Water Pokémon douses the fire, so they pass through " + PI[to].n), 0);
+      if (bl) { toast((bl.k === 'fire' ? '🔥 Fire' : '🌳 A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there" + (bl.k === 'fire' ? ' without a Water Pokémon' : '')); return false; }
       const from = locOf(cur(), t), [o, ready] = walk(cur(), t, to, n); put('trainers', o);
-      if (ready) setTimeout(() => toast('🥚 ' + pn(t) + "'s egg is ready to hatch!"), 0);
+      if (ready) setTimeout(() => toast(pn(t) + "'s egg is ready to hatch!"), 0);
       if (from !== to && ents(cur()).some(x => x.k === 'silver' && x.at === to)) setTimeout(() => toast('⚔ ' + pn(t) + ' ran into Silver! Beat him or wait for the next turn to move on'), 0);
       // Leaving or arriving at a spot with an egg picks one up automatically
       // (covers a player who was already standing there when the egg spawned).
@@ -139,15 +141,15 @@ export default function GameProvider({ children }) {
     pickEgg(x, tid) {
       const t = tcopy(tid), e = ents(cur()).find(z => z.id === x.id); if (!e) return false;
       if ((e.by || []).includes(tid)) { toast(pn(t) + ' already took an egg from here this turn'); return false; }
-      if (slotsUsed(t) >= 3) { toast('🥚 ' + pn(t) + "'s party is full (3 slots). Free a slot to take the egg"); return false; }
+      if (slotsUsed(t) >= 3) { toast(pn(t) + "'s party is full (3 slots). Free a slot to take the egg"); return false; }
       t.eggs = (t.eggs || []).concat({ id: uid(), st: 0 }); put('trainers', t);
       // The egg stays on the map until the turn ends so every player can take one.
-      setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) }); toast('🥚 ' + pn(t) + ' picked up an egg. ' + EGGN + ' steps to hatch'); return true;
+      setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) }); toast(pn(t) + ' picked up an egg. ' + EGGN + ' steps to hatch'); return true;
     },
     hatch(tid, d, bp) {
       const t = tcopy(tid), k = readyEgg(t); if (k < 0) return false;
       t.eggs.splice(k, 1); const m = { id: d.id, sp: d.n, bp }; if (!(t.team || []).length) m.lead = 1;
-      t.team = (t.team || []).concat(m); put('trainers', t); toast('🐣 The egg hatched into ' + d.n + ' for ' + pn(t)); return true;
+      t.team = (t.team || []).concat(m); put('trainers', t); toast('The egg hatched into ' + d.n + ' for ' + pn(t)); return true;
     },
     /** Meteor event: fly the map to the place and play the meteor strike. */
     meteor(at) { setSel(at); setDrawer(false); setFx({ k: 'meteor', at, id: Date.now() }); go('/'); },
@@ -158,7 +160,7 @@ export default function GameProvider({ children }) {
     },
     /** Called by the map when an animation ends. */
     fxDone(f) {
-      if (f?.k === 'abduct') { const t = tcopy(f.tid); t.loc = f.to; put('trainers', t); toast('🦖 Aerodactyl dropped ' + pn(t) + ' at ' + PI[f.to].n); }
+      if (f?.k === 'abduct') { const t = tcopy(f.tid); t.loc = f.to; put('trainers', t); toast('Aerodactyl dropped ' + pn(t) + ' at ' + PI[f.to].n); }
       if (f?.k === 'rocket') {
         const t = tcopy(f.tid);
         if (f.doll) { const bag = t.bag || [], di = bag.indexOf('poke-doll'); if (di >= 0) bag.splice(di, 1); t.bag = bag; put('trainers', t); toast('🎎 ' + pn(t) + "'s Poké Doll fooled Team Rocket! They grabbed the doll and blasted off"); }
@@ -169,7 +171,19 @@ export default function GameProvider({ children }) {
         }
         setState({ ents: ents(cur()).filter(x => x.id !== f.entId) });
       }
-      if (f?.k === 'meteor') toast('☄️ A meteor crashed into ' + PI[f.at].n + '!');
+      if (f?.k === 'meteor') {
+        // Direct hit: every Pokémon of a player on that spot faints. Next door: only their active (lead) Pokémon faints.
+        const near = new Set((ADJ[f.at] || []).map(a => a.to)), hit = [], side = [];
+        cur().trainers.forEach(t0 => {
+          const l = locOf(cur(), t0), team = t0.team || []; if (!team.length || (l !== f.at && !near.has(l))) return;
+          const t = tcopy(t0.id);
+          if (l === f.at) { t.team = t.team.map(m => ({ ...m, fnt: 1 })); hit.push(pn(t)); }
+          else { const li = Math.max(0, t.team.findIndex(m => m.lead)); t.team[li] = { ...t.team[li], fnt: 1 }; side.push(pn(t) + "'s " + (t.team[li].sp || DEXI[t.team[li].id]?.n || 'Pokémon')); }
+          put('trainers', t);
+        });
+        const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+        toast('☄️ A meteor crashed into ' + PI[f.at].n + '!' + (hit.length ? ' All of ' + list(hit) + "'s Pokémon" + ' fainted.' : '') + (side.length ? ' ' + list(side) + ' fainted from the blast.' : '') + (!hit.length && !side.length ? ' Nobody was hurt.' : ''));
+      }
       setFx(null);
     },
     showPlace(id) { setSel(id); setDrawer(true); const p = PI[id]; if (p && view.current) { view.current.cx = p.x; view.current.cy = p.y; } go('/'); },
@@ -177,7 +191,7 @@ export default function GameProvider({ children }) {
       // During Radio Broadcast every encounter goes to the all-Pokémon wheel.
       if (w.startsWith('enc-') && isRadio(cur())) w = RADIO_W;
       setCurW(w); setRes(null); if (opp) setOppKey(opp, { ox2: 0 }); go('/wheels/'); },
-    fightWith(name, bp) { setF(f => ({ ...f, oppName: name, opp: bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); },
+    fightWith(name, bp) { setF(f => ({ ...f, oppName: name, oppWho: '', entId: '', opp: bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); },
     /** Battle Frontier: the player's Pokémon fights its own evolution, which gets +2 BP. */
     frontierFight(k, m, evo) { setF(f => ({ ...f, my: k, oppK: 'c', oppName: evo.n, oppWho: FRONTIER, entId: '', opp: Math.min(15, +m.bp + FRONTIER_UP), x2: 0, ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },
     /** A player beat Silver: he leaves the map, which frees everyone he was blocking. */

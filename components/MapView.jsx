@@ -195,6 +195,31 @@ export default function MapView() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fx?.id]);
 
+  // Walking: when a token shows up somewhere new, it slides over from where it was, so moves are easy to follow.
+  const lastPos = useRef({});
+  useLayoutEffect(() => {
+    const svg = svgRef.current; if (!svg) return;
+    const seen = {}, still = reduceM();
+    svg.querySelectorAll('.tok[data-tid]').forEach(el => {
+      const id = el.dataset.tid, x = +el.dataset.x, y = +el.dataset.y, p = lastPos.current[id]; seen[id] = 1;
+      if (p && (p.x !== x || p.y !== y) && !still) {
+        const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy), arc = Math.min(14, d * 0.05), dur = Math.min(340, 200 + d * 0.25);
+        el.style.animation = 'none'; // the landing bounce would fight the slide
+        // Slide along from the old place (with a slight arc) so it reads as travelling, not teleporting.
+        // A player alone on the spot takes its pin stem along too.
+        const pin = el.closest('.pin'), mover = pin && pin.querySelectorAll('.tok').length === 1 ? pin : el;
+        mover.animate([
+          { transform: `translate(${dx}px,${dy}px)`, easing: 'cubic-bezier(.45,0,.75,.55)' },
+          { transform: `translate(${dx / 2}px,${dy / 2 - arc}px)`, offset: 0.5, easing: 'cubic-bezier(.25,.45,.55,1)' },
+          { transform: 'translate(0,0)' },
+        ], { duration: dur });
+      }
+      lastPos.current[id] = { x, y };
+    });
+    // A token that isn't drawn (e.g. while Aerodactyl carries it) starts fresh when it comes back.
+    Object.keys(lastPos.current).forEach(id => { if (!seen[id]) delete lastPos.current[id]; });
+  });
+
   // Arrow keys walk the selected player along the roads.
   const anyDialog = !!(dlg || edit || itemFor || monFor);
   useEffect(() => {
@@ -289,7 +314,7 @@ export default function MapView() {
                     const x = here.x + (k - (n - 1) / 2) * 48, on = mt?.id === t.id;
                     if (fx?.k === 'abduct' && fx.tid === t.id) return null; // drawn by the Aerodactyl animation instead
                     return (
-                      <g key={t.id || k} className="tok" style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
+                      <g key={t.id || k} className="tok" data-tid={t.id} data-x={x} data-y={cy} style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
                         {on && <circle cx={x} cy={cy} r="45" fill="none" stroke="#ffd23f" strokeWidth="7" />}
                         <Token t={t} c={col(t, i)} x={x} y={cy} />
                       </g>

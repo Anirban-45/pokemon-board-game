@@ -1,7 +1,7 @@
 'use client';
 // Dice page: one or two d6 and the table's house rules.
 import { useEffect, useRef, useState } from 'react';
-import { rnd, reduceM } from '@/lib/game';
+import { rnd, reduceM, onSpace } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 const PIPS = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50], [70, 70]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]], 6: [[30, 27], [70, 27], [30, 50], [70, 50], [30, 73], [70, 73]] };
@@ -36,8 +36,10 @@ export default function DiceView() {
     };
     step();
   };
+  const rollRef = useRef(roll); rollRef.current = roll;
+  useEffect(() => onSpace(() => rollRef.current()), []);
   const toggle = () => { const n = !two; setTwo(n); setLast(null); try { localStorage.setItem('pbg.dice2', n ? '1' : '0'); } catch {} };
-  const hint = two ? 'Tap a die to roll both' : 'Tap the die to roll';
+  const hint = (two ? 'Tap a die or press Space to roll both' : 'Tap the die or press Space to roll');
 
   return (
     <section id="v-dice">
