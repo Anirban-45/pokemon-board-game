@@ -22,7 +22,7 @@ function Welcome() {
   return (
     <Dialog open={dlg === 'welcome'} onClose={() => dlg === 'welcome' && close()} className="xdlg" labelledBy="wdt">
       <div className="xwrap">
-        <div className="whero"><img src={LOGO} alt="" /><div><small>Welcome to</small><h3 id="wdt">Pokémon Board Game</h3></div></div>
+        <div className="whero"><img src={LOGO} alt="" /><div><small>Welcome to</small><h3 id="wdt">Pokémon Regions</h3></div></div>
         <p className="wlead">A companion board for playing Pokémon as a tabletop adventure with friends. Travel across Johto together, catch Pokémon, spin your luck and battle your way to the Pokémon League.</p>
         <ol className="wsteps">
           <li><b>Party</b><span>Add a player for everyone at the table. Each player carries up to 3 Pokémon (eggs take a slot too) with Battle Points (BP), 6 items and their badges.</span></li>

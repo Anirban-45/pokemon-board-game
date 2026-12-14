@@ -53,7 +53,7 @@ export default function Header() {
   const item = fn => () => { setOpen(false); fn(); };
   const share = async () => {
     const url = shareUrl();
-    try { if (navigator.share) { await navigator.share({ title: 'Pokémon Board Game', url }); return; } } catch (x) { if (x.name === 'AbortError') return; }
+    try { if (navigator.share) { await navigator.share({ title: 'Pokémon Regions', url }); return; } } catch (x) { if (x.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); return; } catch {}
     setDlg('share');
   };

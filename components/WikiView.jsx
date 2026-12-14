@@ -30,13 +30,13 @@ export default function WikiView() {
       </aside>
       <article className="wdoc card">
         <header className="whd">
-          <small>Pokémon Board Game</small>
+          <small>Pokémon Regions</small>
           <h1>Wiki</h1>
           <p>Everything the board does, in one place: how a turn works, every battle, every wheel and every event. The lists below are read from the game itself, so they always match the wheels.</p>
         </header>
 
         <h2 id="start">Getting started</h2>
-        <p>Pokémon Board Game is a companion for playing Pokémon as a tabletop adventure in Johto. The site keeps the map, the parties and the wheels; you bring the dice (or use the Dice page), the friends and the house rules.</p>
+        <p>Pokémon Regions is a board game companion for playing Pokémon as a tabletop adventure in Johto. The site keeps the map, the parties and the wheels; you bring the dice (or use the Dice page), the friends and the house rules.</p>
         <ol>
           <li>Open <Link href="/party/">Party</Link> and add a player for everyone at the table.</li>
           <li>Give each player their Pokémon. Every Pokémon has Battle Points (BP): the higher the BP, the stronger it is in a fight.</li>

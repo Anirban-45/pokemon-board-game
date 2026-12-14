@@ -1,7 +1,9 @@
 import './globals.css';
 import Shell from '@/components/Shell';
-import { LOGO } from '@/lib/data';
-import { SITE_URL, SITE_NAME, SITE_DESC, KEYWORDS, PAGES, OG_IMAGE } from '@/lib/site';
+import { SITE_URL, SITE_NAME, HOME_TITLE, SITE_DESC, KEYWORDS, PAGES, OG_IMAGE } from '@/lib/site';
+
+// Files in public/ live under the base path on GitHub Pages (empty on Netlify and locally).
+const BP = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export const metadata = {
   // Every relative URL below (canonical links, social images) is resolved against the site's public address.
@@ -12,19 +14,23 @@ export const metadata = {
   keywords: KEYWORDS,
   category: 'games',
   alternates: { canonical: '/' },
-  icons: { icon: LOGO, apple: LOGO },
-  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US', url: '/', title: SITE_NAME, description: SITE_DESC, images: [OG_IMAGE] },
-  twitter: { card: 'summary_large_image', title: SITE_NAME, description: SITE_DESC, images: [OG_IMAGE] },
+  icons: { icon: [{ url: BP + '/favicon-48.png', sizes: '48x48', type: 'image/png' }, { url: BP + '/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: BP + '/apple-icon.png' },
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { title: SITE_NAME, capable: true },
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_US', url: '/', title: HOME_TITLE, description: SITE_DESC, images: [OG_IMAGE] },
+  twitter: { card: 'summary_large_image', title: HOME_TITLE, description: SITE_DESC, images: [OG_IMAGE] },
   robots: { index: true, follow: true },
 };
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#cf3a24' };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#cf3a24' }, { media: '(prefers-color-scheme: dark)', color: '#b8331f' }] };
 
 // Structured data so search engines know this is a free, browser-based game.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: SITE_NAME,
+  alternateName: 'Pokémon Board Game',
   url: SITE_URL + '/',
+  image: SITE_URL + OG_IMAGE.url,
   description: SITE_DESC,
   applicationCategory: 'GameApplication',
   genre: ['Board game', 'Tabletop role-playing game'],

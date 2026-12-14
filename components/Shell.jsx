@@ -33,7 +33,7 @@ function Frame({ children }) {
       <main>
         {children}
         <footer className="foot">
-          <div className="fbrand"><img src={LOGO} alt="" /><b>Pokémon Board Game</b></div>
+          <div className="fbrand"><img src={LOGO} alt="" /><b>Pokémon Regions</b></div>
           <nav className="flinks" aria-label="More"><Link className="btn ghost sm" href="/wiki/">Wiki</Link><button className="ghost sm" onClick={() => setDlg('welcome')}>How to play</button><button className="ghost sm" onClick={() => setDlg('credits')}>Credits</button></nav>
           <p className="ffine">Unofficial fan project. Pokémon © Nintendo, Game Freak and The Pokémon Company.</p>
         </footer>
