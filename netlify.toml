@@ -1,0 +1,9 @@
+# Netlify: build the static export and publish the out folder.
+# The site address for canonical links, the sitemap and share images comes from
+# Netlify's own URL variable; set NEXT_PUBLIC_SITE_URL to override it (custom domain).
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
