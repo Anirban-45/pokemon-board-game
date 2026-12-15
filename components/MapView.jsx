@@ -296,7 +296,7 @@ export default function MapView() {
               return (
                 <g key={p.id} className={'pl' + (on ? ' on' : '')} tabIndex={0} role="button" data-id={p.id} aria-label={p.n}
                   onClick={() => open(p.id)} onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(p.id); } }}>
-                  {on && <rect x={p.x - hf - 18} y={p.y - hf - 18} width={hf * 2 + 36} height={hf * 2 + 36} rx="18" fill="none" stroke="#ff6a00" strokeWidth="8" strokeDasharray="18 12" />}
+                  {on && <g className="hlBox" fill="none"><rect x={p.x - hf - 18} y={p.y - hf - 18} width={hf * 2 + 36} height={hf * 2 + 36} rx="18" className="hlOut" /><rect x={p.x - hf - 18} y={p.y - hf - 18} width={hf * 2 + 36} height={hf * 2 + 36} rx="18" className="hlIn" /></g>}
                   {sq ? <>
                     <rect x={p.x - s / 2 + 7} y={p.y - s / 2 + 9} width={s} height={s} rx="10" fill="#000" opacity=".2" />
                     <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="10" fill={`url(#${p.k === 'gym' ? 'gr' : p.k === 'elite' ? 'gg' : 'gb'})`} stroke="#1b1d33" strokeWidth="9" />
@@ -315,7 +315,7 @@ export default function MapView() {
                     if (fx?.k === 'abduct' && fx.tid === t.id) return null; // drawn by the Aerodactyl animation instead
                     return (
                       <g key={t.id || k} className="tok" data-tid={t.id} data-x={x} data-y={cy} style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
-                        {on && <circle cx={x} cy={cy} r="45" fill="none" stroke="#ff6a00" strokeWidth="7" />}
+                        {on && <g className="hlRing" fill="none"><circle cx={x} cy={cy} r="45" className="hlOut" /><circle cx={x} cy={cy} r="45" className="hlIn" /></g>}
                         <Token t={t} c={col(t, i)} x={x} y={cy} />
                       </g>
                     );
@@ -330,7 +330,7 @@ export default function MapView() {
               return (
                 <g key={x.id} className={'ent' + (mv ? ' rkt' : '')} transform={`translate(${cx} ${cy})`} style={{ cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (mv) { if (mover !== 'ent:' + x.id) { setMover('ent:' + x.id); setSteps(0); } } else if (x.k === 'egg' || x.k === 'item') tapEgg(x); else open(l); }}>
                   <title>{entName(x) + (mv ? ' (tap to move it with the arrow keys)' : x.k === 'egg' || x.k === 'item' ? ' (walk a player here or tap to pick it up)' : x.k === 'fire' || x.k === 'sudo' ? ' (blocks this space)' : '')}</title>
-                  {mv && mc?.id === 'ent:' + x.id && <circle r="50" fill="none" stroke="#ff6a00" strokeWidth="8" />}
+                  {mv && mc?.id === 'ent:' + x.id && <g className="hlRing" fill="none"><circle r="50" className="hlOut" /><circle r="50" className="hlIn" /></g>}
                   {TRN[x.k] && <ellipse rx={es * 0.3} ry={es * 0.42} fill="transparent" />}
                   <g className="esp" filter="url(#eol)" style={TRN[x.k] ? { pointerEvents: 'none' } : undefined}><image href={entIc(x)} x={-es / 2} y={-es / 2} width={es} height={es} style={{ imageRendering: x.k === 'fire' || x.k === 'item' ? undefined : 'pixelated' }} /></g>
                   {mv && <><circle cx="26" cy="-26" r="11" fill="#c0303a" stroke="#fff" strokeWidth="3" /><text x="26" y="-21.5" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">R</text></>}
@@ -367,7 +367,7 @@ export default function MapView() {
               const ty = p => p.y - (isSq(p) ? 44 : 37) - 58;
               return (
                 <g className="fx" style={{ pointerEvents: 'none' }}>
-                  <g ref={abA}><circle className="fxPulse" cx={a.x} cy={ty(a)} r="46" fill="none" stroke="#ff6a00" strokeWidth="8" />{tok(a.x, ty(a))}</g>
+                  <g ref={abA}><g className="fxPulse hlRing" fill="none"><circle cx={a.x} cy={ty(a)} r="46" className="hlOut" /><circle cx={a.x} cy={ty(a)} r="46" className="hlIn" /></g>{tok(a.x, ty(a))}</g>
                   <g ref={abB} style={{ opacity: 0 }}>{tok(b.x, ty(b))}</g>
                   <g ref={abRef} style={{ transform: `translate(${a.x + 260}px,${a.y - 760}px)` }}>
                     <g data-tok="1" style={{ opacity: 0 }}><path d="M-6 -6L0 26L6 -6" stroke="#1b1d33" strokeWidth="4" fill="none" />{tok(0, 34)}</g>
