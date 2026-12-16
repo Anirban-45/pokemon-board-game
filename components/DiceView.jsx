@@ -6,6 +6,11 @@ import { useGame } from './GameProvider';
 
 const PIPS = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50], [70, 70]], 4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]], 6: [[30, 27], [70, 27], [30, 50], [70, 50], [30, 73], [70, 73]] };
 
+// The last roll is kept in this browser, so the dice look the same when someone comes back to the page.
+const ROLL = 'pbg.roll', okDice = a => Array.isArray(a) && a.length === 2 && a.every(n => PIPS[n]);
+const readRoll = () => { try { const r = JSON.parse(localStorage.getItem(ROLL)); if (okDice(r?.faces)) return { faces: r.faces, last: okDice(r.last) ? r.last : null }; } catch {} return { faces: [6, 6], last: null }; };
+const keepRoll = (faces, last) => { try { localStorage.setItem(ROLL, JSON.stringify({ faces, last })); } catch {} };
+
 function Face({ n }) {
   return (
     <svg viewBox="0 0 100 100">
@@ -19,8 +24,8 @@ function Face({ n }) {
 export default function DiceView() {
   const { S, setState } = useGame();
   const [two, setTwo] = useState(() => { try { return localStorage.getItem('pbg.dice2') === '1'; } catch { return false; } });
-  const [faces, setFaces] = useState([6, 6]);
-  const [last, setLast] = useState(null);
+  const [faces, setFaces] = useState(() => readRoll().faces);
+  const [last, setLast] = useState(() => readRoll().last);
   const [anim, setAnim] = useState(0), [rolling, setRolling] = useState(false);
   const [rules, setRules] = useState(S.state.rules || '');
   const [saved, setSaved] = useState('');
@@ -30,6 +35,7 @@ export default function DiceView() {
   const roll = () => {
     clearTimeout(tick.current); setAnim(a => a + 1); setRolling(true);
     const fin = [rnd(6), rnd(6)]; let k = 0;
+    keepRoll(fin, fin); // saved straight away, in case they leave while the dice are still rolling
     const step = () => {
       if (reduceM() || k >= 6) { setFaces(fin); setLast(fin); return; }
       setFaces([rnd(6), rnd(6)]); k++; tick.current = setTimeout(step, 70);
@@ -38,7 +44,7 @@ export default function DiceView() {
   };
   const rollRef = useRef(roll); rollRef.current = roll;
   useEffect(() => onSpace(() => rollRef.current()), []);
-  const toggle = () => { const n = !two; setTwo(n); setLast(null); try { localStorage.setItem('pbg.dice2', n ? '1' : '0'); } catch {} };
+  const toggle = () => { const n = !two; setTwo(n); setLast(null); keepRoll(faces, null); try { localStorage.setItem('pbg.dice2', n ? '1' : '0'); } catch {} };
   const hint = (two ? 'Tap a die or press Space to roll both' : 'Tap the die or press Space to roll');
 
   return (

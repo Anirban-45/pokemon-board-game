@@ -23,9 +23,11 @@ function Toast() {
 function Frame({ children }) {
   const path = usePathname() || '/';
   const onMap = path === '/' || path === '';
-  const { setDlg } = useGame();
+  const { setDlg, setDrawer } = useGame();
   useEffect(() => watchInput(), []);
   useEffect(() => { document.body.classList.toggle('map-on', onMap); }, [onMap]);
+  // Leaving the map closes Place details, so coming back shows the whole map. Links to a place still open it.
+  useEffect(() => { if (!onMap) setDrawer(false); }, [onMap, path, setDrawer]);
   useEffect(() => {
     try { if (!localStorage.getItem('pbg.seen')) { const t = setTimeout(() => setDlg(d => d || 'welcome'), 400); return () => clearTimeout(t); } } catch {}
   }, [setDlg]);
