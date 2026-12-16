@@ -1,7 +1,8 @@
 'use client';
 // Party page: one card per player with Pokémon (eggs sit in Pokémon slots), bag and badges.
 import { BADGES, TYPES } from '@/lib/data';
-import { SAMPLE, PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
+import TypeIcon from './TypeIcon';
+import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 const Pack = () => <img className="packimg" src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + '/backpack.png'} alt="" aria-hidden="true" />;
@@ -52,9 +53,9 @@ function PlayerCard({ t, ti }) {
             <div className="bp"><button aria-label={`Lower BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) - 0.5); })}>−</button><span>BP {fmtBP(bp)}</span><button aria-label={`Raise BP of ${nm}`} onClick={() => upd(x => { x.team[i].bp = clampBP((+x.team[i].bp || 5) + 0.5); })}>+</button></div>
             <button className="fnt" aria-pressed={!!m.fnt} aria-label={`${nm}: ${m.fnt ? 'fainted, tap to revive' : 'mark as fainted'}`} title={m.fnt ? 'Fainted. Tap to revive' : 'Mark as fainted'}
               onClick={() => { upd(x => { x.team[i].fnt = x.team[i].fnt ? 0 : 1; }); toast(`${nm} ${m.fnt ? 'is back on its feet' : 'fainted'}`); }}>{m.fnt ? 'KO' : 'OK'}</button>
-            <button className={'mc' + (m.fnt ? ' ko' : '')} draggable onDragStart={ev => { ev.dataTransfer.setData(DT, JSON.stringify({ tid: t.id, i })); ev.dataTransfer.effectAllowed = 'move'; }} title={`Change or remove ${nm}. Drag onto another player's slot to trade`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
+            <button className={'mc' + (m.fnt ? ' ko' : '')} draggable onDragStart={ev => { ev.dataTransfer.setData(DT, JSON.stringify({ tid: t.id, i })); ev.dataTransfer.effectAllowed = 'move'; }} title={`Change or remove ${nm}. Drag onto another player's slot to trade`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888', '--t2': TYPES[t2] || TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
               <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" className={d.red ? 'redmon' : undefined} />}
-              <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>)}</div>
+              <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc tylab" style={{ background: TYPES[x] }} title={x}><TypeIcon t={x} />{tyAb(x)}</span>)}</div>
             </button>
             <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
           </div>);
@@ -105,12 +106,11 @@ function avatarOf(file) {
 }
 
 export default function PartyView() {
-  const { S, setEdit, put, toast } = useGame();
-  const sample = () => { SAMPLE.trainers.forEach(t => put('trainers', JSON.parse(JSON.stringify(t)))); toast('Added the sample players Sam and Alex'); };
+  const { S, setEdit, addSample } = useGame();
   if (!S.trainers.length) return (
     <section id="v-party">
       <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2></div>
-      <EmptyParty onAdd={() => setEdit('new')} onSample={sample} />
+      <EmptyParty onAdd={() => setEdit('new')} onSample={addSample} />
     </section>
   );
   return (

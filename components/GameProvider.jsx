@@ -3,18 +3,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
+import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, START, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
 export const useGame = () => useContext(Ctx);
 
 function load() {
-  let S = JSON.parse(JSON.stringify(SAMPLE));
+  let S = JSON.parse(JSON.stringify(START));
   try { const j = localStorage.getItem(KEY); if (j) S = Object.assign(S, JSON.parse(j)); } catch {}
   if (S.state?.rules === RULES_OLD) S.state = { ...S.state, rules: RULES_SAMPLE };
   S.wheels = S.wheels || {}; S.places = S.places || {};
-  S.state = { ...SAMPLE.state, ...S.state, hof: Array.isArray(S.state?.hof) ? S.state.hof : [], ents: Array.isArray(S.state?.ents) ? S.state.ents : [] };
+  S.state = { ...START.state, ...S.state, hof: Array.isArray(S.state?.hof) ? S.state.hof : [], ents: Array.isArray(S.state?.ents) ? S.state.ents : [] };
   return S;
 }
 
@@ -27,7 +27,7 @@ export default function GameProvider({ children }) {
   const lastSpawn = useRef([]);
 
   // UI state that several pages read or change
-  const [sel, setSel] = useState('violet');
+  const [sel, setSel] = useState('newbark');
   const [drawer, setDrawer] = useState(false);
   const [curW, setCurW] = useState('event'), [noRoutes, setNoRoutes] = useState(false);
   const [res, setRes] = useState(null);          // last wheel result
@@ -41,7 +41,7 @@ export default function GameProvider({ children }) {
   const [fx, setFx] = useState(null);            // map animation: { k: 'meteor', at } | { k: 'abduct', tid, from, to }
   const view = useRef(null);                     // map pan/zoom, kept across pages
 
-  useEffect(() => { const s = load(); ref.current = s; setS(s); }, []);
+  useEffect(() => { const s = load(); ref.current = s; setS(s); setSel(locOf(s, s.trainers[0] || {})); }, []);
 
   const toast = useCallback((m, undo) => {
     setToast({ m, undo: undo || null, k: Date.now() });
@@ -238,12 +238,18 @@ export default function GameProvider({ children }) {
       if (last && last.tid === t.id) h[h.length - 1] = o; else h.push(o);
       setState({ hof: h.slice(-20) }); setDlg('champ'); toast(pn(t) + ' is the new Champion!');
     },
+    /** Adds the sample players Sam and Alex (and a sample note), keeping everything already on the board. */
+    addSample() {
+      const x = JSON.parse(JSON.stringify(SAMPLE));
+      commit(s => ({ ...s, trainers: [...s.trainers, ...x.trainers.filter(t => !s.trainers.some(y => y.id === t.id))], places: { ...x.places, ...s.places } }));
+      setSel('violet'); toast('Added the sample players Sam and Alex');
+    },
     restart() {
       const S0 = cur();
       if (!S0.trainers.length) { toast('There are no players to clear'); return; }
       if (!confirm('Restart the game?\n\nThis removes every player, their party, bag and badges for everyone at the table. Place notes, house rules and wheels stay.')) return;
-      commit(s => ({ ...s, trainers: [], state: { ...s.state, turn: 1, ev: '', ents: [] } }));
-      setMover(null); setSteps(0); setF(f => ({ ...f, my: '' })); setRes(null);
+      commit(s => ({ ...s, trainers: [], state: { ...s.state, loc: 'newbark', turn: 1, ev: '', ents: [] } }));
+      setSel('newbark'); setMover(null); setSteps(0); setF(f => ({ ...f, my: '' })); setRes(null);
       toast('Game restarted. Add players on the Party page.');
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps

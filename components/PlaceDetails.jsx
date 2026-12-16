@@ -2,10 +2,11 @@
 // The "Place details" drawer: who is here, map entities, gym leader / Elite Four, wheel link and notes.
 import { useEffect, useState } from 'react';
 import { ENT, ELITE, LEAD, TYPES, BADGES } from '@/lib/data';
+import TypeIcon from './TypeIcon';
 import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio, isAllOut, ALLOUT_BP, evosOf, FRONTIER_UP } from '@/lib/game';
 import { useGame } from './GameProvider';
 
-export const Tags = ({ d }) => d.t.map(x => <span key={x} className="tag" style={{ background: TYPES[x] }} title={x}>{tyAb(x)}</span>);
+export const Tags = ({ d }) => d.t.map(x => <span key={x} className="tag tylab" style={{ background: TYPES[x] }} title={x}><TypeIcon t={x} />{tyAb(x)}</span>);
 
 function EliteCard() {
   const { setDlg } = useGame();
@@ -29,7 +30,7 @@ function LeaderCard({ p }) {
   return (
     <div className="leader">
       <div className="lhead">{L && <img src={trImg(L.s)} alt={p.g[0]} />}<div><div className="muted">Gym Leader</div><b className="lname">{p.g[0]}</b>
-        <div className="lchips"><span className="chip" style={{ background: TYPES[p.g[1]] }} title={p.g[1]}>{tyAb(p.g[1])}</span><span className="chip bchip"><img src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</span></div></div></div>
+        <div className="lchips"><span className="chip tylab" style={{ background: TYPES[p.g[1]] }} title={p.g[1]}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span><span className="chip bchip"><img src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</span></div></div></div>
       {L && <div className="lmons">{L.m.map(m => { const d = DEXI[m.id]; return (
         <div key={m.id} className="lmon"><img src={spr(d.id)} alt="" /><div><b>{d.n}</b><div className="mty" style={{ justifyContent: 'start', marginTop: 2 }}><Tags d={d} /></div></div><span className="lbp" title={ao ? 'ALL OUT!: gym leaders fight at their best' : undefined}>BP {fmtBP(ao ? ALLOUT_BP : m.bp)}{ao ? ' 🔥' : ''}</span></div>); })}</div>}
       {L && ao && <div className="encNote">🔥 ALL OUT!: every gym leader's Pokémon is BP {ALLOUT_BP} this turn</div>}

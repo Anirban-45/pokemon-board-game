@@ -1,7 +1,7 @@
 'use client';
 // Wheels page: Event, Fight, Location, Item, Egg and wild-encounter wheels with results and an editor.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL } from '@/lib/data';
+import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL, EGGCOL, EGGPAL } from '@/lib/data';
 import {
   PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, onSpace, tierOf, canFightWild, pct, fmtBP, pn, myMons, oppList,
   entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf, isAllOut, isSq, FRONTIER,
@@ -40,7 +40,7 @@ function useItems() {
   let its = wEntries(S, curW).map(pE).map(o => ({ ...o, ew: o.w }));
   if (curW === 'loc' && noRoutes) its = its.filter(o => { const p = P.find(z => z.n === o.n); return !p || isSq(p); }); // diamond spaces are everything that isn't a town, gym or the League
   const n = its.length, tot = its.reduce((a, o) => a + o.ew, 0); let acc = 0;
-  its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (tr ? tr.c[i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
+  its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (curW === 'egg' && tr?.n !== 'Legendary' ? EGGCOL[o.n.toLowerCase()] || EGGPAL[i % EGGPAL.length] : tr ? tr.c[i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
   return its;
 }
 

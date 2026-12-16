@@ -1,6 +1,7 @@
 // Wiki: one long reference document built from the game's own data, so it stays in step with the wheels.
 import Link from 'next/link';
 import { P, LEAD, ELITE, ENT, TYPES, BADGES, WPRE, EPRE, TIERS } from '@/lib/data';
+import TypeIcon from './TypeIcon';
 import { DEXI, DEXN, spr, ico, trImg, bimg, tyAb, entIc, fmtBP, pE, tierOf, itemOf, kindLabel, LEGS, EGGN, ALLOUT_BP, FRONTIER_UP } from '@/lib/game';
 import { EVINFO, MAP_EVENTS, ENTINFO, ITEMINFO, KEYS, TRADE_HOW } from '@/lib/info';
 
@@ -81,7 +82,7 @@ export default function WikiView() {
           <thead><tr><th>Badge</th><th>Leader</th><th>Town</th><th>Type</th><th>Pokémon</th><th>BP</th></tr></thead>
           <tbody>{gyms.map(p => { const L = LEAD[p.id], m = L?.m[0], d = m && DEXI[m.id]; return (
             <tr key={p.id}><td><span className="wic"><img src={bimg(p.g[2])} alt="" />{p.g[2] + 1}. {BADGES[p.g[2]]}</span></td><td><span className="wic"><img src={trImg(L.s)} alt="" />{p.g[0]}</span></td><td>{p.n}</td>
-              <td><span className="chip" style={{ background: TYPES[p.g[1]] }}>{tyAb(p.g[1])}</span></td><td><span className="wic"><img src={spr(d.id)} alt="" />{d.n}</span></td><td>{fmtBP(m.bp)}</td></tr>); })}</tbody>
+              <td><span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span></td><td><span className="wic"><img src={spr(d.id)} alt="" />{d.n}</span></td><td>{fmtBP(m.bp)}</td></tr>); })}</tbody>
         </table>
 
         <h3 id="league">Elite Four and Champion</h3>

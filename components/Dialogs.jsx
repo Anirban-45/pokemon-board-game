@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { DEX, P, LEAD, ELITE, ENT, TYPES, BADGES, WPRE } from '@/lib/data';
 import { EVINFO, MAP_EVENTS, ENTINFO } from '@/lib/info';
 import { LOGO } from '@/lib/data';
+import TypeIcon from './TypeIcon';
 import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { Tags } from './PlaceDetails';
@@ -17,13 +18,15 @@ function Dialog({ open, onClose, className, labelledBy, children }) {
 }
 
 function Welcome() {
-  const { dlg, setDlg } = useGame();
+  const { S, dlg, setDlg, setEdit, addSample } = useGame(), fresh = !S.trainers.length;
   const close = to => { try { localStorage.setItem('pbg.seen', '1'); } catch {} setDlg(to || null); };
   return (
     <Dialog open={dlg === 'welcome'} onClose={() => dlg === 'welcome' && close()} className="xdlg" labelledBy="wdt">
       <div className="xwrap">
         <div className="whero"><img src={LOGO} alt="" /><div><small>Welcome to</small><h3 id="wdt">Pokémon Regions</h3></div></div>
         <p className="wlead">A companion board for playing Pokémon as a tabletop adventure with friends. Travel across Johto together, catch Pokémon, spin your luck and battle your way to the Pokémon League.</p>
+        {fresh && <div className="wstart"><p>Your board is empty and your adventure starts in <b>New Bark Town</b>. Add everyone at the table, or look around with a sample game.</p>
+          <div className="row"><button className="red" onClick={() => { close(); setEdit('new'); }}>Add the first player</button><button className="ghost" onClick={() => { close(); addSample(); }}>Try a sample game</button></div></div>}
         <ol className="wsteps">
           <li><b>Party</b><span>Add a player for everyone at the table. Each player carries up to 3 Pokémon (eggs take a slot too) with Battle Points (BP), 6 items and their badges.</span></li>
           <li><b>Region map</b><span>Roll the dice, then move with the arrow keys along the roads. Tap a place to see who is there, its Gym Leader or wild Pokémon, and open its wheel. The ⚔ button lists every battle and event.</span></li>
@@ -41,7 +44,7 @@ function Welcome() {
         <h4>Map key</h4>
         <div className="legend wkey"><span style={{ '--c': '#ef5a5f' }}>Gym town</span><span style={{ '--c': '#4a9ee8' }}>Town</span><span style={{ '--c': '#4fbf5a' }}>Pokémon League</span><span className="dm">Landmark or route</span></div>
         <p className="wgoal"><b>Goal:</b> earn all 8 badges, beat the Elite Four and Lance, and be crowned Champion.</p>
-        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><Link className="btn ghost" href="/wiki/" onClick={() => close()}>📖 Open the wiki</Link><button className="red" onClick={() => close()}>Let&apos;s play</button></div>
+        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><Link className="btn ghost" href="/wiki/" onClick={() => close()}>📖 Open the wiki</Link><button className={fresh ? 'ghost' : 'red'} onClick={() => close()}>{fresh ? 'Just look around' : <>Let&apos;s play</>}</button></div>
       </div>
     </Dialog>
   );
@@ -64,7 +67,7 @@ function Battles() {
         <p className="muted">Every opponent in the game. In a fight, each side gets a slice of the Fight wheel the size of its BP; a type advantage doubles it.</p>
         <h4>Gym leaders</h4>{ao && <div className="encNote">🔥 ALL OUT! is on: every gym leader&apos;s Pokémon is BP {ALLOUT_BP} this turn</div>}
         <div className="bgrid2">{gyms.map(p => { const L = LEAD[p.id], m = L?.m[0], d = m && DEXI[m.id]; return (
-          <Row key={p.id} img={trImg(L.s)} top={<><span className="chip" style={{ background: TYPES[p.g[1]] }}>{tyAb(p.g[1])}</span> <img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
+          <Row key={p.id} img={trImg(L.s)} top={<><span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span> <img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
         <h4>Elite Four and Champion</h4>
         <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
         <h4>Rivals and wild threats</h4>
@@ -107,6 +110,7 @@ function Credits() {
           <li><b>DeliciousJames</b><span>The biggest inspiration by far. Peter and Shannon&apos;s Pokémon board game videos, with battle points, spin wheels and chaotic events, are the heart of this game. If you haven&apos;t seen them, go watch a few first.</span><a href="https://www.youtube.com/@DeliciousJames" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></li>
           <li><b>Pokémon Tabletop United</b><span>For showing that Pokémon adventures work just as well around a table with friends.</span></li>
           <li><b>PokéAPI and Pokémon Showdown</b><span>For the sprites and the Johto encounter data that bring the map and wheels to life.</span></li>
+          <li><b>partywhale</b><span>For the type icons on every type label, shared under the MIT License.</span></li>
         </ul>
         <p className="muted cfine">Pokémon and all related names and sprites are © Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is a non-commercial fan project, not affiliated with or endorsed by them.</p>
       </div>
@@ -157,7 +161,7 @@ function Share() {
 }
 
 function TrainerEdit() {
-  const { S, edit, setEdit, put, col, loc } = useGame();
+  const { S, edit, setEdit, put, col, loc, go, toast } = useGame();
   const isNew = edit === 'new';
   const [f, setF] = useState(null);
   useEffect(() => {
@@ -167,7 +171,9 @@ function TrainerEdit() {
     setF({ t, player: isNew ? '' : pn(t), color: col(t, ix < 0 ? S.trainers.length : ix), loc: loc(t) });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [edit]);
-  const save = ev => { ev.preventDefault(); const t = { ...f.t, player: f.player.trim() || 'Player', color: f.color, loc: f.loc }; delete t.name; t.team = t.team || []; t.bag = t.bag || []; put('trainers', t); setEdit(null); };
+  const save = ev => { ev.preventDefault(); const t = { ...f.t, player: f.player.trim() || 'Player', color: f.color, loc: f.loc }; delete t.name; t.team = t.team || []; t.bag = t.bag || []; const first = isNew && !S.trainers.length; put('trainers', t); setEdit(null);
+    // The very first player goes straight to their card to pick a starter.
+    if (first) { go('/party/'); toast(`Welcome, ${pn(t)}! Now add a starter Pokémon.`); } };
   return (
     <Dialog open={!!edit && !!f} onClose={() => setEdit(null)}>
       {f && <form onSubmit={save}>

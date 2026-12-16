@@ -311,7 +311,7 @@ export default function MapView() {
                 <g key={l} className="pin" style={{ transformBox: 'fill-box', pointerEvents: 'none' }}>
                   <path d={`M${here.x - 13} ${cy + 22}L${here.x} ${here.y - hf - 6}L${here.x + 13} ${cy + 22}Z`} fill="#1b1d33" />
                   {arr.map(([t, i], k) => {
-                    const x = here.x + (k - (n - 1) / 2) * 48, on = mt?.id === t.id;
+                    const x = here.x + (k - (n - 1) / 2) * 48, on = !!t.id && mt?.id === t.id;
                     if (fx?.k === 'abduct' && fx.tid === t.id) return null; // drawn by the Aerodactyl animation instead
                     return (
                       <g key={t.id || k} className="tok" data-tid={t.id} data-x={x} data-y={cy} style={{ pointerEvents: 'auto', cursor: 'pointer' }} onClick={ev => { ev.stopPropagation(); if (t.id && mover !== t.id) { setMover(t.id); setSteps(0); } }}>
