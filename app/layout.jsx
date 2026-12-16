@@ -45,15 +45,15 @@ const jsonLd = {
 // Apply the saved light/dark choice before the first paint.
 const themeScript = `try{var t=localStorage.getItem('johto.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
-// Netlify adds an HTML comment near the top of every page it serves, which makes React throw a hydration
-// mismatch (#418). Remove it before React starts.
-const commentScript = `try{[document,document.documentElement,document.head].forEach(function(p){[].slice.call(p.childNodes).forEach(function(n){if(n.nodeType===8&&/netlify/i.test(n.data))n.remove()})})}catch(e){}`;
+// Netlify adds a comment and a line break near the top of every page it serves. React stops at the stray line break
+// and reports a hydration mismatch (#418), so clear both out of <head> before React starts.
+const headScript = `try{[].slice.call(document.head.childNodes).forEach(function(n){if(n.nodeType===3||n.nodeType===8&&/netlify/i.test(n.data))n.remove()})}catch(e){}`;
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript + commentScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript + headScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
