@@ -2,6 +2,7 @@
 // Party page: one card per player with Pokémon (eggs sit in Pokémon slots), bag and badges.
 import { BADGES, TYPES } from '@/lib/data';
 import TypeIcon from './TypeIcon';
+import FitName from './FitName';
 import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
 import { useGame } from './GameProvider';
 
@@ -24,9 +25,9 @@ function PlayerCard({ t, ti }) {
     <article className="pc" style={{ '--pc': c }}>
       <div className="pch"><h3>{pn(t)}</h3>
         <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
-        <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
       </div>
       <div className="avp">
+        <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
         <label className="av avup" title={t.av ? 'Change the avatar picture' : 'Upload an avatar picture'}>
           {t.av ? <img src={t.av} alt="" /> : pn(t).slice(0, 1).toUpperCase()}
           <span className="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="#fff" strokeWidth="2" /></svg></span>
@@ -54,7 +55,7 @@ function PlayerCard({ t, ti }) {
             <button className="fnt" aria-pressed={!!m.fnt} aria-label={`${nm}: ${m.fnt ? 'fainted, tap to revive' : 'mark as fainted'}`} title={m.fnt ? 'Fainted. Tap to revive' : 'Mark as fainted'}
               onClick={() => { upd(x => { x.team[i].fnt = x.team[i].fnt ? 0 : 1; }); toast(`${nm} ${m.fnt ? 'is back on its feet' : 'fainted'}`); }}>{m.fnt ? 'KO' : 'OK'}</button>
             <button className={'mc' + (m.fnt ? ' ko' : '')} draggable onDragStart={ev => { ev.dataTransfer.setData(DT, JSON.stringify({ tid: t.id, i })); ev.dataTransfer.effectAllowed = 'move'; }} title={`Change or remove ${nm}. Drag onto another player's slot to trade`} aria-label={`${nm}: change or remove`} style={{ '--t': TYPES[t1] || '#888', '--t2': TYPES[t2] || TYPES[t1] || '#888' }} onClick={() => setMonFor({ tid: t.id, i })}>
-              <div className="mtop"></div><div className="mbot"><b>{nm}</b></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" className={d.red ? 'redmon' : undefined} />}
+              <div className="mtop"></div><div className="mbot"><FitName n={nm} /></div>{d && <img src={spr(d.id)} alt={nm} loading="lazy" className={d.red ? 'redmon' : undefined} />}
               <div className="tys">{[t1, t2].filter(Boolean).map(x => <span key={x} className="tyc tylab" style={{ background: TYPES[x] }} title={x}><TypeIcon t={x} />{tyAb(x)}</span>)}</div>
             </button>
             <button className={'ball' + (m.lead ? ' on' : '')} aria-pressed={!!m.lead} aria-label={`Make ${nm} the lead`} title="Lead Pokémon" onClick={() => upd(x => x.team.forEach((y, j) => { y.lead = (j === i && !y.lead) ? 1 : 0; }))}></button>
@@ -106,7 +107,7 @@ function avatarOf(file) {
 }
 
 export default function PartyView() {
-  const { S, setEdit, addSample } = useGame();
+  const { S, setEdit, setDlg, addSample } = useGame();
   if (!S.trainers.length) return (
     <section id="v-party">
       <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2></div>
@@ -115,8 +116,7 @@ export default function PartyView() {
   );
   return (
     <section id="v-party">
-      <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2><button className="red" id="addT" onClick={() => setEdit('new')}>Add player</button></div>
-      <p className="muted" id="partyNote">Each player moves on their own: open a place on the map and tap a player to move them there. Use − and + to change BP by 0.5 (1 to 10), tap a Poké Ball to mark the lead, tap an empty bag slot to add an item (tap an item to remove it), and tap a badge to toggle it.{S.trainers.some(t => t.id === 't1') ? ' Sam and Alex are sample players: edit or delete them.' : ''}</p>
+      <div className="row" style={{ justifyContent: 'space-between' }}><h2 style={{ fontSize: 34 }}>The party</h2><div className="row"><button className="ghost" onClick={() => setDlg('partyhelp')}>How it works</button><button className="red" id="addT" onClick={() => setEdit('new')}>Add player</button></div></div>
       <div className="trainers" id="trainers">
         {S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />)}
       </div>

@@ -1,5 +1,6 @@
 import './globals.css';
 import Shell from '@/components/Shell';
+import VisitCounter from '@/components/VisitCounter';
 import { SITE_URL, SITE_NAME, HOME_TITLE, SITE_DESC, KEYWORDS, PAGES, OG_IMAGE } from '@/lib/site';
 
 // Files in public/ live under the base path on GitHub Pages (empty on Netlify and locally).
@@ -57,6 +58,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Shell>{children}</Shell>
+        <VisitCounter />
       </body>
     </html>
   );

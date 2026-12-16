@@ -6,7 +6,8 @@ import { DEX, P, LEAD, ELITE, ENT, TYPES, BADGES, WPRE } from '@/lib/data';
 import { EVINFO, MAP_EVENTS, ENTINFO } from '@/lib/info';
 import { LOGO } from '@/lib/data';
 import TypeIcon from './TypeIcon';
-import { DEXI, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
+import FitName from './FitName';
+import { DEXI, dexNo, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { Tags } from './PlaceDetails';
 
@@ -56,7 +57,7 @@ function Battles() {
   const ao = isAllOut(S), gyms = P.filter(p => p.g).sort((a, b) => a.g[2] - b.g[2]);
   const go = id => { setDlg(null); showPlace(id); };
   const evs = (WPRE.event?.e || []).map(e => pE(e).n);
-  const legend = [['Lugia', 'whirl', 12], ['Ho-Oh', 'indigo', 12], ['Celebi', null, 10]];
+  const legend = [['Lugia', 'whirl', 12], ['Ho-Oh', 'indigo', 12], ['Articuno', 'icepath', 9.5], ['Zapdos', 'r45', 9.5], ['Moltres', 'indigo', 9.5], ['Celebi', null, 10]];
   const Row = ({ img, pix, top, name, sub, bp, at, note }) => (
     <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b>{name}</b>{sub && <span>{sub}</span>}</div>
       <div className="bend">{bp != null && <span className="lbp">BP {fmtBP(bp)}{note || ''}</span>}{at && <button className="ghost sm" onClick={() => go(at)}>📍 {PI[at]?.n}</button>}</div></div>);
@@ -86,6 +87,30 @@ function Battles() {
         <div className="evl">{evs.map(n => { const k = n.toLowerCase(); return (
           <div key={n} className="evr"><b>{n}{MAP_EVENTS.has(k) && <span className="chip evmap">Map</span>}</b><span>{EVINFO[k] || ''}</span></div>); })}</div>
         <div className="xact"><Link className="btn ghost" href="/wiki/#events" onClick={() => setDlg(null)}>📖 More in the wiki</Link><button className="red" onClick={() => setDlg(null)}>Close</button></div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** What everything on a player card does, opened from the Party page. */
+function PartyHelp() {
+  const { S, dlg, setDlg } = useGame();
+  const rows = [
+    ['Moving', 'Each player moves on their own. Open a place on the map and tap a player to move them there.'],
+    ['Battle Points', 'Use − and + to change BP by 0.5, from 1 to 10.'],
+    ['Lead Pokémon', 'Tap the Poké Ball under a Pokémon to make it the lead.'],
+    ['Fainted', 'Tap OK on a Pokémon to mark it as fainted. Tap KO to revive it.'],
+    ['Trading', "Drag a Pokémon onto another player's slot."],
+    ['Items', 'Tap an empty bag slot to add an item. Tap an item to remove it.'],
+    ['Badges', 'Tap a badge to turn it on or off.'],
+    ['Avatar', 'Tap the round picture to upload your own.'],
+  ];
+  return (
+    <Dialog open={dlg === 'partyhelp'} onClose={() => dlg === 'partyhelp' && setDlg(null)} className="xdlg" labelledBy="pht">
+      <div className="xwrap">
+        <div className="xhead"><h3 id="pht">How the party works</h3><button className="ghost mx" onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
+        <ul className="wkeys phelp">{rows.map(([h, t]) => <li key={h}><b>{h}</b>{t}</li>)}</ul>
+        {S.trainers.some(t => t.id === 't1') && <p className="muted">Sam and Alex are sample players. Edit or delete them.</p>}
       </div>
     </Dialog>
   );
@@ -216,8 +241,8 @@ function MonPick() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monFor]);
   if (!t) return <Dialog open={false} />;
-  const ql = q.trim().toLowerCase(), qn = +ql;
-  const list = DEX.filter(d => !ql || d.n.toLowerCase().includes(ql) || (qn && d.id === qn) || d.t.some(x => x.toLowerCase() === ql));
+  const ql = q.trim().toLowerCase(), qn = +ql.replace('#', '');
+  const list = DEX.filter(d => !ql || d.n.toLowerCase().includes(ql) || (qn && d.no === qn) || d.t.some(x => x.toLowerCase() === ql));
   const pages = Math.max(1, Math.ceil(list.length / PER)), p = Math.min(Math.max(0, pg), pages - 1), a = p * PER, rows = list.slice(a, a + PER), d = DEXI[id];
   const close = () => setMonFor(null);
   const ok = () => {
@@ -236,14 +261,14 @@ function MonPick() {
           <input id="mq" type="search" placeholder="Search by name, number or type" aria-label="Search Pokémon" value={q} onChange={ev => { setQ(ev.target.value); setPg(0); }} />
           <div className="mgrid" id="mgrid">
             {rows.length ? rows.map(x => <button key={x.id} type="button" className={'mb' + (x.id === id ? ' on' : '')} aria-pressed={x.id === id} onClick={() => setId(x.id)}>
-              <span className="num">#{x.id}</span><img src={spr(x.id)} alt="" /><b>{x.n}</b><span className="mty"><Tags d={x} /></span></button>)
+              <span className="num">{dexNo(x)}</span><img src={spr(x.id)} alt="" /><FitName n={x.n} /><span className="mty"><Tags d={x} /></span></button>)
               : <p className="muted" style={{ gridColumn: '1/-1', textAlign: 'center', padding: '24px 0' }}>No Pokémon matches.</p>}
           </div>
           <div className="mpager"><span className="muted" id="mcount">{list.length ? `${a + 1}–${a + rows.length} of ${list.length}` : ''}</span>
             <div className="pg"><button className="ghost sm" aria-label="Previous page" disabled={p <= 0} onClick={() => setPg(p - 1)}>‹ Prev</button><span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{p + 1} / {pages}</span><button className="ghost sm" aria-label="Next page" disabled={p >= pages - 1} onClick={() => setPg(p + 1)}>Next ›</button></div></div>
         </div>
         <div className="mfoot">
-          <div className="msel" id="msel">{d ? <><img src={spr(d.id)} alt="" /><div style={{ minWidth: 0 }}><b>{d.n}</b> <span className="muted">#{d.id}</span><div className="mty" style={{ justifyContent: 'start', marginTop: 4 }}><Tags d={d} /></div></div></> : <span className="muted">Pick a Pokémon above.</span>}</div>
+          <div className="msel" id="msel">{d ? <><img src={spr(d.id)} alt="" /><div style={{ minWidth: 0 }}><b>{d.n}</b> <span className="muted">{dexNo(d)}</span><div className="mty" style={{ justifyContent: 'start', marginTop: 4 }}><Tags d={d} /></div></div></> : <span className="muted">Pick a Pokémon above.</span>}</div>
           <div className="mbp"><span>BP</span><button className="sm" aria-label="Lower BP" onClick={() => setBp(clampBP(bp - 0.5))}>−</button><b>{fmtBP(bp)}</b><button className="sm" aria-label="Raise BP" onClick={() => setBp(clampBP(bp + 0.5))}>+</button></div>
           <div className="mact">{m && <button className="ghost" onClick={remove}>Remove</button>}<button className="red" disabled={!d} onClick={ok}>{m ? 'Save' : 'Add Pokémon'}</button></div>
         </div>
@@ -253,5 +278,5 @@ function MonPick() {
 }
 
 export default function Dialogs() {
-  return <><Welcome /><Battles /><Credits /><Champion /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
+  return <><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
 }

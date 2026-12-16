@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL, EGGCOL, EGGPAL } from '@/lib/data';
 import {
-  PI, DIA, DEXI, DEXN, ITN, LEGS, spr, ico, sprN, pE, wEntries, onSpace, tierOf, canFightWild, pct, fmtBP, pn, myMons, oppList,
+  PI, DIA, DEXI, DEXN, abName, ITN, LEGS, spr, ico, sprN, pE, wEntries, onSpace, tierOf, canFightWild, pct, fmtBP, pn, myMons, oppList,
   entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf, isAllOut, isSq, FRONTIER,
 } from '@/lib/game';
 import { useGame } from './GameProvider';
@@ -24,6 +24,18 @@ function useFight() {
   return { ms, me, op };
 }
 
+/** Deals each rarity out evenly around the wheel, so neighbours differ as much as possible. Keeps every chance as it is. */
+function spreadTiers(its) {
+  const by = new Map();
+  its.forEach((o, i) => { o.i0 = i; const k = tierOf(o)?.n || ''; by.set(k, [...(by.get(k) || []), o]); });
+  const out = Array(its.length).fill(null);
+  [...by.values()].sort((a, b) => b.length - a.length).forEach(g => {
+    const free = out.flatMap((x, i) => x ? [] : [i]);
+    g.forEach((o, j) => { o.shade = j % 2; out[free[Math.floor(j * free.length / g.length)]] = o; });
+  });
+  return out;
+}
+
 function useItems() {
   const { S, curW, F, noRoutes } = useGame();
   const { me, op } = useFight();
@@ -39,8 +51,9 @@ function useItems() {
   if (curW === TRADE_W) { const ts = tradeTs(S), n = ts.length; return ts.map((t, i) => ({ n: pn(t), w: 1, ew: 1, bp: null, tid: t.id, col: colOf(S, t, i % S.trainers.length), a0: i * 360 / n, sp: 360 / n })); }
   let its = wEntries(S, curW).map(pE).map(o => ({ ...o, ew: o.w }));
   if (curW === 'loc' && noRoutes) its = its.filter(o => { const p = P.find(z => z.n === o.n); return !p || isSq(p); }); // diamond spaces are everything that isn't a town, gym or the League
+  if (curW.startsWith('enc-')) its = spreadTiers(its);
   const n = its.length, tot = its.reduce((a, o) => a + o.ew, 0); let acc = 0;
-  its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (curW === 'egg' && tr?.n !== 'Legendary' ? EGGCOL[o.n.toLowerCase()] || EGGPAL[i % EGGPAL.length] : tr ? tr.c[i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
+  its.forEach((o, i) => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; const tr = tierOf(o); o.col = ICOL[o.n.toLowerCase()] || (curW === 'egg' && tr?.n !== 'Legendary' ? EGGCOL[o.n.toLowerCase()] || EGGPAL[i % EGGPAL.length] : tr ? tr.c[o.shade ?? i % 2] : WCOL[(i + (n > 1 && i === n - 1 && n % WCOL.length === 1 ? 1 : 0)) % WCOL.length]); });
   return its;
 }
 
@@ -101,7 +114,7 @@ function Wheel({ its, rot, quick, spinning }) {
     <g id="wheel" style={{ transform: `rotate(${rot}deg)`, transitionDuration: !spinning ? '0s' : quick ? '1.3s' : undefined }}>
       {its.map((o, i) => {
         const [x0, y0] = pt(o.a0), [x1, y1] = pt(o.a0 + o.sp), mid = o.a0 + o.sp / 2, dx = DEXN[o.n.toLowerCase()], it = ITN[o.n.toLowerCase()];
-        const ic = o.noic ? '' : o.ic || (dx ? spr(dx.id) : it ? ico(it.s) : ''), big = o.sp >= 17, L0 = o.lab || o.n, lab = L0.length > 16 ? L0.slice(0, 15) + '…' : L0;
+        const ic = o.noic ? '' : o.ic || (dx ? spr(dx.id) : it ? ico(it.s) : ''), big = o.sp >= 17, L0 = o.lab || abName(o.n), lab = L0.length > 16 ? L0.slice(0, 15) + '…' : L0;
         let fz = o.sp < 12 ? 5.5 : n === 2 ? 11 : fs; const sic = ic && big;
         if (sic) { const mx = 44 / (lab.length * 0.56); if (fz > mx) fz = Math.max(5.6, mx); }
         const LH = mid > 180;
@@ -261,9 +274,9 @@ function EditWheel({ its }) {
     <div className="card wside" id="wside">
       <h3 style={{ fontSize: 22 }}>Edit wheel</h3>
       <details open><summary>Odds</summary><div className="wodds" id="wodds" style={{ marginTop: 10 }}>
-        {its.map((o, i) => { const dx = DEXN[o.n.toLowerCase()], it = ITN[o.n.toLowerCase()], ic = dx ? spr(dx.id) : it ? ico(it.s) : '', tr = tierOf(o); return (
+        {[...its].sort((a, b) => (a.i0 ?? 0) - (b.i0 ?? 0)).map((o, i) => { const dx = DEXN[o.n.toLowerCase()], it = ITN[o.n.toLowerCase()], ic = dx ? spr(dx.id) : it ? ico(it.s) : '', tr = tierOf(o); return (
           <div key={i} className={'wo' + (dx && LEGS.has(dx.id) ? ' leg' : '')}><i style={{ background: o.col }}></i>{ic && <img src={ic} alt="" className={it ? 'pix' : dx?.red ? 'redmon' : undefined} />}
-            <span className="won">{o.n}{o.bp != null && <small>BP {fmtBP(o.bp)}{tr ? ' · ' + tr.n : ''}</small>}</span><b className="p">{pct(its, o)}</b></div>); })}
+            <span className="won" title={o.n}>{abName(o.n)}{o.bp != null && <small>BP {fmtBP(o.bp)}{tr ? ' · ' + tr.n : ''}</small>}</span><b className="p">{pct(its, o)}</b></div>); })}
       </div></details>
       {curW === TRADE_W ? <p className="muted" style={{ margin: '8px 0' }}>Made from your players, each one twice. Add or remove players and the wheel updates by itself.</p> : <details><summary>Entries</summary>
         <p className="muted" id="wnote" style={{ margin: '8px 0' }}>{its.length ? 'Format: Name | BP 4 | 10. The last number is the weight: a bigger number means a bigger slice.' : 'No entries on this wheel yet. Add them below, one per line.'}</p>
