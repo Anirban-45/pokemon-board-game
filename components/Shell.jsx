@@ -7,6 +7,7 @@ import GameProvider, { useGame } from './GameProvider';
 import Header from './Header';
 import Dialogs from './Dialogs';
 import { LOGO } from '@/lib/data';
+import { watchInput } from '@/lib/game';
 
 function Toast() {
   const { toastMsg, setToast, put } = useGame();
@@ -23,6 +24,7 @@ function Frame({ children }) {
   const path = usePathname() || '/';
   const onMap = path === '/' || path === '';
   const { setDlg } = useGame();
+  useEffect(() => watchInput(), []);
   useEffect(() => { document.body.classList.toggle('map-on', onMap); }, [onMap]);
   useEffect(() => {
     try { if (!localStorage.getItem('pbg.seen')) { const t = setTimeout(() => setDlg(d => d || 'welcome'), 400); return () => clearTimeout(t); } } catch {}

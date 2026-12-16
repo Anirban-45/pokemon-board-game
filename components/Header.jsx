@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { byMouse } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { LOGO } from '@/lib/data';
 
@@ -36,7 +37,7 @@ export default function Header() {
       if (i < 0 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return;
       const tg = ev.target; if (tg.closest && tg.closest('input,textarea,select,[contenteditable]')) return;
       if (document.querySelector('dialog[open]')) return;
-      ev.preventDefault(); router.push(TABS[i][0]);
+      ev.preventDefault(); document.activeElement?.blur?.(); router.push(TABS[i][0]);
     };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
@@ -45,7 +46,7 @@ export default function Header() {
   useEffect(() => {
     if (!open) return;
     const click = ev => { if (!wrap.current?.contains(ev.target)) setOpen(false); };
-    const key = ev => { if (ev.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    const key = ev => { if (ev.key === 'Escape') { setOpen(false); if (!byMouse()) btn.current?.focus(); } };
     document.addEventListener('click', click); document.addEventListener('keydown', key);
     return () => { document.removeEventListener('click', click); document.removeEventListener('keydown', key); };
   }, [open]);

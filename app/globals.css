@@ -148,6 +148,11 @@ button.red{background:var(--red);border-color:var(--red)}
 button.sm{min-height:36px;padding:4px 10px;font-size:14px}
 button:hover{filter:brightness(1.08)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* The tab bar clips anything outside it, so its ring sits inside */
+#tabs a:focus-visible{outline-color:#fff;outline-offset:-3px}
+#tabs a[aria-current]:focus-visible{outline-color:#1b1d33}
+/* The ring is for people moving around with Tab; after a click only text fields show it (see watchInput in lib/game.js) */
+html[data-input=mouse] :focus-visible:not(textarea,[contenteditable],input:not([type=checkbox],[type=radio],[type=file],[type=range])){outline:none}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
 textarea{min-height:110px;resize:vertical}
 label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:4px}
@@ -606,7 +611,7 @@ kbd{font:700 12px/1 Urbanist,sans-serif;background:var(--panel);border:1px solid
 /* hover: a translucent circle with a camera in the middle of the avatar */
 .avcam{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(27,29,51,.55);display:grid;place-items:center;opacity:0;transform:scale(.85);transition:opacity .15s,transform .15s;pointer-events:none}
 .av.avup:hover .avcam,.av.avup:focus-within .avcam{opacity:1;transform:none}
-.av.avup:focus-within{outline:3px solid var(--gold);outline-offset:3px}
+.av.avup:has(:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
 /* remove picture: a small round button in the card's top-right corner */
 .avrm{position:absolute;top:8px;right:8px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1;background:#fff;color:#1b1d33;border:2px solid #1b1d33}
 .avrm:hover{background:#cf3a24;color:#fff}
