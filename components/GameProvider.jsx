@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, START, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP } from '@/lib/game';
+import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, START, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP, LANCE, E4_NEED, leagueOf, gateOf, REVIVE, SASH, bagCount } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
@@ -38,6 +38,7 @@ export default function GameProvider({ children }) {
   const [edit, setEdit] = useState(null);        // trainer being edited (or new)
   const [itemFor, setItemFor] = useState(null);  // trainer id choosing an item
   const [monFor, setMonFor] = useState(null);    // { tid, i } choosing a Pokémon
+  const [party, setParty] = useState(0);         // when the last celebration started (confetti)
   const [fx, setFx] = useState(null);            // map animation: { k: 'meteor', at } | { k: 'abduct', tid, from, to }
   const view = useRef(null);                     // map pan/zoom, kept across pages
 
@@ -74,6 +75,8 @@ export default function GameProvider({ children }) {
     put, drop, toast, setState, tcopy, go,
     /** Move a player. Fire and the strange tree block their space; returns false when blocked. */
     walkTo(t, to, n) {
+      const lg = leagueOf(cur());
+      if (lg && !lg.run.done && lg.t.id === t.id && to !== locOf(cur(), t)) { toast(pn(t) + " is in the Elite Four challenge and can't leave until it ends"); return false; }
       // Silver is a blockade: a player on his spot can't leave until he goes (next turn) or they beat him.
       const from0 = locOf(cur(), t), sv = ents(cur()).find(x => x.k === 'silver' && x.at === from0 && from0 !== to);
       if (sv) { toast('⚔ Silver blocks ' + pn(t) + ' at ' + PI[from0].n + '. Beat him or wait for the next turn'); return false; }
@@ -231,13 +234,46 @@ export default function GameProvider({ children }) {
       }
     },
     prevTurn() { setState({ turn: Math.max(1, (+cur().state.turn || 1) - 1) }); },
-    crown(tid) {
+    /** Open the Hall of Fame with confetti. */
+    celebrate() { setDlg('champ'); setParty(Date.now()); },
+    /** Crown a Champion. quiet: the Elite Four page celebrates itself, after its result card. */
+    crown(tid, quiet) {
       const S0 = cur(), t = S0.trainers.find(x => x.id === tid); if (!t) return;
       const h = (S0.state.hof || []).slice(), last = h[h.length - 1];
       const o = { tid: t.id, name: pn(t), col: colOf(S0, t), team: (t.team || []).map(m => m.id).filter(Boolean).slice(0, 3), at: Date.now() };
       if (last && last.tid === t.id) h[h.length - 1] = o; else h.push(o);
-      setState({ hof: h.slice(-20) }); setDlg('champ'); toast(pn(t) + ' is the new Champion!');
+      setState({ hof: h.slice(-20) }); if (quiet) return; actions.celebrate(); toast(pn(t) + ' is the new Champion!');
     },
+    /** Elite Four challenge: pass the gate, choose opponents, record each fight. */
+    leagueStart(tid) {
+      const t = cur().trainers.find(x => x.id === tid), L = leagueOf(cur()); if (!t || (L && !L.run.done) || !gateOf(cur(), t).ok) return;
+      setState({ league: { tid, beat: [], foe: null, done: '' } }); go('/elite-four/');
+    },
+    leaguePick(i) { const L = leagueOf(cur()); if (L && !L.run.done && L.run.foe == null && i < LANCE && !L.run.beat.includes(i)) setState({ league: { ...L.run, foe: i } }); },
+    leagueResult({ win, i, foe }) {
+      const L = leagueOf(cur()); if (!L || L.run.done || L.run.foe !== foe) return;
+      if (win) {
+        if (foe === LANCE) { setState({ league: { ...L.run, done: 'won' } }); actions.crown(L.t.id, true); return; }
+        const beat = L.run.beat.concat(foe); setState({ league: { ...L.run, beat, last: null, foe: beat.length >= E4_NEED ? LANCE : null } }); return;
+      }
+      // Losing a fight makes that Pokémon faint for real; with nobody left the attempt is over, unless an item can still help.
+      const t = tcopy(L.t.id); if (t.team?.[i]) t.team[i].fnt = 1; put('trainers', t);
+      const over = !(t.team || []).some(m => m?.id && !m.fnt) && !bagCount(t, REVIVE) && !bagCount(t, SASH);
+      setState({ league: { ...L.run, last: i, done: over ? 'lost' : '' } });
+    },
+    /** After a lost fight: move on without a Focus Sash. With nobody standing, this ends the attempt. */
+    leagueNext() { const L = leagueOf(cur()); if (L && !L.run.done) setState({ league: { ...L.run, last: null, done: (L.t.team || []).some(m => m?.id && !m.fnt) ? '' : 'lost' } }); },
+    /** Use a Revive on any fainted Pokémon, or a Focus Sash on the one that just lost. The item leaves the bag. */
+    leagueItem(slug, i) {
+      const L = leagueOf(cur()); if (!L || L.run.done) return false;
+      const t = tcopy(L.t.id), k = (t.bag || []).findIndex(x => itemOf(x)?.s === slug), m = t.team?.[i];
+      if (k < 0 || !m?.fnt || (slug === SASH && L.run.last !== i)) return false;
+      t.bag.splice(k, 1); m.fnt = 0; put('trainers', t);
+      if (L.run.last === i) setState({ league: { ...L.run, last: null } });
+      const nm = m.sp || DEXI[m.id]?.n || 'The Pokémon'; toast(slug === SASH ? nm + ' held on with the Focus Sash! Spin again' : nm + ' was revived'); return true;
+    },
+    leagueQuit() { const L = leagueOf(cur()); if (L && !L.run.done) setState({ league: { ...L.run, done: 'lost', quit: 1 } }); },
+    leagueClear() { setState({ league: null }); },
     /** Adds the sample players Sam and Alex (and a sample note), keeping everything already on the board. */
     addSample() {
       const x = JSON.parse(JSON.stringify(SAMPLE));
@@ -248,7 +284,7 @@ export default function GameProvider({ children }) {
       const S0 = cur();
       if (!S0.trainers.length) { toast('There are no players to clear'); return; }
       if (!confirm('Restart the game?\n\nThis removes every player, their party, bag and badges for everyone at the table. Place notes, house rules and wheels stay.')) return;
-      commit(s => ({ ...s, trainers: [], state: { ...s.state, loc: 'newbark', turn: 1, ev: '', ents: [] } }));
+      commit(s => ({ ...s, trainers: [], state: { ...s.state, loc: 'newbark', turn: 1, ev: '', ents: [], league: null } }));
       setSel('newbark'); setMover(null); setSteps(0); setF(f => ({ ...f, my: '' })); setRes(null);
       toast('Game restarted. Add players on the Party page.');
     },
@@ -261,7 +297,7 @@ export default function GameProvider({ children }) {
   const value = {
     S, ...actions,
     sel, setSel, drawer, setDrawer, curW, setCurW, noRoutes, setNoRoutes, res, setRes, mover, setMover, steps, setSteps,
-    F, setF, setOppKey, dlg, setDlg, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
+    F, setF, setOppKey, dlg, setDlg, party, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
     toastMsg, setToast,
     col: (t, i) => colOf(S, t, i), loc: t => locOf(S, t), itemOf,
   };

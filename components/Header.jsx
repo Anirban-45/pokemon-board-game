@@ -76,7 +76,7 @@ export default function Header() {
               <div className="msep"></div>
               <button className={'mi' + (champ ? ' has' : '')} id="champB" onClick={item(() => setDlg('champ'))}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" /></g></svg>
-                <span>Champion<small id="champL">{champ ? champ.name + ' is the Champion' : 'No Champion yet'}</small></span>
+                <span>Hall of Fame<small id="champL">{champ ? champ.name + ' is the Champion' : 'No Champion yet'}</small></span>
               </button>
               <button className="mi" id="helpB" onClick={item(() => setDlg('welcome'))}>
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" /><path d="M12 17h.01" /></g></svg><span>How to play</span>

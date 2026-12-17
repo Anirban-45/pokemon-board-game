@@ -7,7 +7,8 @@ import { EVINFO, MAP_EVENTS, ENTINFO } from '@/lib/info';
 import { LOGO } from '@/lib/data';
 import TypeIcon from './TypeIcon';
 import FitName from './FitName';
-import { DEXI, dexNo, SPR_HAS, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, dstr, uid, slotsUsed, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
+import Confetti from './Confetti';
+import { DEXI, dexNo, spr, ico, pn, monOf, clampBP, fmtBP, wheelItems, COLS, uid, slotsUsed, SPR_HAS, dstr, trImg, bimg, tyAb, entIc, isAllOut, ALLOUT_BP, pE, FRONTIER_UP, PI } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { Tags } from './PlaceDetails';
 
@@ -143,29 +144,25 @@ function Credits() {
   );
 }
 
+/** The Champion, everyone before them, and crowning by hand for tables that played the fights themselves. */
 function Champion() {
   const { S, dlg, setDlg, crown, setState, toast } = useGame();
-  const h = S.state.hof || [], c = h[h.length - 1], prev = h.slice(0, -1).reverse();
-  const [who, setWho] = useState('');
-  const pick = S.trainers.find(t => t.id === who) ? who : S.trainers[0]?.id || '';
-  const team = ids => (ids || []).filter(id => SPR_HAS(id));
+  const h = S.state.hof || [], c = h.at(-1), prev = h.slice(0, -1).reverse(), [who, setWho] = useState('');
+  const pick = S.trainers.find(t => t.id === who) ? who : S.trainers[0]?.id || '', team = ids => (ids || []).filter(id => SPR_HAS(id));
   return (
     <Dialog open={dlg === 'champ'} onClose={() => dlg === 'champ' && setDlg(null)} className="xdlg" labelledBy="cht">
       <div className="xwrap">
-        <div className="chero"><button className="ghost mx" onClick={() => setDlg(null)} aria-label="Close">✕</button>
-          <div className="ctr" id="cht">Pokémon League Champion</div>
-          {c ? <>
-            <div className="cname"><span className="cdot" style={{ '--c': c.col }}></span>{c.name}</div>
-            <div>Defeated Champion Lance at the Indigo Plateau · {dstr(c.at)}</div>
-            {c.team?.length > 0 && <div className="cteam">{team(c.team).map(id => <img key={id} src={spr(id)} alt={DEXI[id]?.n || ''} title={DEXI[id]?.n || ''} />)}</div>}
-          </> : <><div className="cnone">No Champion yet</div><div>Beat the Elite Four and Lance at the Indigo Plateau to take the title.</div></>}
-        </div>
-        {prev.length > 0 && <><h4>Hall of Fame</h4><div className="hof">{prev.map((x, i) => (
-          <div key={i} className="hofr"><span className="cdot" style={{ '--c': x.col }}></span><b>{x.name}</b>{team(x.team).map(id => <img key={id} src={spr(id)} alt="" />)}<time>{dstr(x.at)}</time></div>))}</div></>}
-        <h4>{c ? 'New Champion' : 'Crown a Champion'}</h4>
-        {S.trainers.length ? <div className="crown"><select aria-label="Player to crown" value={pick} onChange={ev => setWho(ev.target.value)}>{S.trainers.map(t => <option key={t.id} value={t.id}>{pn(t)}</option>)}</select><button className="crownB" onClick={() => crown(pick)}>👑 Crown Champion</button></div>
-          : <p className="muted">Add players on the Party page to crown a Champion.</p>}
-        {h.length > 0 && <div className="xact"><button className="ghost sm" onClick={() => { if (!confirm('Clear the Champion and Hall of Fame for everyone at the table?')) return; setState({ hof: [] }); toast('Hall of Fame cleared'); }}>Clear Hall of Fame</button></div>}
+      <div className="chero"><button className="ghost mx" onClick={() => setDlg(null)} aria-label="Close">✕</button><div className="ctr" id="cht">Hall of Fame</div>
+        {c ? <><div className="cname"><span className="cdot" style={{ '--c': c.col }}></span>{c.name}</div><div>Defeated Champion Lance at the Indigo Plateau · {dstr(c.at)}</div>
+          {c.team?.length > 0 && <div className="cteam">{team(c.team).map((id, i) => <img key={i} src={spr(id)} alt={DEXI[id]?.n || ''} title={DEXI[id]?.n || ''} />)}</div>}</>
+          : <><div className="cnone">No Champion yet</div><div>Earn all 8 badges, then beat the Elite Four and Lance to take the title.</div></>}</div>
+      {prev.length > 0 && <><h4>Past Champions</h4><div className="hof">{prev.map((x, i) => (
+        <div key={i} className="hofr"><span className="cdot" style={{ '--c': x.col }}></span><b>{x.name}</b>{team(x.team).map((id, j) => <img key={j} src={spr(id)} alt="" />)}<time>{dstr(x.at)}</time></div>))}</div></>}
+      <details className="hofed"><summary>Edit the Hall of Fame</summary><div>
+          {S.trainers.length ? <><p className="muted">Played the fights yourselves? Crown the winner here.</p><div className="crown"><select aria-label="Player to crown" value={pick} onChange={ev => setWho(ev.target.value)}>{S.trainers.map(t => <option key={t.id} value={t.id}>{pn(t)}</option>)}</select><button className="crownB" onClick={() => crown(pick)}>👑 Crown Champion</button></div></>
+            : <p className="muted">Add players on the Party page to crown a Champion.</p>}
+          {h.length > 0 && <button className="ghost sm" onClick={() => { if (!confirm('Clear the Champion and Hall of Fame for everyone at the table?')) return; setState({ hof: [] }); toast('Hall of Fame cleared'); }}>Clear Hall of Fame</button>}
+        </div></details>
       </div>
     </Dialog>
   );
@@ -278,5 +275,6 @@ function MonPick() {
 }
 
 export default function Dialogs() {
-  return <><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
+  const { party } = useGame();
+  return <><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Confetti run={party} /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
 }

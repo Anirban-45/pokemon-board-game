@@ -381,7 +381,8 @@ select.wchip[aria-pressed=true]{background:conic-gradient(from -45deg at 50% 100
 .wl.wlb{font-family:Urbanist,sans-serif;font-weight:800;stroke:none;letter-spacing:.01em}.wl{fill:#fff;font-family:Urbanist,sans-serif;font-weight:700;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
 .wmod{display:grid;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.wmod{display:grid;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px}
 .vs{display:grid;grid-template-columns:1fr 54px 1fr;gap:8px;align-items:stretch}
-.vside{display:grid;gap:8px;justify-items:center;align-content:start;text-align:center;border-radius:14px;padding:10px;background:var(--panel);border-top:5px solid var(--c)}
+.vside{display:grid;gap:8px;justify-items:center;align-content:start;text-align:center;border-radius:14px;padding:10px;background:var(--panel);border:2px solid var(--c)}
+.e4box .vside{background:var(--bg)}
 .vtag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .vpic{height:72px;display:grid;place-items:center}.vpic img{width:80px;height:80px;image-rendering:pixelated;margin:-6px 0}
 .vside select{width:100%;font-size:14px;padding:8px 28px 8px 10px}
@@ -709,3 +710,46 @@ kbd{font:700 12px/1 Urbanist,sans-serif;background:var(--panel);border:1px solid
 @media(max-width:520px){.phelp li{grid-template-columns:1fr;gap:0}}
 /* The wiki banner is also a <header>; it keeps its own smaller side spacing. */
 .whd{--gut:max(3vw,16px)}
+
+/* ---------- Elite Four challenge ---------- */
+.e4top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.e4top h1{font-size:clamp(26px,4vw,36px);margin:0;line-height:1.15}.e4top small{font-size:13px;font-weight:700;color:var(--mute)}
+.e4steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 20px;padding:0}
+.e4steps li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--mute);border-top:4px solid var(--line);padding-top:10px}
+.e4steps i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-style:normal;font-size:13px;background:var(--line);color:var(--ink)}
+.e4steps .ok{border-color:#2f9a46}.e4steps .ok i{background:#2a7a38;color:#fff}
+.e4steps .on{border-color:var(--gold);color:var(--ink)}.e4steps .on i{background:var(--gold);color:#1b1d33}
+.e4steps .bad{border-color:#c0303a;color:var(--ink)}.e4steps .bad i{background:#c0303a;color:#fff}
+.e4two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.e4box{display:grid;gap:14px;align-content:start}.e4box h2{font-size:28px;margin:0}.e4box h3{font-size:20px;margin:0}.e4box p{margin:0}.e4box>.red{justify-self:start}
+.e4champ{border-color:var(--gold)}
+.e4badges{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;background:#5d5f66;border-radius:12px;padding:8px}
+.e4badges img{width:100%;aspect-ratio:1;object-fit:contain;filter:grayscale(1) brightness(.75);opacity:.35}.e4badges img.on{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));opacity:1}
+.e4why{margin:0;font-size:14px;line-height:1.4}.e4enc .encGo:disabled{background:#6b6f85;border-color:#6b6f85;cursor:not-allowed}
+.e4team{display:grid;gap:8px}
+.e4mon{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:4px 12px 4px 6px;min-height:56px}
+.e4mon:disabled{cursor:default}.e4mon[aria-pressed=true]{border-color:var(--gold)}
+.e4mon img{width:48px;height:48px;image-rendering:pixelated}.e4mon b,.e4mon small{display:block;line-height:1.25}.e4mon small{font-size:13px;color:var(--mute);font-weight:700}
+.e4mon.ko img{filter:grayscale(1);opacity:.45}.e4mon.ko b{text-decoration:line-through}.e4mon.ko{border-style:dashed}
+.e4head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.e4foes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.e4foe{display:grid;justify-items:center;gap:4px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 8px 16px}
+button.e4foe:hover:not(:disabled){border-color:var(--gold);filter:none}.e4foe b{font-size:19px;line-height:1.2}.e4foe small{font-size:14px;color:var(--mute)}
+.e4foe .lbp{justify-self:end}.e4foe.done{opacity:.55;cursor:default}.e4foe.done .lbp{background:#2a7a38}
+.e4pics{display:flex;align-items:end;justify-content:center;max-width:100%}.e4pics img{width:min(50%,96px);aspect-ratio:1;object-fit:contain;image-rendering:pixelated}
+.e4big{width:96px;height:96px;margin:-8px 0;image-rendering:pixelated}.e4wheel{width:min(100%,350px)}
+.e4mid{max-width:760px;margin-inline:auto;justify-items:center;text-align:center;padding:32px 20px}.e4mid p{max-width:56ch}.e4mid .row{justify-content:center}.e4box.e4mid>.red{justify-self:center}
+.e4last{display:flex;justify-content:center}.e4last img{width:112px;height:112px;object-fit:contain;image-rendering:pixelated}
+.enc.e4enc{display:grid}.e4enc .encGo{width:100%}
+@media(max-width:700px){.e4two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.e4steps li{justify-content:center}.e4steps li span{display:none}.e4steps .on span,.e4steps .bad span{display:block}.e4steps{grid-template-columns:repeat(4,auto)}.e4big{width:76px;height:76px}}
+.e4row{display:flex;gap:8px;align-items:stretch}.e4row .e4mon{flex:1;min-width:0}
+.e4rev{display:flex;align-items:center;gap:4px;background:#2a7a38;border-color:#2a7a38}.e4rev img,.e4use img,.e4bag img{width:26px;height:26px;object-fit:contain;image-rendering:pixelated}
+.e4use{display:inline-flex;align-items:center;gap:6px}.e4bag{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700;color:var(--mute)}.e4bag span{display:inline-flex;align-items:center;gap:4px}
+/* Next to a Revive button there is no room for the types on narrower screens. */
+@media(max-width:1100px){.e4mon.ko:not(:last-child){grid-template-columns:48px minmax(0,1fr)}.e4mon.ko:not(:last-child) .mty{display:none}}
+.e4two{margin-top:18px}.e4steps+.e4two{margin-top:0}.e4rules{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.e4lance{grid-column:1/-1;border-color:var(--gold)}
+.hofed summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--mute);padding:6px 0}.hofed>div{display:grid;gap:10px;justify-items:start;padding-top:6px}.hofed .crown{width:100%}
+.confetti{display:none;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:99;overflow:hidden}
+@media(min-width:701px) and (max-width:1100px){.e4rev img{display:none}}

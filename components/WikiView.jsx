@@ -73,7 +73,7 @@ export default function WikiView() {
         </ul>
 
         <h2 id="battles">Battles</h2>
-        <p>Every fight is a spin of the <Link href="/wheels/">Fight wheel</Link>. Pick your Pokémon on the left and the opponent on the right; each side gets a slice the size of its BP, so a BP 8 Pokémon against a BP 4 one wins about two times in three. Press <i>×2 type advantage</i> for the side with the better type matchup to double its slice. The opponent can be another player&apos;s Pokémon, a Gym Leader, the Elite Four, or any custom or wild BP. Wild Pokémon can only be fought from the <a href="#encounters">Rare tier</a> up.</p>
+        <p>Every fight is a spin of the <Link href="/wheels/">Fight wheel</Link>. Pick your Pokémon on the left and the opponent on the right; each side gets a slice the size of its BP, so a BP 8 Pokémon against a BP 4 one wins about two times in three. Press <i>×2 type advantage</i> for the side with the better type matchup to double its slice. The opponent can be another player&apos;s Pokémon, a Gym Leader, or any custom or wild BP. Wild Pokémon can only be fought from the <a href="#encounters">Rare tier</a> up.</p>
         <p>The ⚔ button under the map controls lists every opponent at a glance.</p>
 
         <h3 id="gyms">Gym leaders</h3>
@@ -86,7 +86,7 @@ export default function WikiView() {
         </table>
 
         <h3 id="league">Elite Four and Champion</h3>
-        <p>At Victory Road, fight the Elite Four in order and then Champion Lance. Beat Lance and the result card offers to crown the winner Champion; past Champions stay in the Hall of Fame (Menu → Champion).</p>
+        <p>Move to Victory Road and open it on the map: the sidebar checks the player’s badges and starts the challenge. It takes all 8 badges and at least one healthy Pokémon. Then it is one way: pick any two of the Elite Four, beat them one at a time, and face Champion Lance. A Pokémon that loses faints, and the next one takes on the same opponent. A Revive in the bag brings a fainted Pokémon back, and a Focus Sash lets the one that just lost spin again; both are used up. If every Pokémon faints, the attempt fails and starts over. Beat Lance to become Champion; past Champions stay in the Hall of Fame, which is in the Menu on every page.</p>
         <table className="wtab">
           <thead><tr><th>Order</th><th>Trainer</th><th>Pokémon</th><th>BP</th></tr></thead>
           <tbody>{ELITE.map((x, i) => (

@@ -1,7 +1,7 @@
 'use client';
 // Wheels page: Event, Fight, Location, Item, Egg and wild-encounter wheels with results and an editor.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { P, WPRE, ENT, ELITE, ICOL, ITXT, WCOL, EGGCOL, EGGPAL } from '@/lib/data';
+import { P, WPRE, ENT, ICOL, ITXT, WCOL, EGGCOL, EGGPAL } from '@/lib/data';
 import {
   PI, DIA, DEXI, DEXN, abName, ITN, LEGS, spr, ico, sprN, pE, wEntries, onSpace, tierOf, canFightWild, pct, fmtBP, pn, myMons, oppList,
   entKeys, entIc, entName, ents, readyEgg, slotsUsed, reduceM, RADIO_W, isRadio, METEOR, TRADE_W, tradeTs, colOf, isAllOut, isSq, FRONTIER,
@@ -17,7 +17,7 @@ function useFight() {
   const ms = myMons(S);
   let me = ms.find(v => v.k === F.my);
   if (!me) { const mt = S.trainers.find(t => t.id === mover); me = ms.find(v => mt && v.t === mt && v.m.lead) || ms.find(v => mt && v.t === mt) || ms[0] || null; }
-  // Opponent: another player's Pokémon ('P:' + its key), a gym leader / Elite Four entry, or a custom/wild BP.
+  // Opponent: another player's Pokémon ('P:' + its key), a gym leader, or a custom/wild BP. The Elite Four have their own page.
   const pm = F.oppK?.startsWith('P:') && ms.find(v => 'P:' + v.k === F.oppK);
   const o = pm ? { k: F.oppK, l: pn(pm.t) + ' · ' + (DEXI[pm.m.id]?.n || ''), who: pn(pm.t), n: DEXI[pm.m.id]?.n || '', bp: pm.m.bp } : oppList(isAllOut(S)).find(x => x.k === F.oppK);
   const op = o || (F.opp != null ? { k: 'c', l: F.oppName || 'Opponent', who: F.oppWho || (F.oppName ? 'Wild' : 'Custom'), n: F.oppName, bp: F.opp } : null);
@@ -146,8 +146,7 @@ function Card({ pic, tint, title, meta, children }) {
 
 function Result({ spin }) {
   const g = useGame();
-  const { S, res, setRes, curW, col, loc, sel, F, placeRandom, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith, crown } = g;
-  const { me } = useFight();
+  const { S, res, setRes, curW, col, loc, sel, F, placeRandom, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith } = g;
   const [used, setUsed] = useState({});
   useEffect(() => setUsed({}), [res]);
   if (!res) return null;
@@ -185,11 +184,9 @@ function Result({ spin }) {
   if (res.w === 'event' && /meteor|aerodactyl/i.test(o.n)) return <PickReveal key={res.k} o={o} kind={/meteor/i.test(o.n) ? 'meteor' : 'abduct'} />;
   if (o.side) {
     const fr = F.oppK === 'c' && F.oppWho === FRONTIER ? F.oppName : '', sv = F.oppK === 'c' && F.entId && F.oppWho === ENT.silver.n;
-    const mine = o.side === 'me', champ = mine && F.oppK === 'E:' + (ELITE.length - 1) && me;
+    const mine = o.side === 'me';
     return (
-      <Card pic={o.rpic || o.ic ? <img src={o.rpic || o.ic} alt="" /> : null} tint={mine ? '#e2a613' : '#8d97ab'} title={`${mine ? o.n : o.lab || o.n} wins!`} meta={<span className="muted">{mine ? (fr ? `It evolves into ${fr}! Update it on the Party page.` : sv ? 'Silver is beaten and leaves the map.' : 'Your Pokémon takes this round.') : fr ? `${fr} wins. No evolution this time.` : 'The opponent takes this round.'}</span>}>
-        {champ && <button className="sm crownB" disabled={used.crown} onClick={() => { setUsed({ crown: 1 }); crown(me.t.id); }}>👑 Crown {pn(me.t)} Champion</button>}
-      </Card>
+      <Card pic={o.rpic || o.ic ? <img src={o.rpic || o.ic} alt="" /> : null} tint={mine ? '#e2a613' : '#8d97ab'} title={`${mine ? o.n : o.lab || o.n} wins!`} meta={<span className="muted">{mine ? (fr ? `It evolves into ${fr}! Update it on the Party page.` : sv ? 'Silver is beaten and leaves the map.' : 'Your Pokémon takes this round.') : fr ? `${fr} wins. No evolution this time.` : 'The opponent takes this round.'}</span>} />
     );
   }
   const x = o.n, dx = DEXN[x.toLowerCase()], it = ITN[x.toLowerCase()], wild = res.w.startsWith('enc-') && o.bp != null, tr = tierOf(o), leg = dx && LEGS.has(dx.id);

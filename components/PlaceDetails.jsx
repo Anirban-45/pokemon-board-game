@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ENT, ELITE, LEAD, TYPES, BADGES } from '@/lib/data';
 import TypeIcon from './TypeIcon';
-import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio, isAllOut, ALLOUT_BP, evosOf, FRONTIER_UP } from '@/lib/game';
+import { PI, ADJ, DEXI, spr, trImg, bimg, tyAb, fmtBP, pn, ents, entName, entIc, EGGN, kindLabel, slotsUsed, RADIO_W, isRadio, isAllOut, ALLOUT_BP, evosOf, FRONTIER_UP, E4_NEED, leagueOf, gateOf } from '@/lib/game';
 import { useGame } from './GameProvider';
 
 export const Tags = ({ d }) => d.t.map(x => <span key={x} className="tag tylab" style={{ background: TYPES[x] }} title={x}><TypeIcon t={x} />{tyAb(x)}</span>);
@@ -22,6 +22,28 @@ function EliteCard() {
         </div>); })}</div>
     </div>
   );
+}
+
+/** The badge gate: checks the players standing at Victory Road and starts the challenge. */
+function LeagueGate() {
+  const { S, loc, col, mover, go, leagueStart } = useGame(), L = leagueOf(S);
+  const [who, setWho] = useState('');
+  const here = S.trainers.filter(x => loc(x) === 'victory');
+  const t = here.find(x => x.id === who) || here.find(x => gateOf(S, x).ok) || here.find(x => x.id === mover) || here[0];
+  if (L && !L.run.done) return (
+    <div className="enc e4enc"><div><b>Fight the Elite Four</b><div className="encNote">{pn(L.t)} is in the challenge</div></div>
+      <button className="sm encGo" onClick={() => go('/elite-four/')}>Continue the challenge</button></div>);
+  const g = t && gateOf(S, t), miss = t ? BADGES.filter((_, i) => !t.badges?.[i]) : [];
+  return (
+    <div className="enc e4enc"><div><b>Fight the Elite Four</b><div className="encNote">Beat {E4_NEED} of the 4, then Champion Lance</div></div>
+      {!t ? <p className="e4why">Move a player here to check their badges. All 8 are needed to enter.</p> : <>
+        {here.length > 1 && <div className="row" role="group" aria-label="Who is challenging the Elite Four">{here.map(x => { const c = col(x, S.trainers.indexOf(x)), on = x === t; return <button key={x.id} className="sm" aria-pressed={on} style={{ background: on ? c : 'transparent', borderColor: c, color: on ? '#fff' : 'var(--ink)' }} onClick={() => setWho(x.id)}>{pn(x)}</button>; })}</div>}
+        <div className="e4badges">{BADGES.map((b, i) => <img key={b} className={t.badges?.[i] ? 'on' : ''} src={bimg(i)} alt={b + (t.badges?.[i] ? ' Badge earned' : ' Badge missing')} title={b + ' Badge'} />)}</div>
+        <p className={'e4why' + (g.ok ? '' : ' no')}>{g.badges < 8 ? <><b>{pn(t)} has {g.badges} of 8 badges.</b> {miss.length > 3 ? miss.length + ' still missing.' : 'Missing: ' + miss.join(', ') + '.'}</>
+          : !g.alive ? <><b>{pn(t)} has no Pokémon that can battle.</b> Revive one first.</>
+          : <><b>{pn(t)} has all 8 badges.</b> It’s one way: no moving on the map until the challenge ends.</>}</p>
+        <button className={'sm encGo' + (g.ok ? ' red' : '')} disabled={!g.ok} onClick={() => leagueStart(t.id)}>{g.ok ? 'Start the challenge' : 'Gate closed'}</button></>}
+    </div>);
 }
 
 function LeaderCard({ p }) {
@@ -129,9 +151,9 @@ export default function PlaceDetails() {
       <EntBlock id={sel} />
       {sel === 'frontier' && <FrontierCard id={sel} />}
       {p.g && <LeaderCard p={p} />}
-      {p.k === 'elite' && <EliteCard />}
+      {p.k === 'elite' && <><LeagueGate /><EliteCard /></>}
       {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} off={noGym} />
-        : p.k === 'elite' ? <WheelCard w="fight" title="Fight the Elite Four" opp="E:0" />
+        : p.k === 'elite' ? null
         : p.k === 'town' ? <WheelCard w="item" title="Item wheel" />
         : (isRadio(S) ? <WheelCard w={RADIO_W} title="Radio Broadcast wheel" note="Every wild Pokémon can appear this turn" off={noCatch} />
           : <WheelCard w={'enc-' + p.id} title="Encounter wheel" off={noCatch} />)}
