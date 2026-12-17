@@ -16,8 +16,8 @@ function EliteCard() {
       <div className="elist">{ELITE.map((x, i) => { const d = DEXI[x.id]; return (
         <div key={x.s} className={'erow' + (x.r === 'Champion' ? ' champ' : '')}>
           <img className="etr" src={trImg(x.s)} alt="" />
-          <div className="eme"><span className="muted">{x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)}</span><b>{x.n}</b></div>
-          <div className="emline"><img className="emon" src={spr(d.id)} alt="" /><b>{d.n}</b><div className="mty" style={{ justifyContent: 'start' }}><Tags d={d} /></div></div>
+          <img className="emon" src={spr(d.id)} alt="" />
+          <div className="eme"><div><b>{x.n}</b><span className="muted">{x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)}</span></div><span>{d.n}</span></div>
           <span className="lbp">BP {fmtBP(x.bp)}</span>
         </div>); })}</div>
     </div>

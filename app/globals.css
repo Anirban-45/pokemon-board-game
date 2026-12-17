@@ -120,11 +120,11 @@ body.map-on .foot{display:none}
 .lname{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;line-height:1.1}
 .lchips{display:flex;gap:6px;margin-top:6px;align-items:center}.lchips .chip{display:inline-flex;align-items:center;height:26px;line-height:1;padding:0 10px;font-size:12px;letter-spacing:.03em}.bchip{gap:6px;background:#2a2d55}.lchips .bchip{padding:0 11px 0 4px}.bchip img{width:20px;height:20px;object-fit:contain;display:block}
 .elist{display:grid;gap:8px}
-.erow{display:grid;grid-template-columns:50px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:2px;background:var(--panel);border-radius:14px;padding:8px 12px 8px 6px}.erow .etr{grid-row:1/3}.erow .lbp{grid-row:1;grid-column:3}.erow .emline{grid-column:2/4}.emline{display:flex;align-items:center;gap:6px;min-width:0}.emline b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.emline .mty{flex:none;gap:2px}.emline .tag{font-size:9.5px;padding:1px 5px}.erow .lbp{padding:4px 9px;font-size:13px}.erow{column-gap:8px!important;padding-right:9px!important}
+.erow{display:grid;grid-template-columns:48px 50px minmax(0,1fr) auto;column-gap:4px;align-items:center;background:var(--panel);border-radius:14px;padding:5px 9px 5px 5px}.erow .lbp{padding:4px 9px;font-size:13px}
 .erow.champ{background:color-mix(in srgb,var(--gold) 28%,var(--panel))}
-.etr{width:50px;height:50px;image-rendering:pixelated}
-.eme{display:flex;align-items:baseline;gap:6px;line-height:1.15}.eme .muted{white-space:nowrap}.eme b{order:-1}.emn{display:grid;gap:4px;line-height:1.15}.emn b{font-size:14px}.eme .muted{font-size:11px}.eme b{font-size:15px}
-.emon{width:34px;height:34px;margin:-6px -2px -6px -4px;image-rendering:pixelated}
+.etr{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+.eme{display:grid;gap:3px;line-height:1.15;margin-left:4px;min-width:0;font-size:14px;font-weight:600}.eme div{display:flex;align-items:baseline;gap:5px;white-space:nowrap}.eme b{font-size:15px}.eme .muted{font-size:11px;font-weight:400}.emn{display:grid;gap:4px;line-height:1.15}.emn b{font-size:14px}
+.emon{width:50px;height:50px;box-sizing:border-box;object-fit:cover;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;image-rendering:pixelated}.champ .emon{border-color:var(--gold)}
 .emn{display:grid;gap:2px;line-height:1.1}.emn b{font-size:13px}
 .lmons{display:grid;gap:6px}
 .lmon{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:12px;padding:4px 12px 4px 4px}
