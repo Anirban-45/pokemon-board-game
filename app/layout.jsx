@@ -1,4 +1,5 @@
 import './globals.css';
+import './pixel.css';
 import Shell from '@/components/Shell';
 import VisitCounter from '@/components/VisitCounter';
 import { SITE_URL, SITE_NAME, HOME_TITLE, SITE_DESC, KEYWORDS, PAGES, OG_IMAGE } from '@/lib/site';
@@ -58,7 +59,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+2:wght@400;600;700&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=M+PLUS+2:wght@400;600;700&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
       </head>
       <body>
         <Shell>{children}</Shell>
