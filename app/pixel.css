@@ -1,8 +1,10 @@
 /* Pixel skin (experiment, branch ui-pixel). Loaded after globals.css and only overrides it:
    sharp corners, chunky dark outlines, hard drop shadows, bevelled buttons and light stripe/checker textures.
    Delete the import in app/layout.jsx to go back to the v1.0 look. */
+/* m5x7 by Daniel Linssen (managore.itch.io/m5x7), CC0. Served from the site itself. */
+@font-face{font-family:"m5x7";src:url("./fonts/m5x7.ttf") format("truetype");font-display:swap}
 :root{
-  --disp:"Press Start 2P",monospace;          /* display font: headings, tabs, labels */
+  --disp:"m5x7",monospace;                /* display font: headings, tabs, labels */
   --edge:light-dark(#1b1d33,#0b0b0c);           /* outline and hard shadow */
   --hi:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)); /* bevel highlight */
   --lo:rgba(0,0,0,.22);                          /* bevel shade */
@@ -86,12 +88,12 @@ select.wchip{border-width:2px}
    by its lowercase height, never fake a bold, and give lines a little more room. */
 body{font-synthesis-weight:none}
 h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b,.dlast b,.vbp,.vsb,.vpct,.wres .big,.tkn,.chi,nav a,#toast,.lbp,.chip{
-  font-size-adjust:ex-height .47;font-weight:400!important;letter-spacing:0;line-height:1.3}
-nav a,#toast,.lbp,.chip,.ts-ev b{font-size-adjust:ex-height .52}
+  font-size-adjust:ex-height .56;font-weight:400!important;letter-spacing:0;line-height:1.3}
+nav a,#toast,.lbp,.chip,.ts-ev b{font-size-adjust:ex-height .6}
 
 /* ---- Fills: every button is a solid block, never just an outline ---- */
-.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background:light-dark(#efe9dd,#38383e);color:var(--ink)}
-.ghost:hover,.wchip:not([aria-pressed=true]):hover{background:light-dark(#e4ddcd,#424249);filter:none}
+.ghost,.btn.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background:light-dark(#efe9dd,#38383e);color:var(--ink);border-color:var(--edge)}
+.ghost:hover,.btn.ghost:hover,.wchip:not([aria-pressed=true]):hover{background:light-dark(#e4ddcd,#424249);filter:none}
 .hb{background:rgba(0,0,0,.22);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);margin-bottom:3px}
 .hb:hover{background:rgba(0,0,0,.32)}
 #menuB[aria-expanded=true]{background:#fff;color:var(--red)}

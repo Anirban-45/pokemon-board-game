@@ -2,7 +2,7 @@
    IDEA a folding region map + trainer cards from a tabletop box set, set in Johto's shrine-town colours
    PICTURE a flat, bright board-game Johto map with routes, towns and a party pin that moves as you play
    COLOUR white / night indigo ground, vermilion lead, indigo support, gold for badges
-   TYPE Press Start 2P display, M PLUS 2 map labels, Manrope text (pixel skin in pixel.css)
+   TYPE m5x7 display, M PLUS 2 map labels, Manrope text (pixel skin in pixel.css)
    LAYOUT vermilion band with title and tabs; map wide with place card beside it; stacks below 860px */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1c1c1f);--ink:light-dark(#1b1d33,#f1ece2);--mute:light-dark(#5d6078,#b2b2b8);--red:light-dark(#cf3a24,#e9563f);--ind:light-dark(#1f2a5a,#3a4170);--gold:light-dark(#d9a21c,#f0c04a);--panel:light-dark(#f7f2ea,#27272b);--line:light-dark(#e2dacd,#3b3b42);--sea:light-dark(#bfe0ef,#183660);--sea2:light-dark(#93c9e2,#0f2448);--land:light-dark(#efe5c2,#2f3d3b);--land2:light-dark(#d8ca93,#243130);--tree:light-dark(#6fa45c,#3f7350);--rock:light-dark(#a7866a,#76645a);--hp:#3fae5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
