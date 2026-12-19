@@ -8,7 +8,7 @@
   --edge:light-dark(#1b1d33,#121214);           /* outline and hard shadow */
   --hi:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)); /* bevel highlight */
   --lo:rgba(0,0,0,.22);                          /* bevel shade */
-  --stripe:light-dark(rgba(27,29,51,.02),rgba(255,255,255,.016));
+  --stripe:light-dark(rgba(120,84,30,.035),rgba(255,255,255,.016));
   --chk:light-dark(rgba(27,29,51,.022),rgba(255,255,255,.014));
   --px-sh:4px 4px 0 var(--edge);
   --px-bevel:inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--hi);
@@ -92,8 +92,8 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 nav a,#toast,.lbp,.chip,.ts-ev b:not(.none){font-size-adjust:ex-height .6}
 
 /* ---- Fills: every button is a solid block, never just an outline ---- */
-.ghost,.btn.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background-color:light-dark(#efe9dd,#3e3e45);color:var(--ink);border-color:var(--edge)}
-.ghost:hover,.btn.ghost:hover,.wchip:not([aria-pressed=true]):hover{background-color:light-dark(#e4ddcd,#48484f);filter:none}
+.ghost,.btn.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background-color:light-dark(#ecdfc6,#3e3e45);color:var(--ink);border-color:var(--edge)}
+.ghost:hover,.btn.ghost:hover,.wchip:not([aria-pressed=true]):hover{background-color:light-dark(#e2d2b4,#48484f);filter:none}
 .hb{background:rgba(0,0,0,.22);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);margin-bottom:3px}
 .hb:hover{background:rgba(0,0,0,.32)}
 #menuB[aria-expanded=true]{background:#fff;color:var(--red)}
@@ -118,7 +118,7 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 .ts-evd{color:var(--ink);opacity:.75}
 .tstrip small{color:var(--ink);opacity:.7}
 .tseg{border:2px solid var(--edge);background:var(--bg)}
-.tseg button{border:0;background:light-dark(#efe9dd,#3e3e45)}
+.tseg button{border:0;background:light-dark(#ecdfc6,#3e3e45)}
 .tseg button:disabled{opacity:.45}
 
 /* ---- Fight setup: two trainer boxes with a coloured name bar and a VS badge ---- */
@@ -142,3 +142,30 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 
 /* Map place names in the pixel font, with the white outline kept so they read over the art. */
 #map text.lb{font-family:var(--disp);font-weight:400;font-size-adjust:ex-height .5;letter-spacing:0;stroke-width:9px}
+
+/* ---- Cosy board look: warm beige checkerboard like a table top, warm cream panels ---- */
+body{background:conic-gradient(light-dark(#ebdec4,rgba(255,255,255,.014)) 25%,transparent 0 50%,light-dark(#ebdec4,rgba(255,255,255,.014)) 0 75%,transparent 0) 0 0/40px 40px,light-dark(#f2e8d4,var(--bg))}
+.card,.pempty,.drawer,.hmenu,.tstrip{background-color:var(--panel)}
+
+/* Map place names: a touch heavier. */
+#map text.lb{text-shadow:1.6px 0 0 currentColor}
+
+/* Map turn box: even padding on both halves. */
+.tw{padding:8px 10px 8px 12px}
+.tev{padding:8px 14px 8px 12px}
+.twn{gap:4px;margin-top:4px}
+.twn button{border:2px solid var(--edge);background:light-dark(#ecdfc6,#3e3e45)}
+.twn button:disabled{opacity:.4}
+
+/* Fainted toggle: same gap from the top and the right of the card. */
+.fnt{top:39px}.slot .fnt{top:38px}
+
+/* Menu: Hall of Fame stands out as the goal of the game. */
+#champB{background:color-mix(in srgb,var(--gold) 18%,transparent);box-shadow:inset 4px 0 0 var(--gold);margin-bottom:4px}
+#champB:hover,#champB:focus-visible{background:color-mix(in srgb,var(--gold) 30%,transparent);box-shadow:inset 4px 0 0 var(--gold)}
+#champB svg{color:light-dark(#a87a0c,var(--gold))}
+
+/* White text on coloured chips: a small dark drop so it reads on light colours too. */
+.chip{text-shadow:.07em 0 0 currentColor,1px 1px 0 rgba(0,0,0,.35)}
+.tag,.tyc,.lbp,.csoon span{text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+.whd>small{color:rgba(255,255,255,.85)!important}

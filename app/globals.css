@@ -4,7 +4,7 @@
    COLOUR white / night indigo ground, vermilion lead, indigo support, gold for badges
    TYPE m5x7 display, m5x7 map labels, Manrope text (pixel skin in pixel.css)
    LAYOUT vermilion band with title and tabs; map wide with place card beside it; stacks below 860px */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#232326);--ink:light-dark(#1b1d33,#e4e0d8);--mute:light-dark(#5d6078,#a9a9b1);--red:light-dark(#cf3a24,#e9563f);--ind:light-dark(#1f2a5a,#3a4170);--gold:light-dark(#d9a21c,#f0c04a);--panel:light-dark(#f7f2ea,#2e2e33);--line:light-dark(#e2dacd,#46464e);--sea:light-dark(#bfe0ef,#183660);--sea2:light-dark(#93c9e2,#0f2448);--land:light-dark(#efe5c2,#2f3d3b);--land2:light-dark(#d8ca93,#243130);--tree:light-dark(#6fa45c,#3f7350);--rock:light-dark(#a7866a,#76645a);--hp:#3fae5a}
+:root{color-scheme:light dark;--bg:light-dark(#fffaf1,#232326);--ink:light-dark(#1b1d33,#e4e0d8);--mute:light-dark(#655d56,#a9a9b1);--red:light-dark(#cf3a24,#e9563f);--ind:light-dark(#1f2a5a,#3a4170);--gold:light-dark(#d9a21c,#f0c04a);--panel:light-dark(#f4e9d5,#2e2e33);--line:light-dark(#dccbab,#46464e);--sea:light-dark(#bfe0ef,#183660);--sea2:light-dark(#93c9e2,#0f2448);--land:light-dark(#efe5c2,#2f3d3b);--land2:light-dark(#d8ca93,#243130);--tree:light-dark(#6fa45c,#3f7350);--rock:light-dark(#a7866a,#76645a);--hp:#3fae5a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
