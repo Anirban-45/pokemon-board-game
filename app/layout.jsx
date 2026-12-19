@@ -59,7 +59,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=M+PLUS+2:wght@400;600;700&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=M+PLUS+2:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
       </head>
       <body>
         <Shell>{children}</Shell>

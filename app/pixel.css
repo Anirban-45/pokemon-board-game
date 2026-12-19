@@ -2,6 +2,7 @@
    sharp corners, chunky dark outlines, hard drop shadows, bevelled buttons and light stripe/checker textures.
    Delete the import in app/layout.jsx to go back to the v1.0 look. */
 :root{
+  --disp:"Press Start 2P",monospace;          /* display font: headings, tabs, labels */
   --edge:light-dark(#1b1d33,#05060f);           /* outline and hard shadow */
   --hi:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)); /* bevel highlight */
   --lo:rgba(0,0,0,.22);                          /* bevel shade */
@@ -23,27 +24,35 @@ h1,h2,h3{letter-spacing:0;line-height:1.1}
 header{background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 12px,transparent 12px 24px),var(--red)!important;border-bottom:5px solid var(--edge);box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .lmark{border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
 .logo:hover .lmark{transform:none}
-nav a{border:3px solid transparent;font-family:"Pixelify Sans",sans-serif;font-weight:600;font-size:17px}
+nav a{border:3px solid transparent;font-family:var(--disp)}
 nav a:hover{background:rgba(0,0,0,.14)}
-nav a[aria-current]{background:#fff;color:var(--red);border-color:var(--edge);box-shadow:3px 3px 0 var(--edge),inset -3px -3px 0 rgba(0,0,0,.12)}
+nav a[aria-current]{background:#fff;color:var(--red);border-color:var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 
-/* Buttons: bevelled blocks with a hard shadow that press down when clicked. */
-button,.btn{border:3px solid var(--edge);box-shadow:var(--px-bevel),3px 3px 0 var(--edge);font-family:"Pixelify Sans",sans-serif;font-weight:600;letter-spacing:.01em;transition:transform .06s,box-shadow .06s,filter .15s}
-button:hover{filter:brightness(1.1)}
-button:active:not(:disabled),.btn:active{transform:translate(2px,2px);box-shadow:var(--px-bevel),1px 1px 0 var(--edge);scale:1!important}
-button:disabled{box-shadow:var(--px-bevel);filter:saturate(.6)}
+/* Buttons: flat blocks with a dark outline and a solid "key" edge underneath that sinks when pressed.
+   Only real action buttons get this (plain, red, ghost, small, gold). Text links, icon buttons, cards and
+   tiles that happen to be <button>s keep their own look. */
+:where(button:not([class]),button.red,button.ghost,button.sm,button.crownB,a.btn):not(.mx,.link,.mi,.hb,.ib,.fnt,.evx,.avrm,.mbat,.open-d,.wspin,.die,.mc,.bd,.ball,.mb,.bc,.e4mon,.e4foe,.x2b,.wchip,.tseg button,.twn button,.mctl button){
+  border:2px solid var(--edge);box-shadow:inset 0 -3px 0 var(--lo),0 3px 0 var(--edge);margin-bottom:3px;transition:transform .06s,box-shadow .06s,filter .15s}
+:where(button:not([class]),button.red,button.ghost,button.sm,button.crownB,a.btn):not(.mx,.link,.mi,.hb,.ib,.fnt,.evx,.avrm,.mbat,.open-d,.wspin,.die,.mc,.bd,.ball,.mb,.bc,.e4mon,.e4foe,.x2b,.wchip,.tseg button,.twn button,.mctl button):active:not(:disabled){
+  transform:translateY(3px);box-shadow:inset 0 -1px 0 var(--lo),0 0 0 var(--edge);scale:1!important}
+button:disabled{box-shadow:none!important;transform:none!important}
 button.ghost{background:var(--bg);color:var(--ink);border-color:var(--edge)}
-button.sm{border-width:2px;box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 var(--hi),2px 2px 0 var(--edge)}
-button.sm:active:not(:disabled){box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 var(--hi),0 0 0 var(--edge)}
 .crownB{background:var(--gold)!important;color:#1b1d33!important}
-.mi,.mi:active:not(:disabled){border:0;box-shadow:none;transform:none;font-family:inherit}
 .mi:hover,.mi:focus-visible{background:var(--panel);box-shadow:inset 3px 0 0 var(--red)}
-.wspin{box-shadow:0 0 0 4px #fff,4px 4px 0 4px var(--edge)!important;font-family:"Pixelify Sans",sans-serif!important}
-.wspin:active:not(:disabled){transform:translate(-50%,-50%)!important}
+.wspin{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--edge)!important}
+/* Header buttons: square frames on the red band. */
+.hb{border:2px solid rgba(255,255,255,.7)}
+#menuB[aria-expanded=true]{border-color:var(--edge)}
+/* Map controls, close buttons and the turn arrows: square, outlined, no shadow. */
+.stage .mctl{border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.stage .mctl button+button{border-top:2px solid var(--edge)}
+.open-d{border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.mx{border:2px solid var(--edge);box-shadow:none}
+.tseg button,.twn button{border:2px solid var(--line)}
+.link{font-family:inherit}
 
-/* Pill-style choices become small pixel blocks. */
-.wchip,.x2b{border:2px solid var(--edge);box-shadow:inset -2px -2px 0 var(--lo),inset 2px 2px 0 var(--hi),2px 2px 0 var(--edge)}
-.wchip[aria-pressed=true],.x2b[aria-pressed=true]{transform:translate(2px,2px);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 var(--edge)}
+/* Choices (wheel tabs, ×2 toggles): outlined blocks; the chosen one is filled. */
+.wchip,.x2b{border:2px solid var(--edge)}
 
 /* Panels: outlined, hard-shadowed boxes with a faint diagonal stripe. */
 .card,.drawer,.turnw,.mover,.hmenu,.leader,.enc,.tstrip{border:3px solid var(--edge)!important;box-shadow:var(--px-sh),inset 3px 3px 0 var(--hi)!important;background-image:repeating-linear-gradient(135deg,var(--stripe) 0 14px,transparent 14px 28px)}
@@ -53,11 +62,11 @@ button.sm:active:not(:disabled){box-shadow:inset -2px -2px 0 var(--lo),inset 2px
 .leader,.enc{box-shadow:3px 3px 0 var(--edge),inset 3px 3px 0 var(--hi)!important}
 dialog{border:4px solid var(--edge);box-shadow:8px 8px 0 var(--edge)}
 dialog::backdrop{background:rgba(10,12,30,.6)}
-#toast{border:3px solid var(--edge);box-shadow:4px 4px 0 var(--edge);font-family:"Pixelify Sans",sans-serif}
+#toast{border:3px solid var(--edge);box-shadow:4px 4px 0 var(--edge);font-family:var(--disp)}
 
 /* Small labels: flat blocks with a bottom shade. */
 .chip,.lbp,.tag,.tyc,.mvs,.csoon span{box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.lbp,.chip{font-family:"Pixelify Sans",sans-serif;font-weight:600;letter-spacing:.02em}
+.lbp,.chip{font-family:var(--disp)}
 
 /* Form fields: sunken boxes. */
 input,select,textarea{border:3px solid var(--edge);box-shadow:inset 3px 3px 0 rgba(0,0,0,.08)}
@@ -72,3 +81,10 @@ select.wchip{border-width:2px}
 .chero{border-bottom:4px solid var(--edge)!important;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 14px,transparent 14px 28px),radial-gradient(circle at 50% 0,#fff3c4,transparent 70%),linear-gradient(#f3cf5a,#d9a21c)!important}
 .cteam img{border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
 .foot{border-top:3px solid var(--edge)}
+
+/* Display font (Press Start 2P) is very wide and only has one weight. Shrink it to match the text size
+   by its lowercase height, never fake a bold, and give lines a little more room. */
+body{font-synthesis-weight:none}
+h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b,.dlast b,.vbp,.vsb,.vpct,.wres .big,.tkn,.chi,nav a,#toast,.lbp,.chip{
+  font-size-adjust:ex-height .47;font-weight:400!important;letter-spacing:0;line-height:1.3}
+nav a,#toast,.lbp,.chip,.ts-ev b{font-size-adjust:ex-height .52}
