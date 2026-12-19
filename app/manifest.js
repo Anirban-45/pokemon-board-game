@@ -11,7 +11,7 @@ export default function manifest() {
     start_url: '.',
     scope: '.',
     display: 'standalone',
-    background_color: '#1c1c1f',
+    background_color: '#232326',
     theme_color: '#cf3a24',
     categories: ['games', 'entertainment'],
     icons: [

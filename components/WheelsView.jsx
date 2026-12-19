@@ -106,7 +106,7 @@ function Wheel({ its, rot, quick, spinning }) {
   const { me } = useFight();
   const n = its.length;
   if (!n) return (
-    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="var(--ink)" strokeWidth="4" /><text textAnchor="middle" y="46" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : curW === TRADE_W ? 'Add players first' : 'No entries yet'}</text></g>
+    <g id="wheel"><circle r="100" fill="var(--panel)" stroke="var(--ink)" strokeWidth="4" /><circle r="74" fill="none" stroke="var(--line)" strokeWidth="2" strokeDasharray="6 6" /><circle r="36" fill="none" stroke="var(--line)" strokeWidth="2" strokeDasharray="4 5" /><text textAnchor="middle" y="-50" fontSize="10" fill="var(--mute)">{curW === 'fight' ? (me ? 'Enter the opponent BP' : 'Pick your Pokémon') : curW === TRADE_W ? 'Add players first' : 'No entries yet'}</text></g>
   );
   if (curW === 'fight') { let acc = 0; const tot = its[0].ew + its[1].ew; its.forEach(o => { o.a0 = acc; o.sp = o.ew / tot * 360; acc += o.sp; }); }
   const fs = n <= 8 ? 9 : n <= 14 ? 7.5 : 6.5, pt = a => [Math.sin(a * Math.PI / 180) * 100, -Math.cos(a * Math.PI / 180) * 100];
