@@ -379,3 +379,5 @@ html body .tseg button:last-child{padding-right:2px}
   html body .ts-turn .tseg button{width:40px;height:40px}
   html body .ts-turn .tseg b{min-width:50px}
 }
+/* Turn arrows: no shrink on press, pressed-in look instead */
+html body .tseg button:active:not(:disabled),html body .twn button:active:not(:disabled){scale:none!important;transform:none;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important}
