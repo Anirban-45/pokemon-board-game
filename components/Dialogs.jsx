@@ -19,6 +19,33 @@ function Dialog({ open, onClose, className, labelledBy, children }) {
   return <dialog ref={r} className={className} aria-labelledby={labelledBy} onClose={onClose} onClick={ev => { if (ev.target === ev.currentTarget) r.current?.close(); }}>{open ? children : null}</dialog>;
 }
 
+/** First visit: a short hello with a running Suicune; the full guide is one click away. */
+function Hello() {
+  const { S, dlg, setDlg, setEdit, addSample } = useGame(), fresh = !S.trainers.length;
+  const close = to => { try { localStorage.setItem('pbg.seen', '1'); } catch {} setDlg(to || null); };
+  return (
+    <Dialog open={dlg === 'hello'} onClose={() => dlg === 'hello' && close()} className="xdlg wl-dlg" labelledBy="hdt">
+      <div className="wl-wrap">
+        <div className="wl-top">
+          <img className="wl-logo" src={LOGO} alt="" />
+          <small>Welcome to</small>
+          <h3 id="hdt">Pokémon Regions</h3>
+          <p>A board game companion for Johto. Gather your friends, catch Pokémon and race to become Champion.</p>
+          <div className="wl-act">{fresh
+            ? <><button className="red" onClick={() => { close(); setEdit('new'); }}>Add the first player</button><button className="ghost" onClick={() => { close(); addSample(); }}>Try a sample game</button></>
+            : <button className="red" onClick={() => close()}>Let&apos;s play</button>}</div>
+          <button className="link wl-how" onClick={() => close('welcome')}>How to play</button>
+        </div>
+        <div className="wl-scene" aria-hidden="true">
+          <div className="wl-sky" /><div className="wl-hills" /><div className="wl-grass" />
+          <i className="wl-wind" /><i className="wl-wind" /><i className="wl-wind" />
+          <img className="wl-sui" src={spr(245)} alt="" />
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 function Welcome() {
   const { S, dlg, setDlg, setEdit, addSample } = useGame(), fresh = !S.trainers.length;
   const close = to => { try { localStorage.setItem('pbg.seen', '1'); } catch {} setDlg(to || null); };
@@ -276,5 +303,5 @@ function MonPick() {
 
 export default function Dialogs() {
   const { party } = useGame();
-  return <><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Confetti run={party} /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
+  return <><Hello /><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Confetti run={party} /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
 }

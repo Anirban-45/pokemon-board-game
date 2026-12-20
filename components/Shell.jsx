@@ -29,7 +29,7 @@ function Frame({ children }) {
   // Leaving the map closes Place details, so coming back shows the whole map. Links to a place still open it.
   useEffect(() => { if (!onMap) setDrawer(false); }, [onMap, path, setDrawer]);
   useEffect(() => {
-    try { if (!localStorage.getItem('pbg.seen')) { const t = setTimeout(() => setDlg(d => d || 'welcome'), 400); return () => clearTimeout(t); } } catch {}
+    try { if (!localStorage.getItem('pbg.seen')) { const t = setTimeout(() => setDlg(d => d || 'hello'), 400); return () => clearTimeout(t); } } catch {}
   }, [setDlg]);
   return (
     <>

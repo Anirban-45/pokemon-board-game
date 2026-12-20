@@ -213,3 +213,34 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 
 /* Party card location: the old "At …" label on one line; PartyView hides it when it would touch the avatar. */
 .avp .pmeta{white-space:nowrap;max-width:none}
+
+/* ---- First-visit hello: short welcome with a running Suicune scene underneath ---- */
+.wl-dlg{max-width:min(460px,calc(100vw - 24px))}
+.wl-wrap{display:grid;max-height:calc(100dvh - 32px);overflow:auto}
+.wl-top{padding:26px 24px 20px;text-align:center;display:grid;justify-items:center;gap:6px}
+.wl-logo{width:64px;height:64px;background:#fff;border:3px solid var(--edge);border-radius:50%!important;padding:5px;image-rendering:pixelated;box-shadow:3px 3px 0 var(--edge);margin-bottom:4px}
+.wl-top small{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.wl-top h3{font-size:clamp(28px,7vw,36px);margin:0}
+.wl-top p{color:var(--mute);max-width:34ch;margin:2px 0 10px;line-height:1.45}
+.wl-act{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wl-how{margin-top:6px;font-size:14px;font-weight:700}
+.wl-scene{position:relative;height:156px;overflow:hidden;border-top:4px solid var(--edge);
+  background:linear-gradient(#1b2150 0%,#2f3c86 55%,#5867b3 82%,#8f86c4 100%)}
+.wl-scene>*{position:absolute;left:0;right:0}
+.wl-sky{inset:0;opacity:.9;background-image:
+  radial-gradient(1.6px 1.6px at 14px 18px,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 70px 42px,#dfe6ff 99%,transparent),
+  radial-gradient(1.6px 1.6px at 118px 12px,#fff 99%,transparent),radial-gradient(1px 1px at 160px 56px,#cfd8ff 99%,transparent);
+  background-size:180px 80px;animation:hpanS 60s linear infinite}
+.wl-hills{bottom:34px;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 64' shape-rendering='crispEdges'%3E%3Cpath d='M0 64V40h16v-8h16v-8h16v-8h16v8h16v8h16v8h24v-8h16v-8h16v-8h16v8h16v8h16v8h16v16z' fill='%23283573'/%3E%3C/svg%3E") repeat-x 0 100%/240px 64px;animation:hpanH 9s linear infinite}
+.wl-grass{bottom:0;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' shape-rendering='crispEdges'%3E%3Crect width='32' height='36' fill='%232f6f3a'/%3E%3Crect y='0' width='32' height='6' fill='%233f8a47'/%3E%3Crect x='4' y='6' width='4' height='4' fill='%233f8a47'/%3E%3Crect x='20' y='6' width='4' height='6' fill='%233f8a47'/%3E%3Crect x='12' y='18' width='4' height='4' fill='%23255a2f'/%3E%3Crect x='26' y='26' width='4' height='4' fill='%23255a2f'/%3E%3C/svg%3E") repeat-x 0 0/32px 36px;border-top:3px solid #1d4a26;animation:hpanG .45s linear infinite}
+.wl-wind{left:auto;right:auto;height:2px;width:70px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75));animation:hwind 1.2s linear infinite}
+.wl-wind:nth-of-type(1){top:44px;animation-delay:-.2s}
+.wl-wind:nth-of-type(2){top:78px;width:46px;animation-delay:-.7s;animation-duration:.9s}
+.wl-wind:nth-of-type(3){top:104px;animation-delay:-1s;animation-duration:1.4s}
+.wl-sui{left:50%;right:auto;bottom:22px;width:116px;margin-left:-58px;image-rendering:pixelated;filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));animation:hbob .34s steps(2,jump-none) infinite}
+@keyframes hpanS{to{background-position-x:180px}}
+@keyframes hpanH{to{background-position-x:240px}}
+@keyframes hpanG{to{background-position-x:32px}}
+@keyframes hwind{from{transform:translateX(-90px)}to{transform:translateX(520px)}}
+@keyframes hbob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.wl-sky,.wl-hills,.wl-grass,.wl-wind,.wl-sui{animation:none}.wl-wind{display:none}}
