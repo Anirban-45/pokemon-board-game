@@ -101,7 +101,6 @@ function Battles() {
   const ao = isAllOut(S), gyms = P.filter(p => p.g).sort((a, b) => a.g[2] - b.g[2]);
   const go = id => { setDlg(null); showPlace(id); };
   const evs = (WPRE.event?.e || []).map(e => pE(e).n);
-  const legend = [['Lugia', 'whirl', 10], ['Ho-Oh', 'indigo', 10], ['Articuno', 'icepath', 10], ['Zapdos', 'r45', 10], ['Moltres', 'indigo', 10], ['Celebi', null, 10]];
   const PIN = <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></g></svg>;
   const Row = ({ img, pix, top, name, tag, sub, bp, bpl, at, note }) => (
     <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b><span className="bnm">{name}</span>{tag}</b>{sub && <span>{sub}</span>}</div>
@@ -116,16 +115,12 @@ function Battles() {
           <Row key={p.id} img={trImg(L.s)} top={<><img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} tag={<span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span>} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note='' at={p.id} />); })}</div>
         <h4>Elite Four and Champion</h4>
         <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
-        <h4>Map threats</h4>
+        <h4>Rivals & wild threats</h4>
         <div className="bgrid2">
           <Row img={entIc({ k: 'silver' })} top="Rival Battle event" name="Silver" sub="Crobat · blocks players who run into him" bp={ENT.silver.bp} />
           <Row img={entIc({ k: 'rocket' })} top="Team Rocket event" name="Team Rocket" sub="Can't be fought: steals your lead Pokémon" />
           <Row img={entIc({ k: 'sudo' })} pix top="Strange Tree event" name="Sudowoodo" sub="Can't be fought: blocks the space" />
-        </div>
-        <h4>Legendary Pokémon you can catch</h4>
-        <div className="bgrid2">
-          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="WILD BEASTS event · roams" name={ENT[k].n} sub="Beat it on its spot to catch it" bp={ENT[k].bp} />)}
-          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Encounter wheel · very rare' : 'Egg wheel · very rare'} name={n} sub={at ? 'Can turn up as a wild encounter' : 'Hatches from an egg'} bp={bp} at={at} />; })}
+          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="Wild Beasts event · roams" name={ENT[k].n} sub="Beat it on its spot to catch it" bp={ENT[k].bp} />)}
         </div>
         <h4>Battle Frontier</h4>
         <div className="bgrid2">
