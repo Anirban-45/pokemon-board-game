@@ -359,3 +359,11 @@ html body .tseg button:hover:not(:disabled){background:var(--ov-hov)}
 html body .tseg b{min-width:46px;padding:0 4px;font-size:24px;letter-spacing:.04em}
 html body .tseg button:first-child{padding-left:2px}
 html body .tseg button:last-child{padding-right:2px}
+/* Turn counter fills the same height as the event column beside it */
+@media(min-width:521px){
+  .tstrip{align-items:stretch}
+  .ts-turn{display:flex;flex-direction:column}
+  html body .ts-turn .tseg{flex:1;align-items:stretch}
+  html body .ts-turn .tseg button{height:auto;width:30px}
+  html body .ts-turn .tseg b{display:grid;place-items:center;font-size:26px}
+}
