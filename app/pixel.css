@@ -210,8 +210,11 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 
 /* Party card: on narrow cards the location gets smaller and stays on one line. */
 .avp{container-type:inline-size}
-@container (max-width:440px){.avp .pmeta{font-size:10px;letter-spacing:-.01em;max-width:none;line-height:1.25}.avp .pmeta .link{white-space:nowrap}}
 
-/* Party card location: a pin instead of the word "At". */
-.avp .pmeta{display:flex;align-items:flex-start;gap:4px}
-.avp .pmeta .pin{flex:none;margin-top:.1em;color:var(--red);width:1.15em;height:1.15em}
+
+
+/* Party card location: its own line across the top of the avatar box (pin centred on the text), avatar sits below it. */
+.avp{padding-top:30px!important}
+.avp .pmeta{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;max-width:calc(100% - 24px);white-space:nowrap;top:8px}
+.avp .pmeta .pin{flex:none;display:block;width:12px;height:12px;color:var(--mute)}
+.avp .pmeta .link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:16px}
