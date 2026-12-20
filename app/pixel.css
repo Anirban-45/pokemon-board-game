@@ -264,3 +264,5 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .cmade{margin:0;text-align:center;font-size:14px;color:var(--mute)}
 .cmade a{font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .cmade a:hover{color:var(--red)}
+.mvs{background:transparent}
+html body #mvsel{height:28px;min-height:0;font-size:13px;padding-top:0;padding-bottom:0;line-height:1}
