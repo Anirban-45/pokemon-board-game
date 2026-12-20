@@ -6,28 +6,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { byMouse } from '@/lib/game';
 import { useGame } from './GameProvider';
 import { LOGO } from '@/lib/data';
-import { musicOn, musicOff, soundSaved, saveSound } from '@/lib/music';
 
 const TABS = [['/', 'Region map'], ['/party/', 'Party'], ['/wheels/', 'Wheels'], ['/dice/', 'Dice']];
 const shareUrl = () => location.origin + (process.env.NEXT_PUBLIC_BASE_PATH || '') + '/';
 
 const Sun = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor" /><g stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></g></svg>;
 const Moon = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor" /></svg>;
-
-const Spk = ({ on }) => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />{on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}</g></svg>;
-
-/** Background music switch. Browsers only allow sound after a click, so a saved "on" starts at the first click. */
-function useSound() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (!soundSaved()) return; setOn(true);
-    const go = () => { musicOn(); window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); };
-    window.addEventListener('pointerdown', go); window.addEventListener('keydown', go);
-    return () => { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); };
-  }, []);
-  const toggle = () => { const n = !on; setOn(n); saveSound(n); n ? musicOn() : musicOff(); };
-  return [on, toggle];
-}
 
 function useDark() {
   const calc = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -42,7 +26,6 @@ export default function Header() {
   const path = usePathname() || '/';
   const [open, setOpen] = useState(false);
   const [dark, toggleDark] = useDark();
-  const [sound, toggleSound] = useSound();
   const wrap = useRef(null), btn = useRef(null);
   const champ = (S.state.hof || []).at(-1);
   const router = useRouter();
@@ -106,7 +89,6 @@ export default function Header() {
               </button>
               <div className="msep"></div>
               <button className="mi" id="theme" onClick={item(toggleDark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>{dark ? <Sun /> : <Moon />}<span>{dark ? 'Light mode' : 'Dark mode'}</span></button>
-              <button className="mi" id="soundB" onClick={toggleSound} aria-pressed={sound} title={sound ? 'Turn the music off' : 'Turn the music on'}><Spk on={sound} /><span>{sound ? 'Music: on' : 'Music: off'}</span></button>
               <div className="msep"></div>
               <button className="mi mdanger" id="restart" onClick={item(restart)}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></g></svg><span>Restart game</span>
