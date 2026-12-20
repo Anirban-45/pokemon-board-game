@@ -495,3 +495,6 @@ html body .enta{gap:6px;padding-top:8px;border-top:2px dotted var(--soft)}
 html body .enta .entA{min-height:32px;padding:2px 12px;font-size:14px}
 html body .enta .entA:disabled{background:transparent!important;color:var(--ink);border:2px solid var(--soft)!important;box-shadow:none;opacity:.8}
 html body .enta .ghost.entA{margin-left:auto;min-width:32px;padding:2px 8px}
+
+/* Make-room mode: Pokémon show a click pointer */
+html body .pc:has(.roomt) .slot .mc:not(.add){cursor:pointer!important}
