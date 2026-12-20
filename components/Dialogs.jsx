@@ -19,6 +19,21 @@ function Dialog({ open, onClose, className, labelledBy, children }) {
   return <dialog ref={r} className={className} aria-labelledby={labelledBy} onClose={onClose} onClick={ev => { if (ev.target === ev.currentTarget) r.current?.close(); }}>{open ? children : null}</dialog>;
 }
 
+/** In-app yes/no question, used instead of the browser's confirm(). */
+function Ask() {
+  const { ask, setAsk } = useGame();
+  const no = () => setAsk(null), yes = () => { const f = ask?.onYes; setAsk(null); f?.(); };
+  return (
+    <Dialog open={!!ask} onClose={() => ask && no()} className="xdlg askdlg" labelledBy="askt">
+      {ask && <div className="xwrap askwrap">
+        <h3 id="askt">{ask.title}</h3>
+        {ask.body && <p>{ask.body}</p>}
+        <div className="askact"><button className="ghost" onClick={no} autoFocus>Cancel</button><button className="red" onClick={yes}>{ask.yes || 'Yes'}</button></div>
+      </div>}
+    </Dialog>
+  );
+}
+
 /** First visit: a short hello with a running Suicune; the full guide is one click away. */
 function Hello() {
   const { S, dlg, setDlg, setEdit, addSample } = useGame(), fresh = !S.trainers.length;
@@ -175,7 +190,7 @@ function Credits() {
 
 /** The Champion, everyone before them, and crowning by hand for tables that played the fights themselves. */
 function Champion() {
-  const { S, dlg, setDlg, crown, setState, toast } = useGame();
+  const { S, dlg, setDlg, crown, setState, toast, setAsk } = useGame();
   const h = S.state.hof || [], c = h.at(-1), prev = h.slice(0, -1).reverse(), [who, setWho] = useState('');
   const pick = S.trainers.find(t => t.id === who) ? who : S.trainers[0]?.id || '', team = ids => (ids || []).filter(id => SPR_HAS(id));
   return (
@@ -190,7 +205,7 @@ function Champion() {
       <details className="hofed"><summary>Edit the Hall of Fame</summary><div>
           {S.trainers.length ? <><p className="muted">Played the fights yourselves? Crown the winner here.</p><div className="crown"><select aria-label="Player to crown" value={pick} onChange={ev => setWho(ev.target.value)}>{S.trainers.map(t => <option key={t.id} value={t.id}>{pn(t)}</option>)}</select><button className="crownB" onClick={() => crown(pick)}><svg className="tro" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" /></g></svg>Crown Champion</button></div></>
             : <p className="muted">Add players on the Party page to crown a Champion.</p>}
-          {h.length > 0 && <button className="ghost sm" onClick={() => { if (!confirm('Clear the Champion and Hall of Fame for everyone at the table?')) return; setState({ hof: [] }); toast('Hall of Fame cleared'); }}>Clear Hall of Fame</button>}
+          {h.length > 0 && <button className="ghost sm" onClick={() => setAsk({ title: 'Clear the Hall of Fame?', body: 'This clears the Champion and Hall of Fame for everyone at the table.', yes: 'Clear', onYes: () => { setState({ hof: [] }); toast('Hall of Fame cleared'); } })}>Clear Hall of Fame</button>}
         </div></details>
       </div>
     </Dialog>
@@ -305,5 +320,5 @@ function MonPick() {
 
 export default function Dialogs() {
   const { party } = useGame();
-  return <><Hello /><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Confetti run={party} /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
+  return <><Hello /><Ask /><Welcome /><Battles /><PartyHelp /><Credits /><Champion /><Confetti run={party} /><Share /><TrainerEdit /><ItemPick /><MonPick /></>;
 }

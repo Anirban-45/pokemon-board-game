@@ -146,7 +146,7 @@ function Failed({ t, run }) {
 }
 
 export default function LeagueView() {
-  const { S, leagueQuit, leagueClear, celebrate, setDlg, go } = useGame();
+  const { S, leagueQuit, leagueClear, celebrate, setDlg, go, setAsk } = useGame();
   const L = leagueOf(S), run = L?.run, t = L?.t;
   // The finished fight stays on screen until the player presses Continue, even though the run has already moved on.
   const [hold, setHold] = useState(null);
@@ -162,7 +162,7 @@ export default function LeagueView() {
   return (
     <section id="v-league">
       <div className="e4top"><div><small>Indigo Plateau</small><h1>Elite Four challenge</h1></div>
-        <div className="row"><button className="sm crownB" onClick={() => setDlg('champ')}><svg className="tro" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" /></g></svg>Hall of Fame</button>{run && !run.done && <button className="ghost sm" onClick={() => { if (confirm(`Give up ${pn(t)}'s challenge?\n\nThis counts as a failed attempt.`)) { setHold(null); leagueQuit(); } }}>Give up</button>}</div></div>
+        <div className="row"><button className="sm crownB" onClick={() => setDlg('champ')}><svg className="tro" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" /></g></svg>Hall of Fame</button>{run && !run.done && <button className="ghost sm" onClick={() => setAsk({ title: `Give up ${pn(t)}'s challenge?`, body: 'This counts as a failed attempt.', yes: 'Give up', onYes: () => { setHold(null); leagueQuit(); } })}>Give up</button>}</div></div>
       {idle ? <Idle /> : <><Steps at={at} lost={run.done === 'lost' && hold == null} />
         {foe != null ? <Fight key={foe} t={t} run={run} foe={foe} onDone={onDone} /> : run.done ? <Failed t={t} run={run} /> : <Pick t={t} run={run} />}</>}
     </section>

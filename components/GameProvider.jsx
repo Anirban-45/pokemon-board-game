@@ -34,6 +34,7 @@ export default function GameProvider({ children }) {
   const [mover, setMover] = useState(null);      // player moved with the arrow keys
   const [steps, setSteps] = useState(0);
   const [F, setF] = useState({ my: '', opp: null, oppK: 'c', x2: 0, ox2: 0, oppName: '', oppWho: '' }); // fight wheel
+  const [ask, setAsk] = useState(null);          // in-app confirm: { title, body, yes, onYes }
   const [dlg, setDlg] = useState(null);          // 'welcome' | 'credits' | 'champ' | 'share'
   const [edit, setEdit] = useState(null);        // trainer being edited (or new)
   const [itemFor, setItemFor] = useState(null);  // trainer id choosing an item
@@ -283,10 +284,11 @@ export default function GameProvider({ children }) {
     restart() {
       const S0 = cur();
       if (!S0.trainers.length) { toast('There are no players to clear'); return; }
-      if (!confirm('Restart the game?\n\nThis removes every player, their party, bag and badges for everyone at the table. Place notes, house rules and wheels stay.')) return;
+      setAsk({ title: 'Restart the game?', body: 'This removes every player, their party, bag and badges for everyone at the table. Place notes, house rules and wheels stay.', yes: 'Restart', onYes: () => {
       commit(s => ({ ...s, trainers: [], state: { ...s.state, loc: 'newbark', turn: 1, ev: '', ents: [], league: null } }));
       setSel('newbark'); setMover(null); setSteps(0); setF(f => ({ ...f, my: '' })); setRes(null);
       toast('Game restarted. Add players on the Party page.');
+      } });
     },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [put, drop, toast, setState, commit, go]);
@@ -297,7 +299,7 @@ export default function GameProvider({ children }) {
   const value = {
     S, ...actions,
     sel, setSel, drawer, setDrawer, curW, setCurW, noRoutes, setNoRoutes, res, setRes, mover, setMover, steps, setSteps,
-    F, setF, setOppKey, dlg, setDlg, party, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
+    F, setF, setOppKey, ask, setAsk, dlg, setDlg, party, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
     toastMsg, setToast,
     col: (t, i) => colOf(S, t, i), loc: t => locOf(S, t), itemOf,
   };
