@@ -192,8 +192,22 @@ html body #mvsel{background-color:light-dark(#eddcc2,#443d35);background-image:c
 
 /* Soft controls: small secondary controls that sit inside a framed panel get the soft tan border
    instead of the hard outline, so the panel frame stays the strongest line. */
-.twn button,.tseg button,.fnt,.x2b:not([aria-pressed=true]),.pc .bc:not(.empty,.gift){border:2px solid var(--soft)!important;box-shadow:var(--soft-sh)!important}
-/* Wheels turn counter matches the map one: no outer box, number in a fixed slot. */
-.tseg{border:0!important;background:transparent!important;box-shadow:none!important;padding:0;gap:6px}
-.tseg b{min-width:40px;letter-spacing:.04em}
-.tseg button{background:light-dark(#eddcc2,#443d35)}
+.twn button,.fnt,.x2b:not([aria-pressed=true]),.pc .bc:not(.empty,.gift){border:2px solid var(--soft)!important;box-shadow:var(--soft-sh)!important}
+
+/* Active tab and open Menu: a lighter, warm-red outline instead of the near-black one. */
+nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#7a2b22)!important}
+
+/* Region dropdown in the menu: same framed block as the other dropdowns, with a clear focus ring. */
+.mreg select{border:2px solid var(--edge);background-color:light-dark(#eddcc2,#443d35);min-height:40px;box-shadow:inset 0 -3px 0 var(--lo)}
+.mreg select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Footer: the fine print sits right under the brand line. */
+.foot{row-gap:0}
+.ffine{margin-top:-4px}
+
+/* Map turn box: a little air above the event text. */
+.tev button{margin-top:4px}
+
+/* Party card: on narrow cards the location gets smaller and stays on one line. */
+.avp{container-type:inline-size}
+@container (max-width:440px){.avp .pmeta{font-size:10px;letter-spacing:-.01em;max-width:none;line-height:1.25}.avp .pmeta .link{white-space:nowrap}}
