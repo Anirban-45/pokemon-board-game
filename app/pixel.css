@@ -367,3 +367,9 @@ html body .tseg button:last-child{padding-right:2px}
   html body .ts-turn .tseg button{height:auto;width:30px}
   html body .ts-turn .tseg b{display:grid;place-items:center;font-size:26px}
 }
+/* Turn counter: 6px more room under the label, square arrow buttons */
+@media(min-width:521px){
+  .ts-turn small{margin-bottom:12px}
+  html body .ts-turn .tseg{flex:none;height:46px}
+  html body .ts-turn .tseg button{width:42px;height:42px}
+}
