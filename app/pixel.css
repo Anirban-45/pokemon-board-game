@@ -403,3 +403,4 @@ html body .rcard{border-left:2px solid var(--edge);padding:12px;gap:10px 14px;al
 html body .rbody{gap:6px}
 html body .rname{font-size:20px;padding-bottom:6px}
 html body .rmeta>.muted{font-size:13px;line-height:1.35}
+html body .rpic .rq{position:relative;left:-2px;top:-5px}
