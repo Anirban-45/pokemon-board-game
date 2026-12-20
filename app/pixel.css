@@ -404,3 +404,12 @@ html body .rbody{gap:6px}
 html body .rname{font-size:20px;padding-bottom:6px}
 html body .rmeta>.muted{font-size:13px;line-height:1.35}
 html body .rpic .rq{position:relative;left:-2px;top:-5px}
+/* Result tiles: beasts grouped inside, single sprites smaller, drawn trade icon, "!" nudge */
+html body .rpic{overflow:hidden}
+html body .rpic .rpics.n3 img{width:48px;height:48px;margin:0 -14px}
+html body .rpic .rpics.n3 img:nth-child(2){margin-top:-20px}
+html body .rpic .rpics.n3{padding-top:10px}
+html body .rpic .rpics.n1 img{width:60px;height:60px}
+html body .rpic .rpics.n1 img.pix{width:52px;height:52px}
+html body .rpic .rq{left:0}
+html body .rpic .rq.rsw{top:0;display:grid;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.28))}

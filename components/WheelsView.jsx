@@ -175,7 +175,7 @@ function Result({ spin }) {
   if (res.w === 'event' && /choose your fate/i.test(o.n)) return <FatePick spin={spin} />;
   // Trade Time: handled at the table, the Trade wheel just picks players.
   if (res.w === 'event' && /trade time/i.test(o.n)) return (
-    <Card pic={<span className="rq">🔄</span>} tint="#3f8fe0" title={o.n} meta={<span className="muted">{ts.length ? 'Spin the Trade wheel to pick who trades. Every player is on it twice. Then drag the Pokémon between their cards on the Party page.' : 'Add players first: the Trade wheel is made from them.'}</span>}>
+    <Card pic={<span className="rq rsw"><svg viewBox="0 0 24 24" width="48" height="48" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" /></svg></span>} tint="#3f8fe0" title={o.n} meta={<span className="muted">{ts.length ? 'Spin the Trade wheel to pick who trades. Every player is on it twice. Then drag the Pokémon between their cards on the Party page.' : 'Add players first: the Trade wheel is made from them.'}</span>}>
       <button className="sm" disabled={!ts.length} onClick={() => { g.setCurW(TRADE_W); setRes(null); }}>🔄 Open the Trade wheel</button>
     </Card>);
   if (res.w === TRADE_W) { const t = ts.find(z => z.id === o.tid); return (
