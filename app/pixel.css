@@ -413,3 +413,8 @@ html body .rpic .rpics.n1 img{width:60px;height:60px}
 html body .rpic .rpics.n1 img.pix{width:52px;height:52px}
 html body .rpic .rq{left:0}
 html body .rpic .rq.rsw{top:0;display:grid;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.28))}
+/* Turn counter split into three separate boxes: ‹ | number | › */
+html body .tseg{border:0;background:transparent;gap:6px;overflow:visible}
+html body .tseg button:first-child,html body .tseg button:last-child{border:2px solid var(--edge);padding:0}
+html body .tseg b{border:2px solid var(--edge);background:light-dark(#fffaf0,#2b2520);display:grid;place-items:center;align-self:stretch}
+@media(min-width:521px){html body .ts-turn .tseg button{width:44px;height:44px}}
