@@ -418,3 +418,7 @@ html body .tseg{border:0;background:transparent;gap:6px;overflow:visible}
 html body .tseg button:first-child,html body .tseg button:last-child{border:2px solid var(--edge);padding:0}
 html body .tseg b{border:2px solid var(--edge);background:light-dark(#fffaf0,#2b2520);display:grid;place-items:center;align-self:stretch}
 @media(min-width:521px){html body .ts-turn .tseg button{width:44px;height:44px}}
+/* Turn number: no box; arrows: soft brown border like the map counter */
+html body .tseg b{border:0;background:transparent}
+html body .tseg button:first-child,html body .tseg button:last-child{border:2px solid var(--soft);box-shadow:var(--soft-sh)}
+html body .tseg button:hover:not(:disabled){border-color:var(--soft)}
