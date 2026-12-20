@@ -379,7 +379,7 @@ export default function MapView() {
         <TurnWidget />
         <button className="open-d" id="openD" hidden={drawer} onClick={() => setDrawer(true)}>Place details</button>
         <aside className={'drawer place' + (drawer ? ' open' : '')} id="drawer" aria-label="Place details">
-          <div className="dbar"><span>Place details</span><button className="ghost sm" id="closeD" aria-label="Close place details" onClick={() => setDrawer(false)}>✕ Close</button></div>
+          <div className="dbar"><span>Place details</span><button className="ghost sm" id="closeD" aria-label="Close place details" onClick={() => setDrawer(false)}><span aria-hidden="true">✕</span>Close</button></div>
           <div id="place"><PlaceDetails /></div>
         </aside>
       </div>
