@@ -398,3 +398,8 @@ html body .rmeta>.muted{font-size:15px;line-height:1.45;color:color-mix(in srgb,
 html body .racts{border-top:2px dotted color-mix(in srgb,var(--ink) 25%,transparent);padding-top:14px;margin-top:4px}
 @media(max-width:460px){html body .rcard{grid-template-columns:64px 1fr;gap:10px 14px}html body .rpic{width:64px;height:64px}html body .rpic img{width:60px;height:60px}html body .rpic .rq{font-size:40px}html body .rname{font-size:22px}}
 html body .rname,html body .rpic .rq{font-size-adjust:ex-height .56}
+/* Result card: no coloured side bar, smaller text so the picture tile fits snugly */
+html body .rcard{border-left:2px solid var(--edge);padding:12px;gap:10px 14px;align-items:center}
+html body .rbody{gap:6px}
+html body .rname{font-size:20px;padding-bottom:6px}
+html body .rmeta>.muted{font-size:13px;line-height:1.35}
