@@ -643,8 +643,7 @@ kbd{font:700 12px/1 Manrope,sans-serif;background:var(--panel);border:1px solid 
   #place>*{animation:in-fade .2s ease-out both}
   /* press feedback on buttons, links styled as buttons and tabs */
   button,.btn,nav a,.wchip{transition:scale .08s ease-out,background-color .15s,color .15s,border-color .15s,filter .15s}
-  button:active:not(:disabled),.btn:active,nav a:active{scale:.96}
-  .wspin:active:not(:disabled){scale:.94}
+  /* no shrink on press: pixel.css gives a pressed-in look instead */
   /* drop target outline for trades fades in */
   .slot{transition:outline-color .12s}
 }

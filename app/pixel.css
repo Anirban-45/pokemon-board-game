@@ -381,3 +381,6 @@ html body .tseg button:last-child{padding-right:2px}
 }
 /* Turn arrows: no shrink on press, pressed-in look instead */
 html body .tseg button:active:not(:disabled),html body .twn button:active:not(:disabled){scale:none!important;transform:none;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important}
+/* Pressed-in look (replaces the old shrink) for boxy buttons that don't have their own press style */
+html body :is(.hb,.ib,.fnt,.evx,.avrm,.open-d,.x2b,.wchip,.mi,.mb,.bd,nav a):active:not(:disabled){box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important;transform:none}
+html body .wspin:active:not(:disabled){filter:brightness(.9)}
