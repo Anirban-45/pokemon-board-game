@@ -348,13 +348,14 @@ html body .fnt{border:0!important}
 .die .dpip{fill:light-dark(#3d3029,#2b231d)}
 .die .dpip.one{fill:#d4493b}
 
-/* Wheels/Dice turn counter: chunky framed counter with pixel arrow buttons */
-html body .tseg{padding:0;gap:0;border:3px solid var(--edge);background:light-dark(#fffaf0,#2b2520);box-shadow:3px 3px 0 var(--edge)}
-html body .tseg button{width:30px;height:38px;font-size:0;background:var(--ov-bg);box-shadow:var(--ov-sh);display:grid;place-items:center;transition:none}
+/* Wheels/Dice turn counter: light framed counter with chevron buttons, labels lined up */
+.tstrip{align-items:flex-start}
+.tstrip .evx{align-self:center}
+html body .tseg{padding:0;gap:0;border:2px solid var(--edge);background:light-dark(#fffaf0,#2b2520);box-shadow:none}
+html body .tseg button{width:28px;height:32px;padding:0;display:grid;place-items:center;font-size:20px;line-height:1;background:var(--ov-bg);box-shadow:var(--ov-sh);transition:none}
 html body .tseg button:first-child{border-right:2px solid var(--edge)}
 html body .tseg button:last-child{border-left:2px solid var(--edge)}
 html body .tseg button:hover:not(:disabled){background:var(--ov-hov)}
-html body .tseg button:active:not(:disabled){box-shadow:inset 0 3px 0 rgba(0,0,0,.18)}
-.tseg button::before{content:"";width:8px;height:12px;background:currentColor;clip-path:polygon(100% 0,0 50%,100% 100%)}
-.tseg button:last-child::before{clip-path:polygon(0 0,100% 50%,0 100%)}
-html body .tseg b{min-width:54px;padding:0 6px;font-size:28px;letter-spacing:.04em}
+html body .tseg b{min-width:46px;padding:0 4px;font-size:24px;letter-spacing:.04em}
+html body .tseg button:first-child{padding-left:2px}
+html body .tseg button:last-child{padding-right:2px}
