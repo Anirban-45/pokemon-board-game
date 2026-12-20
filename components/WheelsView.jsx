@@ -146,7 +146,7 @@ function Card({ pic, tint, title, meta, children }) {
 
 function Result({ spin }) {
   const g = useGame();
-  const { S, res, setRes, curW, col, loc, sel, F, placeRandom, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith } = g;
+  const { S, res, setRes, curW, col, loc, sel, F, placeRandom, showPlace, walkTo, addItem, put, tcopy, toast, hatch, fightWith, needRoom } = g;
   const [used, setUsed] = useState({});
   useEffect(() => setUsed({}), [res]);
   if (!res) return null;
@@ -212,8 +212,10 @@ function Result({ spin }) {
     {canFightWild(o) ? <button className="sm" onClick={() => fightWith(x, o.bp)}>⚔ Fight it</button>
       : <p className="muted rnote">Only Rare Pokémon and above can be fought. Catch it for free or let it go.</p>}
     {ts.length > 0 && <div className="rgive"><span className="muted">Give to</span>{ts.map((t, i) => { const full = slotsUsed(t) >= 3; return (
-      <button key={t.id} {...btn(t, i)} disabled={full || used.done} title={full ? 'Party is full (3 slots, eggs included)' : undefined}
-        onClick={() => { const t2 = tcopy(t.id); t2.team = (t2.team || []).slice(0, 3); const m = { id: dx.id, sp: dx.n, bp: o.bp }; if (!t2.team.length) m.lead = 1; t2.team.push(m); put('trainers', t2); setUsed({ done: 1 }); toast(`${dx.n} joined ${pn(t)}'s party`); }}>{pn(t)}</button>); })}</div>}
+      <button key={t.id} {...btn(t, i)} disabled={used.done} title={full ? 'Party is full: release a Pokémon to make room' : undefined}
+        onClick={() => { const m = { id: dx.id, sp: dx.n, bp: o.bp }; setUsed({ done: 1 });
+          if (full) { needRoom({ tid: t.id, label: dx.n, img: spr(dx.id), add: y => { y.team = (y.team || []).concat(m); } }); return; }
+          const t2 = tcopy(t.id); t2.team = (t2.team || []).slice(0, 3); if (!t2.team.length) m.lead = 1; t2.team.push(m); put('trainers', t2); toast(`${dx.n} joined ${pn(t)}'s party`); }}>{pn(t)}</button>); })}</div>}
   </>;
   else if (it && ts.length) acts = (
     <div className="rgive"><span className="muted">Give to</span>{ts.map((t, i) => { const full = (t.bag || []).length >= 6; return (

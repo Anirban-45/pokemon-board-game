@@ -28,7 +28,8 @@ function Ask() {
       {ask && <div className="xwrap askwrap">
         <h3 id="askt">{ask.title}</h3>
         {ask.body && <p>{ask.body}</p>}
-        <div className="askact"><button className="ghost" onClick={no} autoFocus>Cancel</button><button className="red" onClick={yes}>{ask.yes || 'Yes'}</button></div>
+        {ask.choices && <div className="askch">{ask.choices.map(c => <button key={c.label} className="ghost" onClick={() => { setAsk(null); c.onPick(); }}>{c.img && <img src={c.img} alt="" />}<span>{c.label}</span></button>)}</div>}
+        <div className="askact"><button className="ghost" onClick={no} autoFocus>Cancel</button>{!ask.choices && <button className="red" onClick={yes}>{ask.yes || 'Yes'}</button>}</div>
       </div>}
     </Dialog>
   );
@@ -100,7 +101,7 @@ function Battles() {
   const ao = isAllOut(S), gyms = P.filter(p => p.g).sort((a, b) => a.g[2] - b.g[2]);
   const go = id => { setDlg(null); showPlace(id); };
   const evs = (WPRE.event?.e || []).map(e => pE(e).n);
-  const legend = [['Lugia', 'whirl', 12], ['Ho-Oh', 'indigo', 12], ['Articuno', 'icepath', 9.5], ['Zapdos', 'r45', 9.5], ['Moltres', 'indigo', 9.5], ['Celebi', null, 10]];
+  const legend = [['Lugia', 'whirl', 10], ['Ho-Oh', 'indigo', 10], ['Articuno', 'icepath', 10], ['Zapdos', 'r45', 10], ['Moltres', 'indigo', 10], ['Celebi', null, 10]];
   const PIN = <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></g></svg>;
   const Row = ({ img, pix, top, name, tag, sub, bp, bpl, at, note }) => (
     <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b><span className="bnm">{name}</span>{tag}</b>{sub && <span>{sub}</span>}</div>
@@ -124,7 +125,7 @@ function Battles() {
         <h4>Legendary Pokémon you can catch</h4>
         <div className="bgrid2">
           {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="WILD BEASTS event · roams" name={ENT[k].n} sub="Beat it on its spot to catch it" bp={ENT[k].bp} />)}
-          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Encounter wheel · very rare' : 'Egg wheel · very rare'} name={n} sub={at ? 'Beat it to catch it' : 'Hatches from an egg'} bp={bp} at={at} />; })}
+          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Encounter wheel · very rare' : 'Egg wheel · very rare'} name={n} sub={at ? 'Can turn up as a wild encounter' : 'Hatches from an egg'} bp={bp} at={at} />; })}
         </div>
         <h4>Battle Frontier</h4>
         <div className="bgrid2">

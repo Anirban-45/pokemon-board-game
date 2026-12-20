@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ENT } from '@/lib/data';
-import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, START, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP, LANCE, E4_NEED, leagueOf, gateOf, REVIVE, SASH, bagCount } from '@/lib/game';
+import { BLOCKERS, hasWater, RULES_SAMPLE, RULES_OLD, RADIO_W, isRadio, SAMPLE, START, PI, ADJ, DEXI, spr, ico, pn, colOf, locOf, walk, ents, entKeys, entName, makeEnts, itemOf, EGGN, readyEgg, slotsUsed, uid, FRONTIER, FRONTIER_UP, LANCE, E4_NEED, leagueOf, gateOf, REVIVE, SASH, bagCount, eggImg } from '@/lib/game';
 
 const KEY = 'johto.v1';
 const Ctx = createContext(null);
@@ -35,6 +35,8 @@ export default function GameProvider({ children }) {
   const [steps, setSteps] = useState(0);
   const [F, setF] = useState({ my: '', opp: null, oppK: 'c', x2: 0, ox2: 0, oppName: '', oppWho: '' }); // fight wheel
   const [ask, setAsk] = useState(null);          // in-app confirm: { title, body, yes, onYes }
+  const [room, setRoom] = useState(null);        // full party: { tid, label, img, add(t), after() } waiting for a Pokémon to be released
+  const roomRef = useRef(null); roomRef.current = room;
   const [dlg, setDlg] = useState(null);          // 'welcome' | 'credits' | 'champ' | 'share'
   const [edit, setEdit] = useState(null);        // trainer being edited (or new)
   const [itemFor, setItemFor] = useState(null);  // trainer id choosing an item
@@ -142,13 +144,28 @@ export default function GameProvider({ children }) {
       setFx({ k: 'rocket', entId, tid, at: e.at, doll, img: doll ? ico('poke-doll') : spr(m.id), id: Date.now() }); go('/');
     },
     lastSpawn: () => lastSpawn.current,
-    pickEgg(x, tid) {
+    pickEgg(x, tid, ask) {
       const t = tcopy(tid), e = ents(cur()).find(z => z.id === x.id); if (!e) return false;
       if ((e.by || []).includes(tid)) { toast(pn(t) + ' already took an egg from here this turn'); return false; }
-      if (slotsUsed(t) >= 3) { toast(pn(t) + "'s party is full (3 slots). Free a slot to take the egg"); return false; }
+      if (slotsUsed(t) >= 3) {
+        if (!ask) { toast(pn(t) + "'s party is full (3 slots). Take the egg from Place details to make room"); return false; }
+        actions.needRoom({ tid, label: 'an egg', img: eggImg, add: y => { y.eggs = (y.eggs || []).concat({ id: uid(), st: 0 }); },
+          after: () => { setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) }); toast(pn(t) + ' picked up an egg. ' + EGGN + ' steps to hatch'); } });
+        return false;
+      }
       t.eggs = (t.eggs || []).concat({ id: uid(), st: 0 }); put('trainers', t);
       // The egg stays on the map until the turn ends so every player can take one.
       setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) }); toast(pn(t) + ' picked up an egg. ' + EGGN + ' steps to hatch'); return true;
+    },
+    /** Full party: open the Party page so the player can release a Pokémon to make room for a new one. */
+    needRoom(p) { setDrawer(false); setRoom({ ...p, id: Date.now() }); go('/party/'); },
+    /** Release one Pokémon from the waiting player's party and let the new arrival take its slot. */
+    releaseFor(i) {
+      const r = roomRef.current; if (!r) return; const t = tcopy(r.tid), gone = t.team.splice(i, 1)[0]; if (!gone) return;
+      if (gone.lead && t.team.length) t.team[0].lead = 1;
+      r.add(t); if (!t.team.some(z => z.lead) && t.team.length) t.team[0].lead = 1;
+      put('trainers', t); setRoom(null); r.after?.();
+      toast((DEXI[gone.id]?.n || gone.sp) + ' was released. ' + r.label[0].toUpperCase() + r.label.slice(1) + ' joined ' + pn(t) + "'s party");
     },
     hatch(tid, d, bp) {
       const t = tcopy(tid), k = readyEgg(t); if (k < 0) return false;
@@ -299,7 +316,7 @@ export default function GameProvider({ children }) {
   const value = {
     S, ...actions,
     sel, setSel, drawer, setDrawer, curW, setCurW, noRoutes, setNoRoutes, res, setRes, mover, setMover, steps, setSteps,
-    F, setF, setOppKey, ask, setAsk, dlg, setDlg, party, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
+    F, setF, setOppKey, ask, setAsk, room, setRoom, dlg, setDlg, party, edit, setEdit, itemFor, setItemFor, monFor, setMonFor, view, fx,
     toastMsg, setToast,
     col: (t, i) => colOf(S, t, i), loc: t => locOf(S, t), itemOf,
   };

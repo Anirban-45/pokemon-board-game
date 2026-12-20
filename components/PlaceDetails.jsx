@@ -82,9 +82,9 @@ function EntBlock({ id }) {
                   onClick={() => rocketSteal(x.id, t.id)}>🚀 Steal from {pn(t)}{done ? ' ✓' : doll ? ' 🎎' : ''}</button>); })}
               {(x.k === 'item' || x.k === 'egg') && S.trainers.map((t, i) => (
                 <button key={t.id} className="sm entA" style={{ background: col(t, i), borderColor: col(t, i) }}
-                  disabled={(x.by || []).includes(t.id) || (x.k === 'egg' ? slotsUsed(t) >= 3 : (t.bag || []).length + (t.gifts || 0) >= 6)}
-                  title={(x.by || []).includes(t.id) ? pn(t) + ' already took one' : x.k === 'egg' ? (slotsUsed(t) >= 3 ? 'Party is full (3 slots)' : 'Take an egg for ' + pn(t)) : ((t.bag || []).length + (t.gifts || 0) >= 6 ? 'Bag is full' : 'Take a gift box for ' + pn(t))}
-                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id); else pickGift(x, t.id); }}>{pn(t)}{(x.by || []).includes(t.id) ? ' ✓' : ''}</button>))}
+                  disabled={(x.by || []).includes(t.id) || (x.k !== 'egg' && (t.bag || []).length + (t.gifts || 0) >= 6)}
+                  title={(x.by || []).includes(t.id) ? pn(t) + ' already took one' : x.k === 'egg' ? (slotsUsed(t) >= 3 ? 'Party is full: release a Pokémon to take the egg' : 'Take an egg for ' + pn(t)) : ((t.bag || []).length + (t.gifts || 0) >= 6 ? 'Bag is full' : 'Take a gift box for ' + pn(t))}
+                  onClick={() => { if (x.k === 'egg') pickEgg(x, t.id, true); else pickGift(x, t.id); }}>{pn(t)}{(x.by || []).includes(t.id) ? ' ✓' : ''}</button>))}
               {mv && <button className="sm entA" style={{ background: '#c0303a', borderColor: '#c0303a' }} disabled={mover === 'ent:' + x.id} onClick={() => { setMover('ent:' + x.id); setSteps(0); toast('Arrow keys now move Team Rocket'); }}>{mover === 'ent:' + x.id ? 'Moving with arrow keys' : 'Move with arrow keys'}</button>}
               <button className="ghost sm entA" aria-label={'Remove ' + entName(x)} onClick={() => { dropEnt(x.id); toast(entName(x) + ' removed'); }}>✕</button>
             </div>
