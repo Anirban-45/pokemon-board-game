@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { P, LEAD, ELITE, ENT, TYPES, BADGES, WPRE, EPRE, TIERS } from '@/lib/data';
 import TypeIcon from './TypeIcon';
-import { DEXI, DEXN, spr, ico, trImg, bimg, tyAb, entIc, fmtBP, pE, tierOf, itemOf, kindLabel, LEGS, EGGN, ALLOUT_BP, FRONTIER_UP } from '@/lib/game';
+import { DEXI, DEXN, spr, ico, trImg, bimg, tyAb, entIc, entName, fmtBP, pE, tierOf, itemOf, kindLabel, LEGS, EGGN, ALLOUT_BP, FRONTIER_UP } from '@/lib/game';
 import { EVINFO, MAP_EVENTS, ENTINFO, ITEMINFO, KEYS, TRADE_HOW } from '@/lib/info';
 
 const TOC = [['start', 'Getting started'], ['turn', 'A turn'], ['moving', 'Moving'], ['party', 'Party'], ['battles', 'Battles'], ['gyms', 'Gym leaders'], ['league', 'Elite Four and Champion'], ['frontier', 'Battle Frontier'], ['encounters', 'Wild encounters'], ['eggs', 'Eggs'], ['items', 'Items'], ['events', 'Events'], ['onmap', 'On the map'], ['places', 'Places'], ['keys', 'Shortcuts'], ['saving', 'Saving and sharing']];
@@ -134,7 +134,7 @@ export default function WikiView() {
 
         <h2 id="onmap">On the map</h2>
         <p>Things events put on the map. Tap their place to see them and act on them.</p>
-        <table className="wtab"><tbody>{Object.keys(ENTINFO).map(k => <tr key={k}><td><span className="wic"><img src={ENT[k].id ? spr(ENT[k].id) : entIc({ k })} alt="" className={k === 'egg' ? 'pix' : undefined} />{ENT[k].n}</span></td><td>{ENTINFO[k]}</td></tr>)}</tbody></table>
+        <table className="wtab"><tbody>{Object.keys(ENTINFO).map(k => <tr key={k}><td><span className="wic"><img src={ENT[k].id && k !== 'sudo' ? spr(ENT[k].id) : entIc({ k })} alt="" className={k === 'egg' || k === 'sudo' ? 'pix' : undefined} />{entName({ k })}</span></td><td>{ENTINFO[k]}</td></tr>)}</tbody></table>
 
         <h2 id="places">Places</h2>
         <p>Squares are towns, gyms and the League; diamonds are routes and landmarks.</p>
