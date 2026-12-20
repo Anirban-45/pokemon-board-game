@@ -311,3 +311,8 @@ html body .stage .mctl button:not([aria-pressed=true]):hover{background:var(--ov
 html body .stage .mctl button:active{box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
 html body .mbat,html body .stage .mctl button{transition:none}
 html body .mbat:hover{transform:none;background:#e65d4e;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),2px 2px 0 var(--edge)}
+
+/* Gym leader line: small type tag like the Pokémon's, badge as plain icon + text. */
+.lchips{gap:8px;flex-wrap:wrap;row-gap:4px}
+.lbadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.lbadge img{width:20px;height:20px;image-rendering:pixelated;flex:none}
