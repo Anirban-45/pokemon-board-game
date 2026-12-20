@@ -5,7 +5,7 @@
 @font-face{font-family:"m5x7";src:url("./fonts/m5x7.ttf") format("truetype");font-display:swap}
 :root{
   --disp:"m5x7",monospace;                /* display font: headings, tabs, labels */
-  --edge:light-dark(#2f2a33,#161310);           /* outline and hard shadow */
+  --edge:light-dark(#3a3440,#161310);           /* outline and hard shadow */
   --hi:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)); /* bevel highlight */
   --lo:rgba(0,0,0,.22);                          /* bevel shade */
   --stripe:light-dark(rgba(27,29,51,.02),rgba(255,255,255,.016));
@@ -92,8 +92,8 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 nav a,#toast,.lbp,.chip,.ts-ev b:not(.none){font-size-adjust:ex-height .6}
 
 /* ---- Fills: every button is a solid block, never just an outline ---- */
-.ghost,.btn.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background-color:light-dark(#efe6d6,#443d35);color:var(--ink);border-color:var(--edge)}
-.ghost:hover,.btn.ghost:hover,.wchip:not([aria-pressed=true]):hover{background-color:light-dark(#e5d9c5,#4d453c);filter:none}
+.ghost,.btn.ghost,.wchip:not([aria-pressed=true]),.x2b:not([aria-pressed=true]){background-color:light-dark(#e9e2d5,#443d35);color:var(--ink);border-color:var(--edge)}
+.ghost:hover,.btn.ghost:hover,.wchip:not([aria-pressed=true]):hover{background-color:light-dark(#e0d7c6,#4d453c);filter:none}
 .hb{background:rgba(0,0,0,.22);border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);margin-bottom:3px}
 .hb:hover{background:rgba(0,0,0,.32)}
 #menuB[aria-expanded=true]{background:#fff;color:var(--red)}
@@ -118,7 +118,7 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 .ts-evd{color:var(--ink);opacity:.75}
 .tstrip small{color:var(--ink);opacity:.7}
 .tseg{border:2px solid var(--edge);background:var(--bg)}
-.tseg button{border:0;background:light-dark(#efe6d6,#443d35)}
+.tseg button{border:0;background:light-dark(#e9e2d5,#443d35)}
 .tseg button:disabled{opacity:.45}
 
 /* ---- Fight setup: two trainer boxes with a coloured name bar and a VS badge ---- */
@@ -151,7 +151,7 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 .tw{padding:8px 10px 8px 12px}
 .tev{padding:8px 14px 8px 12px}
 .twn{gap:4px;margin-top:4px}
-.twn button{border:2px solid var(--edge);background:light-dark(#efe6d6,#443d35)}
+.twn button{border:2px solid var(--edge);background:light-dark(#e9e2d5,#443d35)}
 .twn button:disabled{opacity:.4}
 
 /* Fainted toggle: same gap from the top and the right of the card. */
@@ -181,4 +181,4 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 
 /* Map player box: the step counter is a plain fill; the player dropdown carries the bevel. */
 .mvs{box-shadow:none;background:var(--panel)}
-html body #mvsel{background-color:light-dark(#efe6d6,#443d35);background-image:conic-gradient(from -45deg at 50% 100%,currentColor 90deg,transparent 0);background-size:10px 5px;background-repeat:no-repeat;background-position:calc(100% - 12px) 52%;padding-right:30px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);padding-left:8px;margin-right:2px}
+html body #mvsel{background-color:light-dark(#e9e2d5,#443d35);background-image:conic-gradient(from -45deg at 50% 100%,currentColor 90deg,transparent 0);background-size:10px 5px;background-repeat:no-repeat;background-position:calc(100% - 12px) 52%;padding-right:30px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);padding-left:8px;margin-right:2px}
