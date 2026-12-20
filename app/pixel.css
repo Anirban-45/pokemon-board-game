@@ -4,6 +4,8 @@
 /* m5x7 by Daniel Linssen (managore.itch.io/m5x7), CC0. Served from the site itself. */
 @font-face{font-family:"m5x7";src:url("./fonts/m5x7.ttf") format("truetype");font-display:swap}
 :root{
+  --soft:light-dark(#bba184,#6e6253);            /* soft tan border for small, secondary controls */
+  --soft-sh:inset 0 -2px 0 rgba(0,0,0,.12);
   --disp:"m5x7",monospace;                /* display font: headings, tabs, labels */
   --edge:light-dark(#3d3029,#161310);           /* outline and hard shadow */
   --hi:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12)); /* bevel highlight */
@@ -186,4 +188,12 @@ html body #mvsel{background-color:light-dark(#eddcc2,#443d35);background-image:c
 /* Turn counter: room for two-digit turns, softer arrow borders. */
 .twn{gap:6px}
 .twn b{min-width:38px;padding:0 2px;letter-spacing:.04em}
-.twn button{border-color:light-dark(#bba184,#6e6253);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+
+
+/* Soft controls: small secondary controls that sit inside a framed panel get the soft tan border
+   instead of the hard outline, so the panel frame stays the strongest line. */
+.twn button,.tseg button,.fnt,.x2b:not([aria-pressed=true]),.pc .bc:not(.empty,.gift){border:2px solid var(--soft)!important;box-shadow:var(--soft-sh)!important}
+/* Wheels turn counter matches the map one: no outer box, number in a fixed slot. */
+.tseg{border:0!important;background:transparent!important;box-shadow:none!important;padding:0;gap:6px}
+.tseg b{min-width:40px;letter-spacing:.04em}
+.tseg button{background:light-dark(#eddcc2,#443d35)}
