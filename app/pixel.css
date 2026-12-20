@@ -423,3 +423,10 @@ html body .tseg b{border:0;background:transparent}
 html body .tseg button:first-child,html body .tseg button:last-child{border:2px solid var(--soft);box-shadow:var(--soft-sh)}
 html body .tseg button:hover:not(:disabled){border-color:var(--soft)}
 html body .tseg button{font-size:28px}
+/* Map overlays: one depth for all (3px border, 4px hard shadow) */
+html body .stage .mctl,html body #openD{border-width:3px;border-color:var(--edge);box-shadow:4px 4px 0 var(--edge)}
+html body .stage .mbat{box-shadow:4px 4px 0 var(--edge)}
+html body .stage .mctl button+button{border-top-width:2px}
+/* Place details: pin icon, same height as the mover bar */
+html body #openD{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 12px}
+html body #openD svg{color:var(--red);flex:none}
