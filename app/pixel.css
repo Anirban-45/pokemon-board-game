@@ -422,3 +422,4 @@ html body .tseg b{border:2px solid var(--edge);background:light-dark(#fffaf0,#2b
 html body .tseg b{border:0;background:transparent}
 html body .tseg button:first-child,html body .tseg button:last-child{border:2px solid var(--soft);box-shadow:var(--soft-sh)}
 html body .tseg button:hover:not(:disabled){border-color:var(--soft)}
+html body .tseg button{font-size:28px}
