@@ -377,7 +377,7 @@ export default function MapView() {
           </svg>
         </div>
         <TurnWidget />
-        <button className="open-d" id="openD" hidden={drawer} onClick={() => setDrawer(true)}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="currentColor" /><circle cx="12" cy="9.5" r="2.6" fill="var(--bg)" /></svg>Place details</button>
+        <button className="open-d" id="openD" hidden={drawer} onClick={() => setDrawer(true)}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></g></svg>Place details</button>
         <aside className={'drawer place' + (drawer ? ' open' : '')} id="drawer" aria-label="Place details">
           <div className="dbar"><span>Place details</span><button className="ghost sm" id="closeD" aria-label="Close place details" onClick={() => setDrawer(false)}><span aria-hidden="true">✕</span>Close</button></div>
           <div id="place"><PlaceDetails /></div>

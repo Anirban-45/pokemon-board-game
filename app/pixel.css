@@ -429,7 +429,7 @@ html body .stage .mbat{box-shadow:4px 4px 0 var(--edge)}
 html body .stage .mctl button+button{border-top-width:2px}
 /* Place details: pin icon, same height as the mover bar */
 html body #openD{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 12px}
-html body #openD svg{color:var(--red);flex:none}
+html body #openD svg{flex:none}
 
 /* Pixel-style scrollbars (page, drawer, lists). Dialogs and the nav keep theirs hidden. */
 ::-webkit-scrollbar{width:14px;height:14px}
