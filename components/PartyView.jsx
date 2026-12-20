@@ -27,7 +27,7 @@ function PlayerCard({ t, ti }) {
         <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
       </div>
       <div className="avp">
-        <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
+        <div className="pmeta"><svg className="pin" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="currentColor" /><circle cx="12" cy="10" r="2.6" fill="var(--panel)" /></svg><button className="link" aria-label={'Location: ' + PI[loc(t)].n} onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
         <label className="av avup" title={t.av ? 'Change the avatar picture' : 'Upload an avatar picture'}>
           {t.av ? <img src={t.av} alt="" /> : pn(t).slice(0, 1).toUpperCase()}
           <span className="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="#fff" strokeWidth="2" /></svg></span>
