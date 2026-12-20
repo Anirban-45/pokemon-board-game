@@ -253,3 +253,8 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .wl-hills{filter:brightness(.62)}
 .wl-wind{opacity:.7}
 .wl-wind:nth-of-type(1){top:96px}.wl-wind:nth-of-type(2){top:122px}.wl-wind:nth-of-type(3){top:146px}
+
+/* Welcome night: less blue (deep slate-indigo), darker grass. */
+.wl-scene{background:linear-gradient(180deg,transparent 0%,rgba(78,66,110,.26) 10%,rgba(40,34,66,.75) 22%,#17152a 36%,#0e0d1a 50%,#13131f 70%,#1c1c2c 87%,#26263a 100%)}
+.wl-hills{filter:brightness(.42) saturate(.45)}
+.wl-grass{filter:brightness(.55) saturate(.8);border-top-color:#0f2614}
