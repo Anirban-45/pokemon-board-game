@@ -152,7 +152,7 @@ function Credits() {
         <div className="xhead"><h3 id="cdt">Credits</h3><button className="ghost mx" onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
         <div className="cnote">
           <div className="cstart" aria-hidden="true">{[152, 155, 158].map(id => <img key={id} src={spr(id)} alt="" />)}</div>
-          <p className="chi">Hi, trainer!</p>
+          <p className="chi">Hello, trainers!</p>
           <p>Johto is where my own Pokémon journey started, so it felt right to start this one there too.</p>
           <p>This whole game exists because of <b>DeliciousJames</b>. I&apos;ve been watching their videos for years and I love pretty much everything they make: the D&amp;D campaigns, the murder mysteries and, most of all, the Pokémon board games. Every time I watched one, I wanted to play it with my own friends.</p>
           <p>I&apos;ve always loved board games, but tracking parties, BP, items and events on paper gets in the way of the fun. So I built this to do the bookkeeping for us, and we can just spin, battle and argue over who gets the Rare Candy.</p>
