@@ -9,7 +9,6 @@ import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EG
 const IT = 'application/x-pbg-item', USABLE = { 'rare-candy': 'Drag onto one of your Pokémon: +1 BP', 'evolution-stone': 'Drag onto one of your Pokémon to evolve it', 'snag-machine': "Drag onto another player's Pokémon you beat to take it" };
 import { useGame } from './GameProvider';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 
 // Hide the 'At …' location when, at this card size, it would run into the avatar.
 function useFitMeta(dep) {
@@ -95,7 +94,7 @@ function PlayerCard({ t, ti }) {
         </label>
         {t.av && <button className="avrm" aria-label={'Remove ' + pn(t) + "'s avatar picture"} title="Remove picture" onClick={() => { upd(x => { delete x.av; }); toast('Removed ' + pn(t) + "'s avatar"); }}>✕</button>}
       </div>
-      <div className="mons">{[0, 1, 2].map(i => {
+      <div className="mons"><RoomToast t={t} />{[0, 1, 2].map(i => {
         const m = team[i], ek = i - team.length, eg = !m && (t.eggs || [])[ek];
         if (eg) { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN, left = EGGN - st; return (
           // Eggs sit in a Pokémon slot; the BP bar becomes a hatch counter.
@@ -168,14 +167,13 @@ function avatarOf(file) {
 }
 
 /** Full party: a toast over the party until a Pokémon is released or the player cancels. */
-function RoomToast() {
-  const { S, room, setRoom, toast } = useGame(); if (!room) return null;
-  const t = S.trainers.find(x => x.id === room.tid); if (!t) return null;
-  return createPortal(
+function RoomToast({ t }) {
+  const { room, setRoom, toast } = useGame(); if (!room || room.tid !== t.id) return null;
+  return (
     <div className="roomt" role="status"><img src={room.img} alt="" />
-      <span><b>{pn(t)}'s party is full.</b> Tap one of {pn(t)}'s Pokémon to release it and make room for {room.label}.</span>
+      <span><b>Party full.</b> Tap a Pokémon to release it for {room.label}.</span>
       <button className="sm" onClick={() => { setRoom(null); if (room.cancel) room.cancel(); else toast(pn(t) + ' kept their party'); }}>Cancel</button>
-    </div>, document.body);
+    </div>);
 }
 
 export default function PartyView() {
@@ -192,7 +190,6 @@ export default function PartyView() {
       <div className="trainers" id="trainers">
         {S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />)}
       </div>
-      <RoomToast />
     </section>
   );
 }
