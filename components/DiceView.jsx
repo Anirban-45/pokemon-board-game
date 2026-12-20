@@ -16,7 +16,7 @@ function Face({ n }) {
     <svg viewBox="0 0 100 100">
       <rect x="6" y="10" width="88" height="86" rx="18" fill="#1b1d33" opacity=".18" />
       <rect x="6" y="6" width="88" height="86" rx="18" fill="#fff" stroke="#1b1d33" strokeWidth="5" />
-      {PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y - 2} r="8.5" fill={n === 1 ? '#cf3a24' : '#1b1d33'} />)}
+      {PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y - 2} r="8.5" fill={n === 1 ? '#b84a32' : '#1b1d33'} />)}
     </svg>
   );
 }

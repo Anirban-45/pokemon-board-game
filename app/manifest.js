@@ -12,7 +12,7 @@ export default function manifest() {
     scope: '.',
     display: 'standalone',
     background_color: '#232326',
-    theme_color: '#cf3a24',
+    theme_color: '#b84a32',
     categories: ['games', 'entertainment'],
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
