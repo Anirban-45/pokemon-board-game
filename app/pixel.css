@@ -237,10 +237,11 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .wl-wind:nth-of-type(1){top:44px;animation-delay:-.2s}
 .wl-wind:nth-of-type(2){top:78px;width:46px;animation-delay:-.7s;animation-duration:.9s}
 .wl-wind:nth-of-type(3){top:104px;animation-delay:-1s;animation-duration:1.4s}
-.wl-sui{left:50%;right:auto;bottom:22px;width:116px;margin-left:-58px;image-rendering:pixelated;filter:drop-shadow(0 5px 0 rgba(0,0,0,.28));animation:hbob .34s steps(2,jump-none) infinite}
+.wl-sui{left:50%;right:auto;bottom:24px;width:128px;height:96px;margin-left:-64px;background-repeat:no-repeat;background-size:256px 192px;image-rendering:pixelated;filter:drop-shadow(2px 0 0 #0d1538) drop-shadow(-2px 0 0 #0d1538) drop-shadow(0 2px 0 #0d1538) drop-shadow(0 -2px 0 #0d1538) drop-shadow(0 5px 0 rgba(0,0,0,.25));animation:wlrun .44s infinite}
 @keyframes hpanS{to{background-position-x:180px}}
 @keyframes hpanH{to{background-position-x:240px}}
 @keyframes hpanG{to{background-position-x:32px}}
 @keyframes hwind{from{transform:translateX(-90px)}to{transform:translateX(520px)}}
-@keyframes hbob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes wlrun{0%{background-position:0 0}25%{background-position:-128px 0}50%{background-position:0 -96px}75%{background-position:-128px -96px}100%{background-position:0 0}}
+.wl-sui{animation-timing-function:steps(1,end)}
 @media (prefers-reduced-motion:reduce){.wl-sky,.wl-hills,.wl-grass,.wl-wind,.wl-sui{animation:none}.wl-wind{display:none}}

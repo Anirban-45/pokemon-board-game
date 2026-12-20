@@ -39,7 +39,7 @@ function Hello() {
         <div className="wl-scene" aria-hidden="true">
           <div className="wl-sky" /><div className="wl-hills" /><div className="wl-grass" />
           <i className="wl-wind" /><i className="wl-wind" /><i className="wl-wind" />
-          <img className="wl-sui" src={spr(245)} alt="" />
+          <div className="wl-sui" style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH || ""}/suicune-run.png)` }} />
         </div>
       </div>
     </Dialog>
