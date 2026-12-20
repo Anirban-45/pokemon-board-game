@@ -325,3 +325,9 @@ html body .evx:hover{background:var(--ov-bg);color:var(--ink);box-shadow:var(--o
 .askwrap h3{margin:0;font-size:24px;line-height:1.1}
 .askwrap p{margin:0;color:var(--mute);line-height:1.5}
 .askact{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap}
+
+/* Pokémon picker: a little wider so two type tags sit on one line. */
+.mdlg{max-width:min(860px,calc(100vw - 24px))}
+.mb .mty{flex-wrap:nowrap;max-width:100%}
+.mb .mty .tag{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap}
+@media(max-width:640px){.mb .mty .tag{padding-left:4px;padding-right:4px;gap:3px}}
