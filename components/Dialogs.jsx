@@ -101,9 +101,10 @@ function Battles() {
   const go = id => { setDlg(null); showPlace(id); };
   const evs = (WPRE.event?.e || []).map(e => pE(e).n);
   const legend = [['Lugia', 'whirl', 12], ['Ho-Oh', 'indigo', 12], ['Articuno', 'icepath', 9.5], ['Zapdos', 'r45', 9.5], ['Moltres', 'indigo', 9.5], ['Celebi', null, 10]];
-  const Row = ({ img, pix, top, name, sub, bp, at, note }) => (
-    <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b>{name}</b>{sub && <span>{sub}</span>}</div>
-      <div className="bend">{bp != null && <span className="lbp">BP {fmtBP(bp)}{note || ''}</span>}{at && <button className="ghost sm" onClick={() => go(at)}>📍 {PI[at]?.n}</button>}</div></div>);
+  const PIN = <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></g></svg>;
+  const Row = ({ img, pix, top, name, tag, sub, bp, bpl, at, note }) => (
+    <div className="brow"><img src={img} alt="" className={pix ? 'pix' : undefined} /><div className="bmid"><small>{top}</small><b><span className="bnm">{name}</span>{tag}</b>{sub && <span>{sub}</span>}</div>
+      <div className="bend">{(bp != null || bpl) && <span className="lbp">{bpl || <>BP {fmtBP(bp)}{note || ''}</>}</span>}{at && <button className="ghost sm bloc" onClick={() => go(at)}>{PIN}<span>{PI[at]?.n}</span></button>}</div></div>);
   return (
     <Dialog open={dlg === 'battles'} onClose={() => dlg === 'battles' && setDlg(null)} className="xdlg bdlg" labelledBy="bdt">
       <div className="xwrap">
@@ -111,20 +112,20 @@ function Battles() {
         <p className="muted">Every opponent in the game. In a fight, each side gets a slice of the Fight wheel the size of its BP; a type advantage doubles it.</p>
         <h4>Gym leaders</h4>{ao && <div className="encNote">🔥 ALL OUT! is on: every gym leader&apos;s Pokémon is BP {ALLOUT_BP} this turn</div>}
         <div className="bgrid2">{gyms.map(p => { const L = LEAD[p.id], m = L?.m[0], d = m && DEXI[m.id]; return (
-          <Row key={p.id} img={trImg(L.s)} top={<><span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span> <img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
+          <Row key={p.id} img={trImg(L.s)} top={<><img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} tag={<span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span>} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
         <h4>Elite Four and Champion</h4>
         <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
         <h4>Rivals and wild threats</h4>
         <div className="bgrid2">
           <Row img={entIc({ k: 'silver' })} top="Rival · Rival Battle event" name="Silver" sub="Crobat · blocks players who run into him" bp={ENT.silver.bp} />
-          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="Wild beast · WILD BEASTS event" name={ENT[k].n} sub="Only a player on its spot" bp={ENT[k].bp} />)}
+          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="WILD BEASTS event" name={ENT[k].n} sub="Only a player on its spot" bp={ENT[k].bp} />)}
           <Row img={entIc({ k: 'rocket' })} top="Team Rocket event" name="Team Rocket" sub="Can't be fought: steals your lead Pokémon" />
           <Row img={entIc({ k: 'sudo' })} top="Strange Tree event" name="Sudowoodo" sub="Can't be fought: blocks the space" />
         </div>
         <h4>Special battles</h4>
         <div className="bgrid2">
-          <Row img={spr(10235)} top="Battle Frontier" name="Evolution challenge" sub={'Fight your Pokémon\'s evolution at +' + FRONTIER_UP + ' BP; win and it evolves'} at="frontier" />
-          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Legendary · very rare encounter' : 'Legendary · Egg wheel'} name={n} sub={at ? 'Encounter wheel' : 'Rare hatch from an egg'} bp={bp} at={at} />; })}
+          <Row img={spr(133)} top="Battle Frontier" name="Evolution challenge" sub="Beat your Pokémon's evolution to evolve" bpl={'+' + FRONTIER_UP + ' BP'} at="frontier" />
+          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Legendary · very rare' : 'Legendary · Egg wheel'} name={n} sub={at ? 'Encounter wheel' : 'Rare hatch from an egg'} bp={bp} at={at} />; })}
         </div>
         <h4>Events</h4>
         <div className="evl">{evs.map(n => { const k = n.toLowerCase(); return (
