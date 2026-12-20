@@ -269,3 +269,5 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 #map text.lb{text-shadow:none!important}
 #map text.lb.lbh{fill:none;stroke:#fff;stroke-width:9px}
 #map text.lb:not(.lbh){stroke:#1b1d33;stroke-width:2.2px;stroke-linejoin:miter;paint-order:normal}
+#map text.lb{font-size:28px;letter-spacing:1.5px}
+#map text.lb.lbh{stroke-width:12px}
