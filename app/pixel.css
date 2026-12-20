@@ -331,3 +331,19 @@ html body .evx:hover{background:var(--ov-bg);color:var(--ink);box-shadow:var(--o
 .mb .mty{flex-wrap:nowrap;max-width:100%}
 .mb .mty .tag{display:inline-flex;align-items:center;flex-wrap:nowrap;white-space:nowrap}
 @media(max-width:640px){.mb .mty .tag{padding-left:4px;padding-right:4px;gap:3px}}
+
+/* Hall of Fame menu item when someone is Champion: tinted, not solid gold */
+#champB.has{background:color-mix(in srgb,var(--gold) 26%,transparent);border-color:transparent;color:var(--ink);box-shadow:inset 4px 0 0 var(--gold)}
+#champB.has:hover,#champB.has:focus-visible{background:color-mix(in srgb,var(--gold) 38%,transparent)}
+#champB.has small{color:light-dark(#8a6408,var(--gold));font-weight:700}
+/* OK / KO toggles on party cards: no border */
+html body .fnt{border:0!important}
+/* Fight name tags: small hard drop shadow */
+.vtag{text-shadow:.07em 0 0 currentColor,0 2px 0 rgba(0,0,0,.3),.07em 2px 0 rgba(0,0,0,.3)}
+/* "+ Add a second die" */
+.d2p{margin-right:6px}
+/* Dice faces follow the theme */
+.die .dsh{fill:var(--edge);opacity:.2}
+.die .dfc{fill:light-dark(#fffaf0,#e3d5bb);stroke:var(--edge)}
+.die .dpip{fill:light-dark(#3d3029,#2b231d)}
+.die .dpip.one{fill:#d4493b}

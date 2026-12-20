@@ -14,9 +14,9 @@ const keepRoll = (faces, last) => { try { localStorage.setItem(ROLL, JSON.string
 function Face({ n }) {
   return (
     <svg viewBox="0 0 100 100">
-      <rect x="6" y="10" width="88" height="86" rx="18" fill="#1b1d33" opacity=".18" />
-      <rect x="6" y="6" width="88" height="86" rx="18" fill="#fff" stroke="#1b1d33" strokeWidth="5" />
-      {PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y - 2} r="8.5" fill={n === 1 ? '#d4493b' : '#1b1d33'} />)}
+      <rect x="6" y="10" width="88" height="86" rx="18" className="dsh" />
+      <rect x="6" y="6" width="88" height="86" rx="18" className="dfc" strokeWidth="5" />
+      {PIPS[n].map(([x, y], i) => <circle key={i} cx={x} cy={y - 2} r="8.5" className={n === 1 ? 'dpip one' : 'dpip'} />)}
     </svg>
   );
 }
@@ -51,7 +51,7 @@ export default function DiceView() {
     <section id="v-dice">
       <div className="dpage">
         <div className="card diebig">
-          <div className="dhead"><h2 id="dtitle">{two ? 'Two six-sided dice' : 'Six-sided die'}</h2><button className="ghost sm" id="d2t" onClick={toggle}>{two ? 'Remove second die' : '+ Add a second die'}</button></div>
+          <div className="dhead"><h2 id="dtitle">{two ? 'Two six-sided dice' : 'Six-sided die'}</h2><button className="ghost sm" id="d2t" onClick={toggle}>{two ? 'Remove second die' : <><span className="d2p" aria-hidden="true">+</span>Add a second die</>}</button></div>
           <div className={'drow' + (two ? ' two' : '')}>
             <button key={'a' + anim} className={'die' + (rolling ? ' roll' : '')} onAnimationEnd={() => setRolling(false)} aria-label="Roll the dice" onClick={roll}><Face n={faces[0]} /></button>
             {two && <button key={'b' + anim} className={'die' + (rolling ? ' roll' : '')} aria-label="Roll the dice" onClick={roll}><Face n={faces[1]} /></button>}

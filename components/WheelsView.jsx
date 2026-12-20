@@ -122,7 +122,7 @@ function Wheel({ its, rot, quick, spinning }) {
           <g key={i}>
             {n === 1 ? <circle r="100" fill={o.col} /> : <path d={`M0 0L${x0} ${y0}A100 100 0 ${o.sp > 180 ? 1 : 0} 1 ${x1} ${y1}Z`} fill={o.col} stroke="#fff" strokeWidth={o.sp < 3 ? 0.4 : 1.5} />}
             {o.sp >= 8 && <g transform={`rotate(${mid})`}>
-              {sic && <image href={ic} className={dx?.red ? 'redmon' : undefined} x="-11" y={n === 2 ? -64 : -46} width="22" height="22" />}
+              {sic && <image href={ic} className={dx?.red ? 'redmon' : undefined} x="-9" y={n === 2 ? -62 : -44} width="18" height="18" />}
               <text transform={`translate(0 -92) rotate(${LH ? 90 : -90})`} textAnchor={LH ? 'start' : 'end'} dominantBaseline="middle" fontSize={fz} className="wl" style={ITXT[o.n.toLowerCase()] ? { fill: ITXT[o.n.toLowerCase()] } : undefined}>{lab}</text>
             </g>}
           </g>);
