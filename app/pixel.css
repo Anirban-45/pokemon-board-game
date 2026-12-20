@@ -266,4 +266,6 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .cmade a:hover{color:var(--red)}
 
 /* Map place names: heavier pixel weight (one extra column and row of pixels). */
-#map text.lb{text-shadow:2px 0 0 currentColor,0 1.4px 0 currentColor,2px 1.4px 0 currentColor}
+#map text.lb{text-shadow:none!important}
+#map text.lb.lbh{fill:none;stroke:#fff;stroke-width:9px}
+#map text.lb:not(.lbh){stroke:#1b1d33;stroke-width:2.2px;stroke-linejoin:miter;paint-order:normal}
