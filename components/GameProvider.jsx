@@ -82,13 +82,13 @@ export default function GameProvider({ children }) {
       if (lg && !lg.run.done && lg.t.id === t.id && to !== locOf(cur(), t)) { toast(pn(t) + " is in the Elite Four challenge and can't leave until it ends"); return false; }
       // Silver is a blockade: a player on his spot can't leave until he goes (next turn) or they beat him.
       const from0 = locOf(cur(), t), sv = ents(cur()).find(x => x.k === 'silver' && x.at === from0 && from0 !== to);
-      if (sv) { toast('⚔ Silver blocks ' + pn(t) + ' at ' + PI[from0].n + '. Beat him or wait for the next turn'); return false; }
+      if (sv) { toast('Silver blocks ' + pn(t) + ' at ' + PI[from0].n + '. Beat him or wait for the next turn'); return false; }
       const bl = ents(cur()).find(x => BLOCKERS.includes(x.k) && x.at === to && !(x.k === 'fire' && hasWater(t)));
       if (!bl && ents(cur()).some(x => x.k === 'fire' && x.at === to)) setTimeout(() => toast(pn(t) + "'s Water Pokémon douses the fire, so they pass through " + PI[to].n), 0);
-      if (bl) { toast((bl.k === 'fire' ? '🔥 Fire' : '🌳 A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there" + (bl.k === 'fire' ? ' without a Water Pokémon' : '')); return false; }
+      if (bl) { toast((bl.k === 'fire' ? 'Fire' : 'A strange tree') + ' blocks ' + PI[to].n + '. ' + pn(t) + " can't go there" + (bl.k === 'fire' ? ' without a Water Pokémon' : '')); return false; }
       const from = locOf(cur(), t), [o, ready] = walk(cur(), t, to, n); put('trainers', o);
       if (ready) setTimeout(() => toast(pn(t) + "'s egg is ready to hatch!"), 0);
-      if (from !== to && ents(cur()).some(x => x.k === 'silver' && x.at === to)) setTimeout(() => toast('⚔ ' + pn(t) + ' ran into Silver! Beat him or wait for the next turn to move on'), 0);
+      if (from !== to && ents(cur()).some(x => x.k === 'silver' && x.at === to)) setTimeout(() => toast(pn(t) + ' ran into Silver! Beat him or wait for the next turn to move on'), 0);
       // Leaving or arriving at a spot with an egg picks one up automatically
       // (covers a player who was already standing there when the egg spawned).
       const egs = ents(cur()).filter(x => x.k === 'egg' && (x.at === from || x.at === to) && !(x.by || []).includes(t.id));
@@ -97,17 +97,17 @@ export default function GameProvider({ children }) {
       const gfs = ents(cur()).filter(x => x.k === 'item' && (x.at === from || x.at === to) && !(x.by || []).includes(t.id));
       gfs.forEach((gf, i) => setTimeout(() => actions.pickGift(gf, t.id), (egs.length + i) * 50 + 60));
       const bs = ents(cur()).find(x => ['entei', 'raikou', 'suicune'].includes(x.k) && x.at === to);
-      if (bs) setTimeout(() => toast('⚔ ' + entName(bs) + ' is at ' + PI[to].n + '! ' + pn(t) + ' can fight it from Place details'), (egs.length + gfs.length) * 50 + 120);
+      if (bs) setTimeout(() => toast(entName(bs) + ' is at ' + PI[to].n + '! ' + pn(t) + ' can fight it from Place details'), (egs.length + gfs.length) * 50 + 120);
       return true;
     },
     /** Take a gift box: it waits as a highlighted bag slot until the Item wheel says what is inside. */
     pickGift(x, tid) {
       const t = tcopy(tid), e = ents(cur()).find(z => z.id === x.id); if (!e) return false;
       if ((e.by || []).includes(tid)) { toast(pn(t) + ' already took a gift box from here this turn'); return false; }
-      if ((t.bag || []).length + (t.gifts || 0) >= 6) { toast('🎁 ' + pn(t) + "'s bag is full (6 items). Free a slot to take the gift box"); return false; }
+      if ((t.bag || []).length + (t.gifts || 0) >= 6) { toast(pn(t) + "'s bag is full (6 items). Free a slot to take the gift box"); return false; }
       t.gifts = (t.gifts || 0) + 1; put('trainers', t);
       setState({ ents: ents(cur()).map(z => z.id === x.id ? { ...z, by: (z.by || []).concat(tid) } : z) });
-      toast('🎁 ' + pn(t) + ' picked up a gift box. Open it from their bag on the Party page'); return true;
+      toast(pn(t) + ' picked up a gift box. Open it from their bag on the Party page'); return true;
     },
     addItem(tid, slug) {
       const t = tcopy(tid); t.bag = (t.bag || []).slice(0, 6);
@@ -133,7 +133,7 @@ export default function GameProvider({ children }) {
       // A new landing spot means Team Rocket may steal again there.
       setState({ ents: ents(cur()).map(x => x.id === id ? { ...x, at: to, stole: [] } : x) });
       const e = ents(cur()).find(x => x.id === id), vs = cur().trainers.filter(t => locOf(cur(), t) === to);
-      if (e?.k === 'rocket' && vs.length) setTimeout(() => toast('🚀 Team Rocket landed on ' + vs.map(pn).join(' and ') + ' at ' + PI[to].n + '! Steal from Place details'), 0);
+      if (e?.k === 'rocket' && vs.length) setTimeout(() => toast('Team Rocket landed on ' + vs.map(pn).join(' and ') + ' at ' + PI[to].n + '! Steal from Place details'), 0);
     },
     /** Team Rocket steals the active Pokémon of a player on its spot (a Poké Doll is taken instead), then leaves the board. */
     rocketSteal(entId, tid) {
@@ -184,11 +184,11 @@ export default function GameProvider({ children }) {
       if (f?.k === 'abduct') { const t = tcopy(f.tid); t.loc = f.to; put('trainers', t); toast('Aerodactyl dropped ' + pn(t) + ' at ' + PI[f.to].n); }
       if (f?.k === 'rocket') {
         const t = tcopy(f.tid);
-        if (f.doll) { const bag = t.bag || [], di = bag.indexOf('poke-doll'); if (di >= 0) bag.splice(di, 1); t.bag = bag; put('trainers', t); toast('🎎 ' + pn(t) + "'s Poké Doll fooled Team Rocket! They grabbed the doll and blasted off"); }
+        if (f.doll) { const bag = t.bag || [], di = bag.indexOf('poke-doll'); if (di >= 0) bag.splice(di, 1); t.bag = bag; put('trainers', t); toast(pn(t) + "'s Poké Doll fooled Team Rocket! They grabbed the doll and blasted off"); }
         else {
           const team = t.team || [], ai = Math.max(0, team.findIndex(z => z.lead)), [m] = team.splice(ai, 1);
           if (team.length && !team.some(z => z.lead)) team[0].lead = 1; t.team = team; put('trainers', t);
-          toast('🚀 Team Rocket stole ' + pn(t) + "'s " + (m?.sp || DEXI[m?.id]?.n || 'Pokémon') + ' and blasted off!');
+          toast('Team Rocket stole ' + pn(t) + "'s " + (m?.sp || DEXI[m?.id]?.n || 'Pokémon') + ' and blasted off!');
         }
         setState({ ents: ents(cur()).filter(x => x.id !== f.entId) });
       }
@@ -203,7 +203,7 @@ export default function GameProvider({ children }) {
           put('trainers', t);
         });
         const list = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
-        toast('☄️ A meteor crashed into ' + PI[f.at].n + '!' + (hit.length ? ' All of ' + list(hit) + "'s Pokémon" + ' fainted.' : '') + (side.length ? ' ' + list(side) + ' fainted from the blast.' : '') + (!hit.length && !side.length ? ' Nobody was hurt.' : ''));
+        toast('A meteor crashed into ' + PI[f.at].n + '!' + (hit.length ? ' All of ' + list(hit) + "'s Pokémon" + ' fainted.' : '') + (side.length ? ' ' + list(side) + ' fainted from the blast.' : '') + (!hit.length && !side.length ? ' Nobody was hurt.' : ''));
       }
       setFx(null);
     },
@@ -218,7 +218,7 @@ export default function GameProvider({ children }) {
     /** A player beat Silver: he leaves the map, which frees everyone he was blocking. */
     beatEnt(id) {
       const x = ents(cur()).find(z => z.id === id); if (!x || x.k !== 'silver') return;
-      setState({ ents: ents(cur()).filter(z => z.id !== id) }); setTimeout(() => toast('🏆 Silver was beaten and left ' + PI[x.at].n), 0);
+      setState({ ents: ents(cur()).filter(z => z.id !== id) }); setTimeout(() => toast('Silver was beaten and left ' + PI[x.at].n), 0);
     },
     /** Trades: drop a Pokémon on another player's empty slot (to.i < 0) to give it, or on one of their Pokémon to swap. */
     tradeMon(from, to) {
@@ -230,12 +230,12 @@ export default function GameProvider({ children }) {
         if (a !== b && slotsUsed(b) >= 3) { toast(pn(b) + "'s party is full"); return; }
         ta.splice(from.i, 1); m.lead = tb.length ? 0 : 1; tb.push(m);
         lead(ta); a.team = ta; b.team = tb; put('trainers', a); if (a !== b) put('trainers', b);
-        toast('🔄 ' + pn(a) + ' gave ' + nm(m) + ' to ' + pn(b));
+        toast(pn(a) + ' gave ' + nm(m) + ' to ' + pn(b));
       } else {
         const n = tb[to.i], la = m.lead, lb = n.lead;
         ta[from.i] = { ...n, lead: la }; tb[to.i] = { ...m, lead: lb };
         a.team = ta; b.team = tb; put('trainers', a); if (a !== b) put('trainers', b);
-        toast(a === b ? '↔ Swapped ' + nm(m) + ' and ' + nm(n) : '🔄 ' + pn(a) + ' and ' + pn(b) + ' traded ' + nm(m) + ' ⇄ ' + nm(n));
+        toast(a === b ? '↔ Swapped ' + nm(m) + ' and ' + nm(n) : pn(a) + ' and ' + pn(b) + ' traded ' + nm(m) + ' ⇄ ' + nm(n));
       }
     },
     fightEnt(x) { const d = ENT[x.k]; setF(f => ({ ...f, oppName: d.mon ? DEXI[d.mon].n : d.id ? d.n : entName(x), oppWho: d.mon ? d.n : '', entId: x.id, opp: d.bp, oppK: 'c', ox2: 0 })); setCurW('fight'); setRes(null); go('/wheels/'); },

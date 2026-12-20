@@ -89,7 +89,7 @@ function Welcome() {
         <h4>Map key</h4>
         <div className="legend wkey"><span style={{ '--c': '#ef5a5f' }}>Gym town</span><span style={{ '--c': '#4a9ee8' }}>Town</span><span style={{ '--c': '#4fbf5a' }}>Pokémon League</span><span className="dm">Landmark or route</span></div>
         <p className="wgoal"><b>Goal:</b> earn all 8 badges, beat the Elite Four and Lance, and be crowned Champion.</p>
-        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><Link className="btn ghost" href="/wiki/" onClick={() => close()}>📖 Open the wiki</Link><button className={fresh ? 'ghost' : 'red'} onClick={() => close()}>{fresh ? 'Just look around' : <>Let&apos;s play</>}</button></div>
+        <div className="xact"><button className="ghost" onClick={() => close('credits')}>Credits</button><Link className="btn ghost" href="/wiki/" onClick={() => close()}>Open the wiki</Link><button className={fresh ? 'ghost' : 'red'} onClick={() => close()}>{fresh ? 'Just look around' : <>Let&apos;s play</>}</button></div>
       </div>
     </Dialog>
   );
@@ -109,11 +109,11 @@ function Battles() {
   return (
     <Dialog open={dlg === 'battles'} onClose={() => dlg === 'battles' && setDlg(null)} className="xdlg bdlg" labelledBy="bdt">
       <div className="xwrap">
-        <div className="xhead"><h3 id="bdt">⚔ Battles & events</h3><button className="ghost mx" autoFocus onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
+        <div className="xhead"><h3 id="bdt">Battles & events</h3><button className="ghost mx" autoFocus onClick={() => setDlg(null)} aria-label="Close">✕</button></div>
         <p className="muted">Every opponent in the game. In a fight, each side gets a slice of the Fight wheel the size of its BP; a type advantage doubles it.</p>
-        <h4>Gym leaders</h4>{ao && <div className="encNote">🔥 ALL OUT! is on: every gym leader&apos;s Pokémon is BP {ALLOUT_BP} this turn</div>}
+        <h4>Gym leaders</h4>{ao && <div className="encNote">ALL OUT! is on: every gym leader&apos;s Pokémon is BP {ALLOUT_BP} this turn</div>}
         <div className="bgrid2">{gyms.map(p => { const L = LEAD[p.id], m = L?.m[0], d = m && DEXI[m.id]; return (
-          <Row key={p.id} img={trImg(L.s)} top={<><img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} tag={<span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span>} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
+          <Row key={p.id} img={trImg(L.s)} top={<><img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} tag={<span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span>} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note='' at={p.id} />); })}</div>
         <h4>Elite Four and Champion</h4>
         <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
         <h4>Map threats</h4>
@@ -134,7 +134,7 @@ function Battles() {
         <h4>Events</h4>
         <div className="evl">{evs.map(n => { const k = n.toLowerCase(); return (
           <div key={n} className="evr"><b>{n}{MAP_EVENTS.has(k) && <span className="chip evmap">Map</span>}</b><span>{EVINFO[k] || ''}</span></div>); })}</div>
-        <div className="xact"><Link className="btn ghost" href="/wiki/#events" onClick={() => setDlg(null)}>📖 More in the wiki</Link><button className="red" onClick={() => setDlg(null)}>Close</button></div>
+        <div className="xact"><Link className="btn ghost" href="/wiki/#events" onClick={() => setDlg(null)}>More in the wiki</Link><button className="red" onClick={() => setDlg(null)}>Close</button></div>
       </div>
     </Dialog>
   );

@@ -9,6 +9,7 @@ import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EG
 const IT = 'application/x-pbg-item', USABLE = { 'rare-candy': 'Drag onto one of your Pokémon: +1 BP', 'evolution-stone': 'Drag onto one of your Pokémon to evolve it', 'snag-machine': "Drag onto another player's Pokémon you beat to take it" };
 import { useGame } from './GameProvider';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 // Hide the 'At …' location when, at this card size, it would run into the avatar.
 function useFitMeta(dep) {
@@ -51,12 +52,12 @@ function PlayerCard({ t, ti }) {
       if (!own) { toast('Rare Candy only works on your own Pokémon'); return; }
       if (clampBP(m.bp) >= 10) { toast(nm + ' is already at BP 10'); return; }
       const o = tcopy(t.id), x = tcopy(t.id); x.team[i].bp = clampBP((+x.team[i].bp || 5) + 1); spend(x); put('trainers', x);
-      toast('🍬 ' + nm + ' is now BP ' + fmtBP(x.team[i].bp), ['trainers', o]); return;
+      toast(nm + ' is now BP ' + fmtBP(x.team[i].bp), ['trainers', o]); return;
     }
     if (src.s === 'evolution-stone') {
       if (!own) { toast('The Evolution Stone only works on your own Pokémon'); return; }
       const ev = evosOf(m.id); if (!ev.length) { toast(nm + " can't evolve"); return; }
-      const into = d => { const o = tcopy(t.id), x = tcopy(t.id); x.team[i] = { ...x.team[i], id: d.id, sp: d.n }; spend(x); put('trainers', x); toast('✨ ' + nm + ' evolved into ' + d.n + '!', ['trainers', o]); };
+      const into = d => { const o = tcopy(t.id), x = tcopy(t.id); x.team[i] = { ...x.team[i], id: d.id, sp: d.n }; spend(x); put('trainers', x); toast(nm + ' evolved into ' + d.n + '!', ['trainers', o]); };
       if (ev.length === 1) into(ev[0]);
       else setAsk({ title: 'Evolve ' + nm + ' into…', body: 'Pick the evolution. The Evolution Stone is used up.', choices: ev.map(d => ({ label: d.n, img: spr(d.id), onPick: () => into(d) })) });
       return;
@@ -67,8 +68,8 @@ function PlayerCard({ t, ti }) {
       setAsk({ title: 'Snag ' + nm + '?', body: pn(me) + ' beat ' + pn(t) + " in a battle and takes the Pokémon they used. The Snag Machine is used up.", yes: 'Snag it', onYes: () => {
         const v0 = tcopy(t.id), me0 = tcopy(me.id), v = tcopy(t.id), got = v.team.splice(i, 1)[0]; if (got.lead && v.team.length) v.team[0].lead = 1; delete got.lead; delete got.fnt;
         const x = tcopy(me.id); spend(x); put('trainers', v);
-        if (slotsUsed(x) >= 3) { put('trainers', x); toast(pn(me) + ' snagged ' + nm + ' from ' + pn(t)); needRoom({ tid: me.id, label: nm, img: spr(got.id), add: y => { y.team = (y.team || []).concat(got); }, cancel: () => { put('trainers', v0); put('trainers', me0); toast(nm + ' went back to ' + pn(t)); } }); return; }
-        if (!(x.team || []).length) got.lead = 1; x.team = (x.team || []).concat(got); put('trainers', x); toast('🧲 ' + pn(me) + ' snagged ' + nm + ' from ' + pn(t));
+        if (slotsUsed(x) >= 3) { put('trainers', x); needRoom({ tid: me.id, label: nm, img: spr(got.id), add: y => { y.team = (y.team || []).concat(got); }, cancel: () => { put('trainers', v0); put('trainers', me0); toast(nm + ' went back to ' + pn(t)); } }); return; }
+        if (!(x.team || []).length) got.lead = 1; x.team = (x.team || []).concat(got); put('trainers', x); toast(pn(me) + ' snagged ' + nm + ' from ' + pn(t));
       } });
     }
   };
@@ -81,7 +82,7 @@ function PlayerCard({ t, ti }) {
   const upd = fn => { const x = tcopy(t.id); fn(x); put('trainers', x); };
 
   return (
-    <article ref={cardRef} className={'pc' + (making ? ' making' : '')} style={{ '--pc': c }}>
+    <article ref={cardRef} className="pc" style={{ '--pc': c }}>
       <div className="pch"><h3>{pn(t)}</h3>
         <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
       </div>
@@ -90,12 +91,10 @@ function PlayerCard({ t, ti }) {
         <label className="av avup" title={t.av ? 'Change the avatar picture' : 'Upload an avatar picture'}>
           {t.av ? <img src={t.av} alt="" /> : pn(t).slice(0, 1).toUpperCase()}
           <span className="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="#fff" strokeWidth="2" /></svg></span>
-          <input type="file" accept="image/*" aria-label={`Upload an avatar for ${pn(t)}`} onChange={async ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return; try { const av = await avatarOf(f); upd(x => { x.av = av; }); toast('📷 New avatar for ' + pn(t)); } catch { toast("Couldn't read that picture"); } }} />
+          <input type="file" accept="image/*" aria-label={`Upload an avatar for ${pn(t)}`} onChange={async ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (!f) return; try { const av = await avatarOf(f); upd(x => { x.av = av; }); toast('New avatar for ' + pn(t)); } catch { toast("Couldn't read that picture"); } }} />
         </label>
         {t.av && <button className="avrm" aria-label={'Remove ' + pn(t) + "'s avatar picture"} title="Remove picture" onClick={() => { upd(x => { delete x.av; }); toast('Removed ' + pn(t) + "'s avatar"); }}>✕</button>}
       </div>
-      {making && <div className="roomb" role="status"><img src={room.img} alt="" /><div><b>Party full</b><span>Tap a Pokémon to release it and make room for {room.label}.</span></div>
-        <button className="ghost sm" onClick={() => { const r = room; setRoom(null); if (r.cancel) r.cancel(); else toast(pn(t) + ' kept their party'); }}>Cancel</button></div>}
       <div className="mons">{[0, 1, 2].map(i => {
         const m = team[i], ek = i - team.length, eg = !m && (t.eggs || [])[ek];
         if (eg) { const st = Math.min(EGGN, eg.st || 0), ok = st >= EGGN, left = EGGN - st; return (
@@ -168,6 +167,17 @@ function avatarOf(file) {
   });
 }
 
+/** Full party: a toast over the party until a Pokémon is released or the player cancels. */
+function RoomToast() {
+  const { S, room, setRoom, toast } = useGame(); if (!room) return null;
+  const t = S.trainers.find(x => x.id === room.tid); if (!t) return null;
+  return createPortal(
+    <div className="roomt" role="status"><img src={room.img} alt="" />
+      <span><b>{pn(t)}'s party is full.</b> Tap one of {pn(t)}'s Pokémon to release it and make room for {room.label}.</span>
+      <button className="sm" onClick={() => { setRoom(null); if (room.cancel) room.cancel(); else toast(pn(t) + ' kept their party'); }}>Cancel</button>
+    </div>, document.body);
+}
+
 export default function PartyView() {
   const { S, setEdit, setDlg, addSample } = useGame();
   if (!S.trainers.length) return (
@@ -182,6 +192,7 @@ export default function PartyView() {
       <div className="trainers" id="trainers">
         {S.trainers.map((t, ti) => <PlayerCard key={t.id} t={t} ti={ti} />)}
       </div>
+      <RoomToast />
     </section>
   );
 }
