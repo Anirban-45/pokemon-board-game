@@ -208,13 +208,8 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 /* Map turn box: a little air above the event text. */
 .tev button{margin-top:4px}
 
-/* Party card: on narrow cards the location gets smaller and stays on one line. */
-.avp{container-type:inline-size}
 
 
 
-/* Party card location: its own line across the top of the avatar box (pin centred on the text), avatar sits below it. */
-.avp{padding-top:30px!important}
-.avp .pmeta{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;max-width:calc(100% - 24px);white-space:nowrap;top:8px}
-.avp .pmeta .pin{flex:none;display:block;width:12px;height:12px;color:var(--mute)}
-.avp .pmeta .link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:16px}
+/* Party card location: the old "At …" label on one line; PartyView hides it when it would touch the avatar. */
+.avp .pmeta{white-space:nowrap;max-width:none}

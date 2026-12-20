@@ -5,11 +5,32 @@ import TypeIcon from './TypeIcon';
 import FitName from './FitName';
 import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT } from '@/lib/game';
 import { useGame } from './GameProvider';
+import { useEffect, useRef } from 'react';
+
+// Hide the 'At …' location when, at this card size, it would run into the avatar.
+function useFitMeta(dep) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const box = ref.current; if (!box) return;
+    const fit = () => {
+      const m = box.querySelector('.pmeta'), a = box.querySelector('.av'); if (!m || !a) return;
+      m.style.visibility = '';
+      const mr = m.getBoundingClientRect(), ar = a.getBoundingClientRect();
+      const clash = mr.left + m.scrollWidth > ar.left - 6 && mr.bottom > ar.top;
+      m.style.visibility = clash ? 'hidden' : '';
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(box);
+    return () => ro.disconnect();
+  }, [dep]);
+  return ref;
+}
 
 const Pack = () => <img className="packimg" src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + '/backpack.png'} alt="" aria-hidden="true" />;
 
 function PlayerCard({ t, ti }) {
   const g = useGame();
+  const avpRef = useFitMeta(g.loc(t) + "|" + (t.av ? 1 : 0));
   const { col, loc, put, drop, toast, tcopy, setEdit, setItemFor, setMonFor, setSel, setDrawer, openWheel, go, tradeMon } = g;
   // Drag and drop for trades: a Pokémon card carries {tid, i}; empty slots and other Pokémon accept it.
   const DT = 'application/x-pbg-mon';
@@ -26,8 +47,8 @@ function PlayerCard({ t, ti }) {
       <div className="pch"><h3>{pn(t)}</h3>
         <div className="row" style={{ gap: 6 }}><button className="ghost sm" onClick={() => setEdit(tcopy(t.id))}>Edit</button><button className="ghost sm" onClick={() => { drop('trainers', t.id); toast(`Deleted ${pn(t)}`, ['trainers', t]); }}>Delete</button></div>
       </div>
-      <div className="avp">
-        <div className="pmeta"><svg className="pin" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.3" /></g></svg><button className="link" aria-label={'Location: ' + PI[loc(t)].n} onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
+      <div className="avp" ref={avpRef}>
+        <div className="pmeta">At <button className="link" onClick={() => { setSel(loc(t)); setDrawer(true); go('/'); }}>{PI[loc(t)].n}</button></div>
         <label className="av avup" title={t.av ? 'Change the avatar picture' : 'Upload an avatar picture'}>
           {t.av ? <img src={t.av} alt="" /> : pn(t).slice(0, 1).toUpperCase()}
           <span className="avcam" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="#fff" strokeWidth="2" /></svg></span>
