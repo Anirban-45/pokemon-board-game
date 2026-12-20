@@ -115,17 +115,20 @@ function Battles() {
           <Row key={p.id} img={trImg(L.s)} top={<><img className="bbadge" src={bimg(p.g[2])} alt="" />{BADGES[p.g[2]]} Badge</>} name={p.g[0]} tag={<span className="chip tylab" style={{ background: TYPES[p.g[1]] }}><TypeIcon t={p.g[1]} />{tyAb(p.g[1])}</span>} sub={d?.n} bp={ao ? ALLOUT_BP : m?.bp} note={ao ? ' 🔥' : ''} at={p.id} />); })}</div>
         <h4>Elite Four and Champion</h4>
         <div className="bgrid2">{ELITE.map((x, i) => <Row key={x.s} img={trImg(x.s)} top={x.r === 'Champion' ? 'Champion' : 'Elite Four ' + (i + 1)} name={x.n} sub={DEXI[x.id]?.n} bp={x.bp} at="victory" />)}</div>
-        <h4>Rivals and wild threats</h4>
+        <h4>Map threats</h4>
         <div className="bgrid2">
-          <Row img={entIc({ k: 'silver' })} top="Rival · Rival Battle event" name="Silver" sub="Crobat · blocks players who run into him" bp={ENT.silver.bp} />
-          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="WILD BEASTS event" name={ENT[k].n} sub="Only a player on its spot" bp={ENT[k].bp} />)}
+          <Row img={entIc({ k: 'silver' })} top="Rival Battle event" name="Silver" sub="Crobat · blocks players who run into him" bp={ENT.silver.bp} />
           <Row img={entIc({ k: 'rocket' })} top="Team Rocket event" name="Team Rocket" sub="Can't be fought: steals your lead Pokémon" />
-          <Row img={entIc({ k: 'sudo' })} top="Strange Tree event" name="Sudowoodo" sub="Can't be fought: blocks the space" />
+          <Row img={entIc({ k: 'sudo' })} pix top="Strange Tree event" name="Sudowoodo" sub="Can't be fought: blocks the space" />
         </div>
-        <h4>Special battles</h4>
+        <h4>Legendary Pokémon you can catch</h4>
         <div className="bgrid2">
-          <Row img={spr(133)} top="Battle Frontier" name="Evolution challenge" sub="Beat your Pokémon's evolution to evolve" bpl={'+' + FRONTIER_UP + ' BP'} at="frontier" />
-          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Legendary · very rare' : 'Legendary · Egg wheel'} name={n} sub={at ? 'Encounter wheel' : 'Rare hatch from an egg'} bp={bp} at={at} />; })}
+          {['entei', 'raikou', 'suicune'].map(k => <Row key={k} img={spr(ENT[k].id)} top="WILD BEASTS event · roams" name={ENT[k].n} sub="Beat it on its spot to catch it" bp={ENT[k].bp} />)}
+          {legend.map(([n, at, bp]) => { const d = Object.values(DEXI).find(z => z.n === n); return <Row key={n} img={spr(d.id)} top={at ? 'Encounter wheel · very rare' : 'Egg wheel · very rare'} name={n} sub={at ? 'Beat it to catch it' : 'Hatches from an egg'} bp={bp} at={at} />; })}
+        </div>
+        <h4>Battle Frontier</h4>
+        <div className="bgrid2">
+          <Row img={spr(10235)} top="Battle Frontier" name="Evolution challenge" sub="Beat your Pokémon's evolution to evolve" bpl={'+' + FRONTIER_UP + ' BP'} at="frontier" />
         </div>
         <h4>Events</h4>
         <div className="evl">{evs.map(n => { const k = n.toLowerCase(); return (

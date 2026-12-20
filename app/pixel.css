@@ -460,3 +460,4 @@ html body .bmid b{display:flex;align-items:center;gap:6px;min-width:0}
 html body .bmid b .bnm{overflow:hidden;text-overflow:ellipsis}
 html body .bmid b .chip{flex:none}
 @media(max-width:420px){html body .bmid b .bnm{white-space:normal}}
+html body .brow>img.pix{width:34px;height:34px;justify-self:center}
