@@ -258,3 +258,9 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .wl-scene{background:linear-gradient(180deg,transparent 0%,rgba(78,66,110,.26) 10%,rgba(40,34,66,.75) 22%,#17152a 36%,#0e0d1a 50%,#13131f 70%,#1c1c2c 87%,#26263a 100%)}
 .wl-hills{filter:brightness(.42) saturate(.45)}
 .wl-grass{filter:brightness(.55) saturate(.8);border-top-color:#0f2614}
+
+/* Credits sign-off */
+.csep{border:0;height:4px;margin:4px 0 0;background-image:linear-gradient(90deg,var(--line) 50%,transparent 0);background-size:8px 4px}
+.cmade{margin:0;text-align:center;font-size:14px;color:var(--mute)}
+.cmade a{font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cmade a:hover{color:var(--red)}
