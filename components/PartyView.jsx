@@ -39,7 +39,7 @@ function PlayerCard({ t, ti }) {
   const making = room?.tid === t.id, cardRef = useRef(null), [bye, setBye] = useState(-1), [arrive, setArrive] = useState(-1);
   useEffect(() => { if (making) cardRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [making, room?.id]);
   const release = i => { if (bye >= 0) return; const egg = /egg/.test(room.label), at = egg ? 2 : (t.team || []).length - 1; setBye(i);
-    setTimeout(() => { releaseFor(i); setBye(-1); setArrive(at); setTimeout(() => setArrive(-1), 700); }, 420); };
+    setTimeout(() => { releaseFor(i); setBye(-1); setArrive(at); setTimeout(() => setArrive(-1), 700); }, 600); };
   // Drag and drop for trades: a Pokémon card carries {tid, i}; empty slots and other Pokémon accept it.
   const DT = 'application/x-pbg-mon';
   // Using an item on a Pokémon: src = { tid, k (bag index), s (item slug) }, the target is this card's slot i.
@@ -172,7 +172,7 @@ function RoomToast({ t }) {
   return (
     <div className="roomt" role="status"><img src={room.img} alt="" />
       <span><b>Party full.</b> Tap a Pokémon to release it for {room.label}.</span>
-      <button className="sm" onClick={() => { setRoom(null); if (room.cancel) room.cancel(); else toast(pn(t) + ' kept their party'); }}>Cancel</button>
+      <button className="ghost sm" onClick={() => { setRoom(null); if (room.cancel) room.cancel(); else toast(pn(t) + ' kept their party'); }}>Cancel</button>
     </div>);
 }
 

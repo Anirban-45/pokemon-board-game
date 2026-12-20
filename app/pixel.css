@@ -464,17 +464,17 @@ html body .brow>img.pix{width:34px;height:34px;justify-self:center}
 
 /* Full party: a toast over the party until a Pokémon is released */
 html body .pc .mons{position:relative}
-.roomt{position:absolute;left:-8px;right:-8px;bottom:calc(100% + 8px);z-index:5;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;background:var(--ink);color:var(--bg);border:3px solid var(--edge);box-shadow:4px 4px 0 var(--edge);animation:roomin .25s steps(4,end) both}
-.roomt::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--edge)}
-.roomt img{width:40px;height:40px;flex:none;object-fit:contain;image-rendering:pixelated;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+.roomt{position:absolute;left:-6px;right:-6px;bottom:calc(100% + 8px);z-index:5;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 5px;background:var(--panel);color:var(--ink);border:2px solid var(--soft);box-shadow:3px 3px 0 var(--soft);animation:roomin .25s ease-out both}
+.roomt::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--soft)}
+.roomt img{width:34px;height:34px;flex:none;object-fit:contain;image-rendering:pixelated}
 .roomt span{flex:1;font-size:13px;line-height:1.3}
 .roomt b{font-weight:800}
-html body .roomt button{flex:none;background:transparent;border:2px solid var(--bg);color:var(--bg);box-shadow:none;margin:0}
+html body .roomt button{flex:none;margin:0;min-height:30px;padding:2px 10px;font-size:13px}
 @keyframes roomin{from{transform:translateY(8px);opacity:0}}
-.slot.bye .mc{animation:byeout .42s steps(6,end) forwards!important}
-@keyframes byeout{40%{transform:scale(1.06);filter:brightness(1.8)}100%{transform:scale(.2) translateY(-30px);opacity:0}}
-.slot.arrive .mc{animation:arrin .6s steps(6,end) both}
-@keyframes arrin{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+.slot.bye .mc{animation:byeout .6s ease-in forwards!important}
+@keyframes byeout{to{transform:translateY(-10px);opacity:0}}
+.slot.arrive .mc{animation:arrin .5s ease-out both}
+@keyframes arrin{from{transform:translateY(8px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.slot.bye .mc,.slot.arrive .mc,.roomt{animation:none!important}}
 /* Choice buttons in the confirm pop-up (e.g. which evolution) */
 .askch{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
@@ -484,3 +484,14 @@ html body .askch button{display:grid;justify-items:center;gap:2px;padding:6px 6p
 .pc .bc.usable{cursor:grab}
 .pc .bc.usable::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--gold);box-shadow:0 0 0 1px var(--edge)}
 .pc .bc{position:relative}
+
+/* On this spot: entity cards (egg, gift box, Team Rocket...) */
+html body .entr{grid-template-columns:52px minmax(0,1fr);gap:8px 12px;align-items:start;background:var(--bg);border:2px solid var(--edge);border-radius:0;padding:10px 12px;box-shadow:3px 3px 0 var(--edge),inset 3px 3px 0 var(--hi)}
+html body .eic{width:52px;height:52px;border-radius:0;border:2px solid var(--edge);background:color-mix(in srgb,var(--c) 30%,var(--panel));box-shadow:none;grid-row:span 2}
+html body .eic img{width:40px;height:40px}
+.enm b{font-family:var(--disp);font-size:20px;font-size-adjust:ex-height .56;line-height:1.1;margin-bottom:2px}
+html body .enm .muted{font-size:13px;line-height:1.35}
+html body .enta{gap:6px;padding-top:8px;border-top:2px dotted var(--soft)}
+html body .enta .entA{min-height:32px;padding:2px 12px;font-size:14px}
+html body .enta .entA:disabled{background:transparent!important;color:var(--ink);border:2px solid var(--soft)!important;box-shadow:none;opacity:.8}
+html body .enta .ghost.entA{margin-left:auto;min-width:32px;padding:2px 8px}
