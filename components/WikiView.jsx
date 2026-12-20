@@ -108,7 +108,7 @@ export default function WikiView() {
 
         <h2 id="encounters">Wild encounters</h2>
         <p>Routes and landmarks have an Encounter wheel. Each Pokémon&apos;s slice shows how likely it is; the colour shows its tier:</p>
-        <div className="wtiers">{TIERS.map((t, i) => <span key={t.n} className="chip" style={{ background: t.c[0] }}>{t.n} · BP {i ? fmtBP(TIERS[i - 1].m) + '–' : 'up to '}{t.m < 99 ? fmtBP(t.m) : '+'}</span>)}<span className="chip" style={{ background: '#ce9337', color: '#fff' }}>Legendary</span></div>
+        <div className="wtiers">{TIERS.map((t, i) => <span key={t.n} className="chip" style={{ background: t.c[0] }}>{t.n} · BP {i ? fmtBP(TIERS[i - 1].m) + '–' : 'up to '}{t.m < 99 ? fmtBP(t.m) : '+'}</span>)}<span className="chip" style={{ background: '#dc9a2c', color: '#fff' }}>Legendary</span></div>
         <p><b>Only Rare, Very rare and Legendary Pokémon can be fought.</b> Common and Uncommon Pokémon can&apos;t be battled, so they never give BP: catch them for free or let them go. This stops players from beating weak Pokémon over and over for easy BP.</p>
         <p>During <b>Ball Shortage</b> nobody can catch; during <b>Radio Broadcast</b> every wild Pokémon in the game can appear, all with the same chance.</p>
         {encPlaces.map(p => (

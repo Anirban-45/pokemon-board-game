@@ -23,7 +23,7 @@ export const metadata = {
   twitter: { card: 'summary_large_image', title: HOME_TITLE, description: SITE_DESC, images: [OG_IMAGE] },
   robots: { index: true, follow: true },
 };
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#b84a32' }, { media: '(prefers-color-scheme: dark)', color: '#a33f29' }] };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: [{ media: '(prefers-color-scheme: light)', color: '#d4493b' }, { media: '(prefers-color-scheme: dark)', color: '#b83a2e' }] };
 
 // Structured data so search engines know this is a free, browser-based game.
 const jsonLd = {

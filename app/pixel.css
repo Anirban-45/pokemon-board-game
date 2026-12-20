@@ -80,7 +80,7 @@ select.wchip{border-width:2px}
 .vside{border-color:var(--c)}
 .e4steps li{border-top-width:6px}
 .e4steps i,.vsb,.cdot,#mvdot,.eic{box-shadow:2px 2px 0 var(--edge)}
-.chero{border-bottom:4px solid var(--edge)!important;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 14px,transparent 14px 28px),radial-gradient(circle at 50% 0,#fff3c4,transparent 70%),linear-gradient(#e2b465,#ce9337)!important}
+.chero{border-bottom:4px solid var(--edge)!important;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 14px,transparent 14px 28px),radial-gradient(circle at 50% 0,#fff3c4,transparent 70%),linear-gradient(#ecbe55,#dc9a2c)!important}
 .cteam img{border:3px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
 .foot{border-top:3px solid var(--edge)}
 
@@ -166,3 +166,8 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 .chip{text-shadow:.07em 0 0 currentColor,1px 1px 0 rgba(0,0,0,.35)}
 .tag,.tyc,.lbp,.csoon span{text-shadow:1px 1px 0 rgba(0,0,0,.3)}
 .whd>small{color:rgba(255,255,255,.85)!important}
+
+/* Hall of Fame / crown buttons: amber block with a dark trophy and a light top edge, like the reference's coins. */
+.crownB{display:inline-flex!important;align-items:center;gap:7px;background:#e8a93a!important;color:#2a1606!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 var(--edge)!important;font-weight:800}
+.crownB:hover{background:#f0b548!important;filter:none}
+.crownB .tro,.tro{flex:none}

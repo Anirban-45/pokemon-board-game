@@ -12,7 +12,7 @@ function EliteCard() {
   const { setDlg } = useGame();
   return (
     <div className="leader">
-      <div className="row" style={{ justifyContent: 'space-between' }}><div className="muted" style={{ fontWeight: 700 }}>Elite Four and Champion</div><button className="sm crownB" onClick={() => setDlg('champ')}>👑 Hall of Fame</button></div>
+      <div className="row" style={{ justifyContent: 'space-between' }}><div className="muted" style={{ fontWeight: 700 }}>Elite Four and Champion</div><button className="sm crownB" onClick={() => setDlg('champ')}><svg className="tro" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5" /></g></svg>Hall of Fame</button></div>
       <div className="elist">{ELITE.map((x, i) => { const d = DEXI[x.id]; return (
         <div key={x.s} className={'erow' + (x.r === 'Champion' ? ' champ' : '')}>
           <img className="etr" src={trImg(x.s)} alt="" />
