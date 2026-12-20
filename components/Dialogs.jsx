@@ -167,7 +167,7 @@ function Credits() {
         </ul>
         <p className="muted cfine">Pokémon and all related names and sprites are © Nintendo, Creatures Inc., GAME FREAK inc. and The Pokémon Company. This is a non-commercial fan project, not affiliated with or endorsed by them.</p>
         <hr className="csep" />
-        <p className="cmade">Made with <span role="img" aria-label="sleep">💤</span> and <span role="img" aria-label="tea">🍵</span> by <a href="https://gumdrop-space.netlify.app/" target="_blank" rel="noopener noreferrer">◗Qitzu◖</a></p>
+        <p className="cmade">Made with <span role="img" aria-label="sleep">💤</span> and <span role="img" aria-label="tea">🍵</span> by <a href="#" onClick={e => e.preventDefault()}>◗Qitzu◖</a></p>
       </div>
     </Dialog>
   );
