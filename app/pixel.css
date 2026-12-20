@@ -264,10 +264,3 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 .cmade{margin:0;text-align:center;font-size:14px;color:var(--mute)}
 .cmade a{font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .cmade a:hover{color:var(--red)}
-
-/* Map place names: heavier pixel weight (one extra column and row of pixels). */
-#map text.lb{text-shadow:none!important}
-#map text.lb.lbh{fill:none;stroke:#fff;stroke-width:9px}
-#map text.lb:not(.lbh){stroke:#1b1d33;stroke-width:2.2px;stroke-linejoin:miter;paint-order:normal}
-#map text.lb{font-size:28px;letter-spacing:1.5px}
-#map text.lb.lbh{stroke-width:12px}

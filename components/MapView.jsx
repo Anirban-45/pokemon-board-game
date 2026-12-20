@@ -301,7 +301,6 @@ export default function MapView() {
                     <rect x={p.x - s / 2 + 7} y={p.y - s / 2 + 9} width={s} height={s} rx="10" fill="#000" opacity=".2" />
                     <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="10" fill={`url(#${p.k === 'gym' ? 'gr' : p.k === 'elite' ? 'gg' : 'gb'})`} stroke="#1b1d33" strokeWidth="9" />
                   </> : <rect className="d" x={p.x - s / 2} y={p.y - s / 2} width={s} height={s} rx="6" transform={`rotate(45 ${p.x} ${p.y})`} fill="#fff" stroke="#2f7be0" strokeWidth="10" />}
-                  <text className="lb lbh" x={lx + (p.ldx || 0)} y={ly} fontSize="30" fontWeight="700" textAnchor={an} aria-hidden="true">{p.n}</text>
                   <text className="lb" x={lx + (p.ldx || 0)} y={ly} fontSize="30" fontWeight="700" textAnchor={an}>{p.n}</text>
                 </g>
               );
