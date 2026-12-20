@@ -182,3 +182,8 @@ h1,h2,h3,.cname,.cnone,.lname,.twn b,.av,.tseg b,.ts-ev b:not(.none),.dlast b,.v
 /* Map player box: the step counter is a plain fill; the player dropdown carries the bevel. */
 .mvs{box-shadow:none;background:var(--panel)}
 html body #mvsel{background-color:light-dark(#eddcc2,#443d35);background-image:conic-gradient(from -45deg at 50% 100%,currentColor 90deg,transparent 0);background-size:10px 5px;background-repeat:no-repeat;background-position:calc(100% - 12px) 52%;padding-right:30px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);padding-left:8px;margin-right:2px}
+
+/* Turn counter: room for two-digit turns, softer arrow borders. */
+.twn{gap:6px}
+.twn b{min-width:38px;padding:0 2px;letter-spacing:.04em}
+.twn button{border-color:light-dark(#bba184,#6e6253);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
