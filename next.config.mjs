@@ -1,5 +1,5 @@
-// Static export for GitHub Pages. BASE_PATH is set by the deploy workflow
-// (e.g. "/pokemon-board-game"); it is empty for local development.
+// Static export (deployed on Netlify). BASE_PATH can host it under a sub-folder;
+// it is empty on Netlify and for local development.
 const basePath = process.env.BASE_PATH || '';
 
 /** @type {import('next').NextConfig} */

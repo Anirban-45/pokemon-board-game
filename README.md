@@ -2,7 +2,7 @@
 
 A fan-made table companion for a tabletop Pokémon adventure set in Johto, inspired by Delicious James.
 
-**Play it:** https://anirban-45.github.io/pokemon-board-game/
+**Play it:** https://pokeregions.netlify.app
 
 - **Region map**: move players along the roads; event entities (eggs, legendary beasts, Silver, Team Rocket and more) appear on places.
 - **Party**: each player's Pokémon, BP, eggs, bag items and badges.
@@ -32,6 +32,6 @@ npm run dev
 
 Then open http://localhost:3000. `npm run build` writes the static site to `out/`.
 
-Pushing to `main` builds and deploys to GitHub Pages through `.github/workflows/deploy.yml`.
+Pushing to `main` builds and deploys to Netlify (settings in `netlify.toml`).
 
 Pokémon and all related names and images are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. This is an unofficial, non-commercial fan project.
