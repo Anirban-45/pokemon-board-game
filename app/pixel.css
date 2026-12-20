@@ -103,7 +103,7 @@ nav a,#toast,.lbp,.chip,.ts-ev b:not(.none){font-size-adjust:ex-height .6}
 /* ---- Trainer card: v1.0 layout (striped strip, round picture in the middle), only the outline is pixel ---- */
 .pc{box-shadow:4px 4px 0 var(--edge)}
 .av{border-radius:50%!important;border-color:var(--edge);box-shadow:none}
-.av.avup img{border-radius:50%!important}
+.av.avup img,.avcam{border-radius:50%!important}
 /* − and + in the BP bar: plain symbols, no box around them */
 .bp button,.bp button:hover,.bp button:active:not(:disabled){border:0!important;box-shadow:none!important;background:transparent;transform:none;margin:0}
 .bp button:hover{color:var(--red)}
