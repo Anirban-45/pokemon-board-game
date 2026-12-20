@@ -245,3 +245,11 @@ nav a[aria-current],#menuB[aria-expanded=true]{border-color:light-dark(#8e3328,#
 @keyframes wlrun{0%{background-position:0 0}25%{background-position:-128px 0}50%{background-position:0 -96px}75%{background-position:-128px -96px}100%{background-position:0 0}}
 .wl-sui{animation-timing-function:steps(1,end)}
 @media (prefers-reduced-motion:reduce){.wl-sky,.wl-hills,.wl-grass,.wl-wind,.wl-sui{animation:none}.wl-wind{display:none}}
+
+/* Welcome scene blends out of the top section: no divider, the page colour fades into a deeper night. */
+.wl-top{padding-bottom:8px}
+.wl-scene{height:200px;border-top:0;background:linear-gradient(180deg,transparent 0%,rgba(92,74,150,.28) 10%,rgba(48,40,110,.75) 22%,#151440 36%,#0b0e2a 50%,#121845 70%,#1f2763 87%,#2c3170 100%)}
+.wl-sky{mask-image:linear-gradient(transparent 22%,#000 52%);-webkit-mask-image:linear-gradient(transparent 22%,#000 52%);opacity:.85}
+.wl-hills{filter:brightness(.62)}
+.wl-wind{opacity:.7}
+.wl-wind:nth-of-type(1){top:96px}.wl-wind:nth-of-type(2){top:122px}.wl-wind:nth-of-type(3){top:146px}
