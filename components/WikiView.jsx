@@ -142,7 +142,7 @@ export default function WikiView() {
           <tbody>{P.map(p => <tr key={p.id}><td><b>{p.n}</b></td><td>{kindLabel(p)}</td><td>{what(p)}</td><td className="muted">{p.b}</td></tr>)}</tbody></table>
 
         <h2 id="keys">Shortcuts</h2>
-        <table className="wtab"><tbody>{KEYS.map(([k, d]) => <tr key={k}><td><kbd>{k}</kbd></td><td>{d}</td></tr>)}</tbody></table>
+        <table className="wtab"><tbody>{KEYS.map(([k, d]) => <tr key={[].concat(k).join()}><td><span className="kbds">{[].concat(k).map(x => <kbd key={x}>{x}</kbd>)}</span></td><td>{d}</td></tr>)}</tbody></table>
 
         <h2 id="saving">Saving and sharing</h2>
         <ul>

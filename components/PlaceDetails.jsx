@@ -154,7 +154,7 @@ export default function PlaceDetails() {
       {p.k === 'elite' && <><LeagueGate /><EliteCard /></>}
       {p.k === 'gym' ? <WheelCard w="fight" title={'Fight ' + p.g[0]} opp={'L:' + p.id} off={noGym} />
         : p.k === 'elite' ? null
-        : p.k === 'town' ? <WheelCard w="item" title="Item wheel" />
+        : p.k === 'town' ? (p.id === 'newbark' ? <WheelCard w="item-newbark" title="Item wheel" note="Can also give a starter Pokémon" /> : <WheelCard w="item" title="Item wheel" />)
         : (isRadio(S) ? <WheelCard w={RADIO_W} title="Radio Broadcast wheel" note="Every wild Pokémon can appear this turn" off={noCatch} />
           : <WheelCard w={'enc-' + p.id} title="Encounter wheel" off={noCatch} />)}
       <label>GM notes (shared)<textarea id="pnotes" placeholder="Encounters, NPCs, secrets…" value={notes} onChange={ev => setNotes(ev.target.value)} /></label>

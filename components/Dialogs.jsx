@@ -73,14 +73,14 @@ function Welcome() {
         {fresh && <div className="wstart"><p>Your board is empty and your adventure starts in <b>New Bark Town</b>. Add everyone at the table, or look around with a sample game.</p>
           <div className="row"><button className="red" onClick={() => { close(); setEdit('new'); }}>Add the first player</button><button className="ghost" onClick={() => { close(); addSample(); }}>Try a sample game</button></div></div>}
         <ol className="wsteps">
-          <li><b>Party</b><span>Add a player for everyone at the table. Each player carries up to 3 Pokémon (eggs take a slot too) with Battle Points (BP), 6 items and their badges.</span></li>
-          <li><b>Region map</b><span>Roll the dice, then move with the arrow keys along the roads. Tap a place to see who is there, its Gym Leader or wild Pokémon, and open its wheel. The ⚔ button lists every battle and event.</span></li>
-          <li><b>Wheels</b><span>Spin for wild Pokémon, items, eggs and places. Each turn starts with the Event wheel, which can change the rules or put fires, beasts, rivals and Team Rocket on the map. Fights are a wheel too: the higher your BP, the bigger your slice.</span></li>
-          <li><b>Dice</b><span>Roll one or two six-sided dice and keep your table&apos;s house rules close at hand.</span></li>
+          <li><b>Party</b><span>Everyone at the table gets a trainer with up to 3 Pokémon, 6 items and their badges. Stronger Pokémon have more Battle Points (BP).</span></li>
+          <li><b>Region map</b><span>Roll, then walk the roads with the arrow keys. Tap any place to see who&apos;s there and what you can find.</span></li>
+          <li><b>Wheels</b><span>Each turn starts with an event. Then spin for wild Pokémon, items, eggs and fights. The more BP you have, the bigger your slice.</span></li>
+          <li><b>Dice</b><span>Roll one or two dice, with your house rules close by.</span></li>
         </ol>
         <h4>Keyboard</h4>
         <ul className="wkeys">
-          <li><span><kbd aria-label="Up">↑</kbd><kbd aria-label="Down">↓</kbd><kbd aria-label="Left">←</kbd><kbd aria-label="Right">→</kbd></span>Move the selected player (or Team Rocket) along the roads on the map</li>
+          <li><span><kbd aria-label="Up"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style={{ transform: 'rotate(0deg)' }}><path d="M3 7.5 6 4.5 9 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" /></svg></kbd><kbd aria-label="Down"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style={{ transform: 'rotate(180deg)' }}><path d="M3 7.5 6 4.5 9 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" /></svg></kbd><kbd aria-label="Left"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style={{ transform: 'rotate(270deg)' }}><path d="M3 7.5 6 4.5 9 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" /></svg></kbd><kbd aria-label="Right"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" style={{ transform: 'rotate(90deg)' }}><path d="M3 7.5 6 4.5 9 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" /></svg></kbd></span>Move the selected player (or Team Rocket) along the roads on the map</li>
           <li><span><kbd>Space</kbd></span>Map: open the details of the place the selected player is on. Wheels: spin. Dice: roll</li>
           <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span>Jump to the Region map, Party, Wheels or Dice page</li>
           <li><span><kbd>Esc</kbd></span>Close a dialog or the place details</li>

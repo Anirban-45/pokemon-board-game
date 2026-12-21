@@ -3,7 +3,7 @@
 import { BADGES, TYPES } from '@/lib/data';
 import TypeIcon from './TypeIcon';
 import FitName from './FitName';
-import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT, evosOf, slotsUsed } from '@/lib/game';
+import { PI, pn, monOf, itemOf, clampBP, fmtBP, tyAb, spr, ico, bimg, eggImg, EGGN, BCOL, GIFT, evosOf, slotsUsed, STARTERS, DEXN } from '@/lib/game';
 
 // Bag items that can be dragged onto a Pokémon.
 const IT = 'application/x-pbg-item', USABLE = { 'rare-candy': 'Drag onto one of your Pokémon: +1 BP', 'evolution-stone': 'Drag onto one of your Pokémon to evolve it', 'snag-machine': "Drag onto another player's Pokémon you beat to take it" };
@@ -79,6 +79,14 @@ function PlayerCard({ t, ti }) {
   });
   const c = col(t, ti), team = (t.team || []).slice(0, 3), bag = (t.bag || []).slice(0, 6), nb = (t.badges || []).filter(Boolean).length;
   const upd = fn => { const x = tcopy(t.id); fn(x); put('trainers', x); };
+  const grantStarter = () => {
+    const st = STARTERS[Math.floor(Math.random() * STARTERS.length)], dx = DEXN[st.n.toLowerCase()], m = { id: dx.id, sp: dx.n, bp: st.bp };
+    const spend = y => { const j = (y.bag || []).indexOf('starter'); if (j >= 0) y.bag.splice(j, 1); };
+    if (slotsUsed(t) >= 3) { needRoom({ tid: t.id, label: dx.n, img: spr(dx.id), add: y => { y.team = (y.team || []).concat(m); spend(y); } }); return; }
+    const o = tcopy(t.id);
+    upd(y => { spend(y); y.team = (y.team || []).concat(m); if (!y.team.some(z => z.lead)) y.team[0].lead = 1; });
+    toast(`${dx.n} joined ${pn(t)}'s party!`, ['trainers', o]);
+  };
 
   return (
     <article ref={cardRef} className="pc" style={{ '--pc': c }}>
@@ -127,6 +135,8 @@ function PlayerCard({ t, ti }) {
         if (x == null) return <button key={k} className="bc empty" aria-label={`Add an item to ${pn(t)}'s bag`} onClick={() => setItemFor(t.id)}>+</button>;
         const it = itemOf(x), nm = it?.n || x;
         const drag = USABLE[x];
+        // Starter Pokémon: tap to get a random Johto starter (asks to make room if the party is full).
+        if (x === 'starter') return <button key={k} className="bc usable" title="Tap to get a random starter Pokémon" aria-label={`Use Starter Pokémon: a random starter joins ${pn(t)}'s party`} onClick={() => grantStarter()}>{it && <img src={ico(it.s)} alt="" />}<span>{nm}</span></button>;
         return <button key={k} className={'bc' + (drag ? ' usable' : '')} draggable={!!drag} onDragStart={drag ? ev => { ev.dataTransfer.setData(IT, JSON.stringify({ tid: t.id, k, s: x })); ev.dataTransfer.effectAllowed = 'copy'; } : undefined} title={drag ? drag + '. Tap to use it up' : `Use up ${nm}`} aria-label={`Use up ${nm}`} onClick={() => { const o = tcopy(t.id); upd(y => y.bag.splice(k, 1)); toast('Used up ' + nm, ['trainers', o]); }}>{it && <img src={ico(it.s)} alt="" />}<span>{nm}</span></button>;
       })}</div></div>
       <div className="bdg"><div className="bdgh"><span>League badges</span><span>{nb}/8</span></div>

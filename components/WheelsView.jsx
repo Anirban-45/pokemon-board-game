@@ -328,7 +328,7 @@ export default function WheelsView() {
         <div className="card wcard">
           <h2>Battle wheel</h2>
           <div className="wpick" role="group" aria-label="Choose a wheel">
-            {CHIPS.map(([w, n]) => <button key={w} className="wchip" aria-pressed={curW === w} onClick={() => pick(w)}>{n}</button>)}
+            {CHIPS.map(([w, n]) => <button key={w} className="wchip" aria-pressed={curW === w || (w === 'item' && curW === 'item-newbark')} onClick={() => pick(w)}>{n}</button>)}
             <select id="encsel" className="wchip" aria-label="Wild encounter wheel" aria-pressed={curW.startsWith('enc-') || curW === 'egg'} value={curW.startsWith('enc-') || curW === 'egg' ? curW : ''} onChange={ev => ev.target.value && pick(ev.target.value)}>
               <option value="">Wild encounters…</option><option value="egg">Egg hatching</option><option value={RADIO_W}>Radio Broadcast (every Pokémon)</option>{DIA.map(p => <option key={p.id} value={'enc-' + p.id}>{p.n}</option>)}
             </select>

@@ -298,7 +298,7 @@ html body #mvsel{height:28px;min-height:0;font-size:13px;padding-top:0;padding-b
 /* Hall of Fame close button: stays light on the gold banner when hovered. */
 html body .chero .mx{background:rgba(255,248,224,.55);border:2px solid #3d3029;color:#1b1d33;box-shadow:inset 0 -3px 0 rgba(120,70,0,.25)}
 html body .chero .mx:hover{background:#fff8e0;color:#1b1d33;border-color:#1b1d33;box-shadow:inset 0 -3px 0 rgba(120,70,0,.3),2px 2px 0 #3d3029}
-html body .chero .mx:active{transform:translate(1px,1px);box-shadow:inset 0 2px 0 rgba(120,70,0,.3)}
+html body .chero .mx:active{transform:translate(1px,1px)}
 html body .chero .mx:focus-visible{outline:3px solid #1b1d33;outline-offset:2px}
 
 /* Square overlay buttons (modal ✕, drawer Close, clear-event ✕, map controls, battles): one shared hover,
@@ -306,9 +306,9 @@ html body .chero .mx:focus-visible{outline:3px solid #1b1d33;outline-offset:2px}
 :root{--ov-bg:light-dark(#efe2cb,#443d35);--ov-hov:light-dark(#fff8e0,#5a5045);--ov-sh:inset 0 -3px 0 rgba(0,0,0,.18)}
 html body .mx:not(.chero .mx),html body #closeD,html body .evx{background:var(--ov-bg);border:2px solid var(--edge);color:var(--ink);box-shadow:var(--ov-sh);transition:none}
 html body .mx:not(.chero .mx):hover,html body #closeD:hover{background:var(--ov-hov);color:var(--ink);border-color:var(--edge);box-shadow:var(--ov-sh),2px 2px 0 var(--edge)}
-html body .mx:active,html body #closeD:active,html body .mbat:active{transform:translate(1px,1px);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+html body .mx:active,html body #closeD:active,html body .mbat:active{transform:translate(1px,1px)}
 html body .stage .mctl button:not([aria-pressed=true]):hover{background:var(--ov-hov);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-html body .stage .mctl button:active{box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+html body .stage .mctl button:active{transform:none;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)}
 html body .mbat,html body .stage .mctl button{transition:none}
 html body .mbat:hover{transform:none;background:#e65d4e;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),2px 2px 0 var(--edge)}
 
@@ -382,7 +382,7 @@ html body .tseg button:last-child{padding-right:2px}
 /* Turn arrows: no shrink on press, pressed-in look instead */
 html body .tseg button:active:not(:disabled),html body .twn button:active:not(:disabled){scale:none!important;transform:none;box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important}
 /* Pressed-in look (replaces the old shrink) for boxy buttons that don't have their own press style */
-html body :is(.hb,.ib,.fnt,.evx,.avrm,.open-d,.x2b,.wchip,.mi,.mb,.bd,nav a):active:not(:disabled){box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important;transform:none}
+html body :is(.hb,.ib,.fnt,.evx,.avrm,.open-d,.x2b,.wchip,.mb,.bd,nav a):active:not(:disabled){box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important;transform:none}
 html body .wspin:active:not(:disabled){filter:brightness(.9)}
 
 /* Wheel Result card: framed picture tile, coloured side bar, clear title / description split */
@@ -498,3 +498,27 @@ html body .enta .ghost.entA{margin-left:auto;min-width:32px;padding:2px 8px}
 
 /* Make-room mode: Pokémon show a click pointer */
 html body .pc:has(.roomt) .slot .mc:not(.add){cursor:pointer!important}
+/* Header Menu/Share: one press effect only, the button drops onto its shadow (no inner shadow) */
+html body .hb{transition:transform .06s,box-shadow .06s,background .15s}
+html body .hb:active:not(:disabled){box-shadow:0 0 0 var(--edge)!important;transform:translateY(3px);scale:1!important}
+/* Place details: same small press as the Battles button (nudges 1px, shadow stays) */
+html body .open-d{transition:none}
+html body .open-d:active:not(:disabled){box-shadow:3px 3px 0 var(--edge)!important;transform:translate(1px,1px);scale:1!important}
+/* ==== Press effects, one system ====
+   A (standard, raised buttons): drop 3px onto the shadow.
+   B (floating map buttons + modal/drawer close ✕): nudge 1px down-right, no inner shadow.
+   C (flat tiles, tabs, chips, toggles, cards, event ✕): inner shadow, no movement. */
+/* A: footer Wiki link was picking up the tab (C) press */
+html body .foot nav a.btn:active{transform:translateY(3px);box-shadow:inset 0 -1px 0 var(--lo),0 0 0 var(--edge)!important}
+/* B: Battles keeps the same anchored shadow as Place details */
+html body .stage .mbat:active{transform:translate(1px,1px);box-shadow:3px 3px 0 var(--edge)}
+/* C: things that had no press at all */
+html body .bp button:active:not(:disabled),html body :is(.bc,.mc,.ball,#evN):active:not(:disabled){box-shadow:inset 0 3px 0 rgba(0,0,0,.2)!important;transform:none}
+/* B: drawer Close keeps its hover shadow while pressed (was picking up part of A) */
+html body #closeD:active{box-shadow:var(--ov-sh),2px 2px 0 var(--edge);scale:1!important}
+/* Turn ‹ › (map + Wheels): same darker tan hover as the other tan buttons */
+html body :is(.tseg,.twn) button:hover:not(:disabled){background:light-dark(#e4d0b2,#4d453c);filter:none}
+/* Wiki shortcut keys: one key each, small gap */
+.kbds{display:inline-flex;gap:4px;white-space:nowrap}
+.wkeys kbd svg{display:block}
+.wkeys kbd:has(svg){display:inline-grid;place-items:center;min-width:24px}
