@@ -1,0 +1,27 @@
+# Shows the live Netlify site in GitHub's Deployments pane.
+# Netlify itself builds and publishes the site on every push to main (see netlify.toml);
+# this only records that push as a "Netlify" deployment with a link to the site.
+name: Netlify deployment link
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  deployments: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://pokeregions.netlify.app
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/deployments" \
+            -f ref="$GITHUB_SHA" -f environment=Netlify -f description="Netlify production" \
+            -F auto_merge=false -F production_environment=true -F 'required_contexts[]' --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=success -f environment_url="$SITE" -F auto_inactive=true > /dev/null
+          echo "Recorded deployment $id -> $SITE"
