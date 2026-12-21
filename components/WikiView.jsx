@@ -21,7 +21,8 @@ function Tier({ o }) {
 export default function WikiView() {
   const gyms = P.filter(p => p.g).sort((a, b) => a.g[2] - b.g[2]);
   const encPlaces = P.filter(p => EPRE[p.id]);
-  const items = odds(WPRE.item?.e || []), eggs = odds(WPRE.egg?.e || []), evs = odds(WPRE.event?.e || []);
+  const items = odds(WPRE.item?.e || []), nbStarter = (WPRE['item-newbark']?.e || []).map(pE).find(o => /^starter/i.test(o.n)),
+    itemRows = nbStarter ? (k => k < 0 ? [...items, nbStarter] : [...items.slice(0, k), nbStarter, ...items.slice(k)])(items.findIndex(o => /^nothing$/i.test(o.n))) : items, eggs = odds(WPRE.egg?.e || []), evs = odds(WPRE.event?.e || []);
   return (
     <section id="v-wiki" className="wiki">
       <aside className="wtoc" aria-label="Contents">
@@ -124,8 +125,8 @@ export default function WikiView() {
 
         <h2 id="items">Items</h2>
         <p>Spin the Item wheel in a town, or open a gift box from your bag. Keep items in your bag (6 slots) and use them when you need them:</p>
-        <table className="wtab"><thead><tr><th>Item</th><th>Chance</th><th>What it does</th></tr></thead>
-          <tbody>{items.map((o, i) => { const it = itemOf(o.n); return <tr key={i}><td><span className="wic">{it && <img className="pix" src={ico(it.s)} alt="" />}{o.n}</span></td><td>{pc(o.pc)}</td><td>{(it && ITEMINFO[it.s]) || ''}</td></tr>; })}</tbody></table>
+        <table className="wtab"><thead><tr><th>Item</th><th>What it does</th></tr></thead>
+          <tbody>{itemRows.map((o, i) => { const it = itemOf(o.n); return <tr key={i}><td><span className="wic">{it && <img className="pix" src={ico(it.s)} alt="" />}{o.n}</span></td><td>{(it && ITEMINFO[it.s]) || ''}</td></tr>; })}</tbody></table>
 
         <h2 id="events">Events</h2>
         <p>Spin the Event wheel at the start of each turn. Events marked <span className="chip evmap">Map</span> put something on the map.</p>
